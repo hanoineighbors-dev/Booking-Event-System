@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vé · Countdown 2027 · Hanoi Neighbors</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1A1A18">
+<link rel="icon" type="image/png" href="/images/logo-doc.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap&subset=vietnamese" rel="stylesheet">
+<style>
+:root{--char:#1A1A18;--char2:#22221f;--cream:#FAF7F2;--gold:#D4B282;--gold-hi:#ecd3a6;--terra:#B85C38;--moss:#5C6B4A;--mist:#C8BFAF;--muted:#a39b8c;--line:rgba(212,178,130,.25)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100svh;background:radial-gradient(ellipse at 50% -10%,rgba(212,178,130,.22),transparent 60%),var(--char);color:var(--cream);font-family:'DM Sans',system-ui,sans-serif;line-height:1.5;padding:28px 16px 48px}
+.wrap{width:min(440px,100%);margin:0 auto}
+.card{position:relative;border-radius:26px;background:linear-gradient(170deg,#2c2b27,#1f1f1c);border:1px solid var(--line);overflow:hidden;text-align:center}
+.card .hd{padding:26px 22px 18px}
+.eye{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.ttl{font-family:'Playfair Display',serif;line-height:.95;margin-top:10px}
+.ttl i{display:block;font-size:34px;font-weight:500}
+.ttl b{display:block;font-size:72px;font-weight:700;background:linear-gradient(180deg,#fff3dc 10%,var(--gold) 55%,#9b7a4a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cut{position:relative;border-top:2px dashed var(--line);margin:0 18px}
+.cut::before,.cut::after{content:"";position:absolute;top:-14px;width:26px;height:26px;border-radius:50%;background:var(--char)}
+.cut::before{left:-32px}.cut::after{right:-32px}
+.bd{padding:20px 22px 24px}
+.lbl{font-weight:700;color:var(--gold-hi);font-size:15px}
+.nm{font-family:'Playfair Display',serif;font-size:28px;margin-top:2px}
+.qr{width:min(250px,72%);margin:16px auto 0;background:#fff;border-radius:16px;padding:12px}
+.qr canvas{width:100%;height:auto;display:block;image-rendering:pixelated}
+.id{margin-top:10px;font-size:13px;color:var(--muted)}
+.id b{color:var(--cream);letter-spacing:.06em}
+.st{margin-top:14px;font-weight:700;padding:11px;border-radius:12px;background:rgba(250,247,242,.05);font-size:15px}
+.st.ok{color:#c6d4b0;background:rgba(92,107,74,.22)}.st.used{color:#f2a988}.st.wait{color:var(--gold-hi)}
+.used .qr,.dim .qr{opacity:.25;filter:grayscale(1)}
+.info{margin-top:16px;font-size:14px;color:var(--mist);background:var(--char2);border:1px solid var(--line);border-radius:18px;padding:16px;text-align:left}
+.info b{color:var(--gold);display:block;font-size:11px;letter-spacing:.2em;text-transform:uppercase;margin-top:10px}
+.info b:first-child{margin-top:0}
+.info a{color:var(--cream)}
+.btn{display:block;width:100%;margin-top:14px;border:0;border-radius:99px;padding:15px;font:inherit;font-weight:700;font-size:16px;color:var(--char);background:linear-gradient(180deg,var(--gold-hi),var(--gold));cursor:pointer}
+.btn.ghost{background:transparent;color:var(--cream);border:1.5px solid var(--line)}
+.msg{text-align:center;margin-top:40px;color:var(--mist)}
+.foot{text-align:center;margin-top:22px;color:var(--muted);font-size:13px;font-family:'Playfair Display',serif;font-style:italic}
+.demo{position:fixed;top:8px;left:50%;transform:translateX(-50%);background:var(--terra);color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:99px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="out"><p class="msg">Đang tìm vé của bạn…</p></div>
+  <p class="foot">Tự nhiên như ở nhà, cả lúc giao thừa.</p>
+</div>
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/vendor/qrcode.js"></script>
+<script>
+(function(){
+var out=document.getElementById('out'),t=new URLSearchParams(location.search).get('t')||'',E=CD_CONFIG.EVENT;
+if(CD_API.demo){var d=document.createElement('div');d.className='demo';d.textContent='BẢN THỬ';document.body.appendChild(d)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function drawQr(canvas,text,size){
+  var qr=qrcode(0,'M');qr.addData(text);qr.make();var n=qr.getModuleCount(),q=2,cell=Math.floor(size/(n+q*2));
+  canvas.width=canvas.height=cell*(n+q*2);var c=canvas.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,canvas.width,canvas.height);c.fillStyle='#1A1A18';
+  for(var r=0;r<n;r++)for(var k=0;k<n;k++)if(qr.isDark(r,k))c.fillRect((k+q)*cell,(r+q)*cell,cell,cell);
+  return canvas;
+}
+if(!t){out.innerHTML='<p class="msg">Đường link vé chưa đúng. Bạn mở lại từ email hoặc trang đặt vé giúp nhé.</p>';return}
+CD_API.get({action:'ticket',t:t}).then(function(r){
+  if(!r||!r.ok){out.innerHTML='<p class="msg">'+esc((r&&r.error)||'Không tìm thấy vé')+'</p>';return}
+  var k=r.ticket,e=r.event||{};
+  var st=k.status==='Đã dùng'?'<div class="st used">Vé đã vào cửa lúc '+esc(k.checkinAt)+'</div>':
+         k.status==='Hợp lệ'?'<div class="st ok">Đưa mã này cho nhân viên ở cửa</div>':
+         k.status==='Chờ'?'<div class="st wait">Vé sẽ dùng được khi đơn được xác nhận</div>':'<div class="st used">Vé đã bị huỷ</div>';
+  out.innerHTML='<div class="card'+(k.status==='Đã dùng'?' used':'')+(k.status==='Chờ'?' dim':'')+'">'+
+    '<div class="hd"><div class="eye">Hanoi Neighbors · Giao thừa</div><div class="ttl"><i>Countdown</i><b>2027</b></div></div><div class="cut"></div>'+
+    '<div class="bd"><div class="lbl">'+esc(k.label)+'</div><div class="nm">'+esc(k.name)+'</div>'+
+    '<div class="qr"><canvas id="qr"></canvas></div><div class="id">Mã vé <b>'+esc(k.id)+'</b></div>'+st+'</div></div>'+
+    '<div class="info"><b>Khi nào</b>'+esc(e.when||E.whenText)+'<b>Ở đâu</b><a href="'+esc(E.mapUrl)+'" target="_blank" rel="noopener">'+esc(e.where||(E.where+' · '+E.address))+'</a><b>Lưu ý</b>Mỗi mã dùng một lần. Lưu ảnh vé phòng khi mạng yếu.</div>'+
+    (k.status==='Hợp lệ'?'<button class="btn" id="save" type="button">Lưu ảnh vé</button>'+(navigator.share?'<button class="btn ghost" id="share" type="button">Gửi vé cho bạn đi cùng</button>':''):'');
+  drawQr(document.getElementById('qr'),'CD27:'+k.token,480);
+  var sv=document.getElementById('save');if(sv)sv.addEventListener('click',function(){saveImg(k,e)});
+  var sh=document.getElementById('share');if(sh)sh.addEventListener('click',function(){navigator.share({title:'Vé Countdown 2027',text:'Vé đêm giao thừa ở Hanoi Neighbors của bạn đây',url:location.href}).catch(function(){})});
+}).catch(function(){out.innerHTML='<p class="msg">Mạng chập chờn, bạn tải lại trang giúp nhé.</p>'});
+
+function saveImg(k,e){
+  var W=1080,H=1640,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
+  x.fillStyle='#1A1A18';x.fillRect(0,0,W,H);
+  var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2c2b27');g.addColorStop(1,'#1f1f1c');x.fillStyle=g;rr(x,40,40,W-80,H-80,56);x.fill();
+  x.lineWidth=3;x.strokeStyle='rgba(212,178,130,.5)';x.stroke();
+  x.textAlign='center';
+  x.fillStyle='#D4B282';x.font='700 30px "DM Sans", sans-serif';x.fillText('HANOI NEIGHBORS · GIAO THỪA',W/2,150);
+  x.fillStyle='#FAF7F2';x.font='italic 500 92px "Playfair Display", serif';x.fillText('Countdown',W/2,270);
+  var gg=x.createLinearGradient(0,290,0,460);gg.addColorStop(0,'#fff3dc');gg.addColorStop(.55,'#D4B282');gg.addColorStop(1,'#9b7a4a');x.fillStyle=gg;x.font='700 190px "Playfair Display", serif';x.fillText('2027',W/2,440);
+  x.setLineDash([14,12]);x.strokeStyle='rgba(212,178,130,.4)';x.beginPath();x.moveTo(90,500);x.lineTo(W-90,500);x.stroke();x.setLineDash([]);
+  x.fillStyle='#ecd3a6';x.font='700 38px "DM Sans", sans-serif';x.fillText(k.label,W/2,580);
+  x.fillStyle='#FAF7F2';x.font='500 60px "Playfair Display", serif';x.fillText(k.name,W/2,656);
+  var q=drawQr(document.createElement('canvas'),'CD27:'+k.token,560);x.fillStyle='#fff';rr(x,(W-600)/2,710,600,600,32);x.fill();x.drawImage(q,(W-560)/2,730,560,560);
+  x.fillStyle='#C8BFAF';x.font='500 32px "DM Sans", sans-serif';x.fillText('Mã vé '+k.id,W/2,1380);
+  x.fillStyle='#a39b8c';x.font='28px "DM Sans", sans-serif';x.fillText(E.whenText,W/2,1450);x.fillText(E.where+' · '+E.address,W/2,1494);
+  c.toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=k.id+'.png';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)},'image/png');
+}
+function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+})();
+</script>
+</body>
+</html>

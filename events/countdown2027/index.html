@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Countdown 2027 · Đêm giao thừa ở nhà hàng xóm · Hanoi Neighbors</title>
+<meta name="description" content="Đêm giao thừa 31.12.2026 ở Sincerely, Hanoi Neighbors, tầng 6, 131 Hoàng Cầu. Mở cửa 21:00, cùng nhau đếm ngược sang 2027. Giữ chỗ và nhận vé online.">
+<meta property="og:title" content="Countdown 2027 · Đêm giao thừa ở nhà hàng xóm">
+<meta property="og:description" content="31.12 này, về nhà hàng xóm đếm ngược. Mở cửa 21:00, tầng 6, 131 Hoàng Cầu.">
+<meta property="og:image" content="https://hanoineighbors.com/events/countdown2027/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://hanoineighbors.com/events/countdown2027/">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#1A1A18">
+<link rel="icon" type="image/png" href="/images/logo-doc.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Playfair+Display:ital,wght@0,500;0,700;1,500;1,700&display=swap&subset=vietnamese" rel="stylesheet">
+<link rel="stylesheet" href="css/countdown.css">
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<header class="top">
+  <a href="/events/" class="back" aria-label="Về trang sự kiện">← Sự kiện</a>
+  <a href="/" class="logo"><img src="/images/logo-white-ngang.png" alt="Hanoi Neighbors" height="26"></a>
+  <a href="#ve" class="topcta">Đặt vé</a>
+</header>
+
+<main>
+<!-- ═════ HERO ═════ -->
+<section class="hero">
+  <p class="eyebrow">Hanoi Neighbors · Đêm giao thừa</p>
+  <h1 class="title"><span class="t1">Countdown</span><span class="t2">2027</span></h1>
+  <p class="lede">Năm cũ khép lại ở nhà hàng xóm.<br>Mình đếm ngược cùng nhau, tự nhiên như ở nhà.</p>
+
+  <div class="clock" id="clock" role="timer" aria-live="off" aria-label="Thời gian tới giao thừa">
+    <div><b id="cD">--</b><span>ngày</span></div>
+    <div><b id="cH">--</b><span>giờ</span></div>
+    <div><b id="cM">--</b><span>phút</span></div>
+    <div><b id="cS">--</b><span>giây</span></div>
+  </div>
+  <p class="clocknote" id="clockNote">tới khoảnh khắc 00:00 · 01.01.2027</p>
+
+  <ul class="facts">
+    <li><i>Khi nào</i><b id="fWhen">Thứ Năm 31.12.2026 · Mở cửa 21:00</b></li>
+    <li><i>Ở đâu</i><b><a id="fMap" href="#" target="_blank" rel="noopener">Sincerely, Hanoi Neighbors · Tầng 6, 131 Hoàng Cầu</a></b></li>
+  </ul>
+  <a href="#ve" class="btn gold big">Giữ chỗ cho mình</a>
+</section>
+
+<!-- ═════ CHUYỆN ═════ -->
+<section class="story wrap">
+  <p class="kicker">Chuyện đêm cuối năm</p>
+  <p class="big-quote">“Có năm mình đón giao thừa giữa phố đông, chen chân mà vẫn thấy lạc. Năm nay, chúng mình mở cửa nhà, kê thêm ghế, rót sẵn một ly. Hàng xóm cứ lên, ngồi đâu cũng được.”</p>
+</section>
+
+<!-- ═════ ĐÊM ẤY CÓ GÌ ═════ -->
+<section class="night wrap" aria-labelledby="hNight">
+  <p class="kicker">Đêm ấy có gì</p>
+  <h2 id="hNight">Năm tiếng cuối cùng của 2026</h2>
+  <ol class="timeline">
+    <li><time>21:00</time><div><b>Mở cửa</b><span>Nhận ly chào năm mới nhà mời, tìm chỗ ngồi, chào hàng xóm.</span></div></li>
+    <li><time>22:00</time><div><b>Nhạc mộc</b><span>Một set acoustic nhẹ nhàng cho những câu chuyện năm cũ.</span></div></li>
+    <li><time>23:00</time><div><b>DJ lên sàn</b><span>Nhạc to dần, ghế bắt đầu trống, sàn bắt đầu chật.</span></div></li>
+    <li class="hl"><time>23:59</time><div><b>Đếm ngược</b><span>Mười, chín, tám… cả nhà cùng hô.</span></div></li>
+    <li><time>00:00</time><div><b>Chúc mừng năm mới</b><span>Ôm người bên cạnh, dù mới quen được ba tiếng.</span></div></li>
+    <li><time>02:00</time><div><b>Hẹn năm sau</b><span>Cửa đóng, nhà vẫn ở đây.</span></div></li>
+  </ol>
+</section>
+
+<!-- ═════ VÉ ═════ -->
+<section class="tickets wrap" id="ve" aria-labelledby="hVe">
+  <p class="kicker">Vé vào nhà</p>
+  <h2 id="hVe">Chọn chỗ cho đêm đếm ngược</h2>
+  <p class="sub" id="veSub">Đặt online và chuyển khoản để giữ chỗ. Vé có mã QR sẽ hiện ngay trên trang và gửi về email khi chúng mình xác nhận.</p>
+
+  <div class="closed" id="closedBox" hidden>Cổng đặt vé online đã đóng. Nếu còn chỗ, hẹn bạn mua vé ở cửa nhé.</div>
+
+  <div class="tgrid" id="tgrid"><!-- thẻ vé do JS dựng --></div>
+
+  <form class="buyer" id="buyer" novalidate>
+    <h3>Thông tin người đặt</h3>
+    <div class="row2">
+      <div class="field"><label for="bName">Họ và tên</label><input id="bName" autocomplete="name" required><p class="ferr" data-for="name"></p></div>
+      <div class="field"><label for="bPhone">Số điện thoại</label><input id="bPhone" type="tel" inputmode="tel" autocomplete="tel" required><p class="ferr" data-for="phone"></p></div>
+    </div>
+    <div class="field"><label for="bEmail">Email <small>(vé gửi về đây)</small></label><input id="bEmail" type="email" inputmode="email" autocomplete="email" required><p class="ferr" data-for="email"></p></div>
+    <div class="field"><label for="bNote">Lời nhắn <small>(không bắt buộc)</small></label><textarea id="bNote" rows="2" placeholder="Muốn ngồi gần ai, dị ứng gì, hay chỉ là một lời chào"></textarea></div>
+
+    <div class="sum" id="sum">
+      <div class="lines" id="sumLines"><p class="muted">Bạn chưa chọn vé nào.</p></div>
+      <div class="tot"><span>Tổng cộng</span><b id="sumTot">0đ</b></div>
+    </div>
+    <p class="formerr" id="formErr" role="alert"></p>
+    <button type="submit" class="btn gold big wide" id="submitBtn">Giữ chỗ &amp; chuyển khoản</button>
+    <p class="fine">Chỗ được giữ <b id="holdH">12</b> tiếng để bạn chuyển khoản. Quá hạn, chỗ sẽ trả lại cho hàng xóm khác.</p>
+  </form>
+</section>
+
+<!-- ═════ HỎI NHANH ═════ -->
+<section class="faq wrap" aria-labelledby="hFaq">
+  <p class="kicker">Hỏi nhanh</p>
+  <h2 id="hFaq">Trước khi lên nhà</h2>
+  <details><summary>Chuyển khoản xong thì bao lâu có vé?</summary><p>Chúng mình kiểm tra tài khoản và xác nhận trong ngày, thường chỉ vài tiếng. Vé hiện ngay trên trang này (nếu bạn còn mở) và gửi về email. Bạn có thể quay lại trang bất cứ lúc nào để xem đơn.</p></details>
+  <details><summary>Một người đặt cho cả nhóm được không?</summary><p>Được. Mỗi người một mã QR riêng, bạn chuyển link vé cho từng người, hoặc cả nhóm đi cùng và đưa từng mã ở cửa.</p></details>
+  <details><summary>Mua vé ở cửa được không?</summary><p>Nếu còn chỗ thì được, giá ở cửa cao hơn một chút. Đêm giao thừa nhà thường kín sớm, nên giữ chỗ trước cho chắc.</p></details>
+  <details><summary>Có hoàn vé không?</summary><p>Vé không hoàn tiền, nhưng bạn nhường lại cho bạn bè thoải mái: chỉ cần chuyển link vé là xong.</p></details>
+  <details><summary>Cần mặc gì?</summary><p>Mặc gì mình thấy thoải mái nhất. Một chút lấp lánh cho đêm cuối năm thì càng vui.</p></details>
+</section>
+</main>
+
+<footer class="foot wrap">
+  <img src="/images/logo-white-ngang.png" alt="Hanoi Neighbors" height="30">
+  <p>Tự nhiên như ở nhà.</p>
+  <p class="links"><a href="/events/">Sự kiện khác</a> · <a href="/">Trang chủ</a> <span id="fanLink"></span></p>
+</footer>
+
+<!-- ═════ TỜ THANH TOÁN ═════ -->
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+  <div class="sheet-in" id="sheetIn"></div>
+</div>
+
+<div class="resume" id="resume" hidden>
+  <span>Bạn có đơn <b id="resumeId"></b></span>
+  <button type="button" class="btn gold sm" id="resumeBtn">Xem đơn</button>
+  <button type="button" class="x" id="resumeX" aria-label="Ẩn">×</button>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/countdown.js"></script>
+</body>
+</html>
