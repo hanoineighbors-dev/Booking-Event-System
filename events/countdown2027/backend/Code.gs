@@ -42,8 +42,9 @@ var DEFAULT_CFG = [
   ['BIN', '970432', 'Mã BIN ngân hàng (VietQR)'],
   ['SO_TK', '112469834', 'Số tài khoản'],
   ['CHU_TK', '', 'Tên chủ tài khoản (không dấu, để trống thì ẩn)'],
-  ['PIN', '2027', 'PIN cho nhân viên cửa'],
-  ['PIN_QUAN_LY', '9999', 'PIN quản lý'],
+  ['EMAIL_BAO', '', 'Email nhận báo khi khách bấm "đã chuyển khoản". Để trống = email chủ Sheet. Ghi "không" để tắt. Nhiều email cách nhau dấu phẩy'],
+  ['PIN', '', 'PIN cho nhân viên cửa (4 đến 8 số). Để trống thì trang check-in không mở được'],
+  ['PIN_QUAN_LY', '', 'PIN quản lý, phải khác PIN nhân viên'],
   ['LINK_TRANG', 'https://hanoineighbors.com/events/countdown2027/', 'Địa chỉ trang đặt vé (để tạo link vé trong email)'],
   ['TEN_SU_KIEN', 'Countdown Party 2027 · A Hug Through The Year', ''],
   ['KHI_NAO', 'Thứ Năm 31.12.2026 · Mở cửa 20:30', ''],
@@ -62,8 +63,19 @@ function onOpen() {
 
 function setup() {
   var ss = SpreadsheetApp.getActive();
+  ss.setSpreadsheetTimeZone('Asia/Ho_Chi_Minh');
   var c = sheet_('Cấu hình');
-  if (c.getLastRow() < 2) { c.getRange(1, 1, 1, 3).setValues([['Khoá', 'Giá trị', 'Ghi chú']]).setFontWeight('bold'); c.getRange(2, 1, DEFAULT_CFG.length, 3).setValues(DEFAULT_CFG); c.setColumnWidth(1, 150); c.setColumnWidth(2, 340); }
+  if (c.getLastRow() < 2) {
+    c.getRange(1, 1, 1, 3).setValues([['Khoá', 'Giá trị', 'Ghi chú']]).setFontWeight('bold');
+    // cột Giá trị để dạng chữ: giữ số 0 đầu của số tài khoản, PIN, và giờ đóng không bị đổi thành ngày
+    c.getRange(2, 2, DEFAULT_CFG.length, 1).setNumberFormat('@');
+    c.getRange(2, 1, DEFAULT_CFG.length, 3).setValues(DEFAULT_CFG.map(function (r) { return [r[0], String(r[1]), r[2]]; }));
+    c.setFrozenRows(1); c.setColumnWidth(1, 150); c.setColumnWidth(2, 340);
+  } else { // bản cũ thiếu khoá mới thì thêm vào cuối
+    var have = {}; c.getRange(1, 1, c.getLastRow(), 1).getValues().forEach(function (r) { have[String(r[0]).trim()] = 1; });
+    DEFAULT_CFG.forEach(function (r) { if (!have[r[0]]) { c.appendRow([r[0], String(r[1]), r[2]]); c.getRange(c.getLastRow(), 2).setNumberFormat('@'); } });
+  }
+  CacheService.getScriptCache().remove('cfg');
   var o = sheet_('Đơn');
   if (o.getLastRow() < 1) { o.getRange(1, 1, 1, ORDER_COLS.length).setValues([ORDER_COLS]).setFontWeight('bold'); o.setFrozenRows(1); }
   var rule = SpreadsheetApp.newDataValidation().requireValueInList([ST.WAIT, ST.SENT, ST.OK, ST.CANCEL, ST.DOOR], true).build();
@@ -73,7 +85,8 @@ function setup() {
   // trigger khi sửa ô (để đổi Trạng thái → tự phát vé)
   var has = ScriptApp.getProjectTriggers().some(function (tr) { return tr.getHandlerFunction() === 'onEditInstalled'; });
   if (!has) ScriptApp.newTrigger('onEditInstalled').forSpreadsheet(ss).onEdit().create();
-  SpreadsheetApp.getUi().alert('Xong. Kiểm tra sheet "Cấu hình", rồi Deploy > New deployment > Web app (Execute as: Me, Who has access: Anyone).');
+  var msg = 'Xong. Kiểm tra tab "Cấu hình", rồi Deploy > New deployment > Web app (Execute as: Me, Who has access: Anyone).';
+  try { SpreadsheetApp.getUi().alert(msg); } catch (e) { Logger.log(msg); } // chạy từ trình soạn code thì không có hộp thoại
 }
 
 function sheet_(name) { var ss = SpreadsheetApp.getActive(); return ss.getSheetByName(name) || ss.insertSheet(name); }
@@ -94,7 +107,7 @@ function cfg_() {
     hold: +m.GIU_CHO_GIO || 12,
     close: new Date(m.DONG_ONLINE instanceof Date ? m.DONG_ONLINE : String(m.DONG_ONLINE)).getTime(),
     bank: { name: String(m.NGAN_HANG || ''), bin: String(m.BIN || ''), account: String(m.SO_TK || ''), holder: String(m.CHU_TK || '') },
-    pin: String(m.PIN || ''), adminPin: String(m.PIN_QUAN_LY || ''),
+    pin: String(m.PIN || '').trim(), adminPin: String(m.PIN_QUAN_LY || '').trim(), notify: String(m.EMAIL_BAO || '').trim(),
     page: String(m.LINK_TRANG || ''), event: { name: m.TEN_SU_KIEN, when: m.KHI_NAO, where: m.O_DAU }
   };
   cache.put('cfg', JSON.stringify(c), 60);
@@ -163,6 +176,7 @@ function stats_(c, list, door) {
 function maxes_(c) { var m = {}; TYPES.forEach(function (t) { m[t] = c.tickets[t].max; }); return m; }
 function total_(c, items, door) { return TYPES.reduce(function (s, t) { return s + (items[t] || 0) * (door ? c.tickets[t].door : c.tickets[t].price); }, 0); }
 function clean_(c, items) { var r = {}, n = 0; TYPES.forEach(function (t) { r[t] = Math.max(0, Math.min(c.tickets[t].max, parseInt(items && items[t], 10) || 0)); n += r[t]; }); return n ? r : null; }
+function safe_(v) { v = String(v == null ? '' : v); return /^[=+\-@]/.test(v) ? "'" + v : v; }
 function rid_() { var A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = 'CD-'; for (var i = 0; i < 6; i++) s += A[Math.floor(Math.random() * A.length)]; return s; }
 function tok_() { return Utilities.getUuid().replace(/-/g, ''); }
 function fmt_(d) { return d ? Utilities.formatDate(new Date(d), 'Asia/Ho_Chi_Minh', 'HH:mm dd/MM') : ''; }
@@ -193,7 +207,7 @@ function create_(p) {
   var ids = {}; list.forEach(function (o) { ids[o.id] = 1; });
   var id; do { id = rid_(); } while (ids[id]);
   var now = new Date(), hold = new Date(Math.min(now.getTime() + c.hold * 36e5, c.close + 3 * 36e5)), amount = total_(c, items);
-  sheet_('Đơn').appendRow([id, now, name, "'" + phone, email, String(b.note || '').slice(0, 300), items.ve, items.nhom4, items.nhom6, amount, ST.WAIT, hold, '', '', '']);
+  sheet_('Đơn').appendRow([id, now, safe_(name), "'" + phone, safe_(email), safe_(String(b.note || '').slice(0, 300)), items.ve, items.nhom4, items.nhom6, amount, ST.WAIT, hold, '', '', '']);
   return { ok: true, orderId: id, amount: amount, transferNote: id.replace('-', ''), holdUntil: hold.toISOString(), items: items, bank: c.bank };
 }
 
@@ -201,8 +215,19 @@ function paid_(p) {
   var o = findOrder_(p.orderId);
   if (!o) return { ok: false, error: 'Không tìm thấy đơn' };
   if (oStatus_(o) === ST.CANCEL) return { ok: false, code: 'EXPIRED', error: 'Đơn đã quá hạn giữ chỗ.' };
-  if (o.status === ST.WAIT) { var sh = sheet_('Đơn'); sh.getRange(o.row, 11).setValue(ST.SENT); sh.getRange(o.row, 13).setValue(new Date()); }
+  if (o.status === ST.WAIT) { var sh = sheet_('Đơn'); sh.getRange(o.row, 11).setValue(ST.SENT); sh.getRange(o.row, 13).setValue(new Date()); notify_(o); }
   return { ok: true, status: o.status === ST.WAIT ? ST.SENT : o.status };
+}
+
+function notify_(o) {
+  var c = cfg_(); if (/^(không|khong|no|off)$/i.test(c.notify)) return;
+  try {
+    var to = c.notify || Session.getEffectiveUser().getEmail(); if (!to) return;
+    var what = TYPES.filter(function (t) { return o.items[t]; }).map(function (t) { return o.items[t] + ' × ' + c.tickets[t].name; }).join(', ');
+    MailApp.sendEmail({ to: to, subject: 'Countdown: ' + o.id + ' báo đã chuyển ' + o.total.toLocaleString('vi-VN') + 'đ',
+      body: o.name + ' (' + o.phone + ') báo đã chuyển khoản ' + o.total + 'đ cho đơn ' + o.id + ': ' + what + '.\nNội dung chuyển khoản cần tìm: ' + o.id.replace('-', '') +
+        '\nTiền về đúng thì mở Google Sheet, tab Đơn, đổi Trạng thái thành "Đã xác nhận".\n' + SpreadsheetApp.getActive().getUrl(), name: 'Countdown 2027' });
+  } catch (e) { console.error(e); }
 }
 
 function status_(p) {
@@ -225,7 +250,21 @@ function onEditInstalled(e) {
   var sh = e.range.getSheet();
   if (sh.getName() === 'Cấu hình') { CacheService.getScriptCache().remove('cfg'); return; }
   if (sh.getName() !== 'Đơn' || e.range.getColumn() > 11 || e.range.getLastColumn() < 11) return;
-  for (var r = e.range.getRow(); r <= e.range.getLastRow(); r++) if (r > 1 && sh.getRange(r, 11).getValue() === ST.OK) confirmRow_(r, true);
+  for (var r = e.range.getRow(); r <= e.range.getLastRow(); r++) {
+    if (r < 2) continue;
+    var v = sh.getRange(r, 11).getValue();
+    if (v === ST.OK) confirmRow_(r, true);
+    else if (v === ST.CANCEL) cancelRow_(r);
+  }
+}
+// đơn bị đổi sang "Đã huỷ": vé chưa dùng của đơn đó thành Huỷ (đổi lại "Đã xác nhận" thì vé hợp lệ lại)
+function cancelRow_(row) {
+  var l = LockService.getScriptLock(); l.waitLock(20000);
+  try {
+    var o = orders_().filter(function (x) { return x.row === row; })[0]; if (!o) return;
+    var ts = sheet_('Vé');
+    tickets_().forEach(function (k) { if (k.order === o.id && k.status !== TK.USED && k.status !== TK.CANCEL) ts.getRange(k.row, 6).setValue(TK.CANCEL); });
+  } finally { l.releaseLock(); }
 }
 function confirmSelected() {
   var sh = SpreadsheetApp.getActiveSheet(); if (sh.getName() !== 'Đơn') { SpreadsheetApp.getUi().alert('Mở sheet "Đơn" và chọn các dòng cần xác nhận.'); return; }
@@ -245,7 +284,7 @@ function confirmRow_(row, sendMail) {
     var c = cfg_(), sh = sheet_('Đơn');
     var existing = tickets_().filter(function (k) { return k.order === o.id; });
     if (existing.length) { // đã phát rồi: chỉ đảm bảo vé ở trạng thái hợp lệ
-      existing.forEach(function (k) { if (k.status === TK.WAIT) sheet_('Vé').getRange(k.row, 6).setValue(TK.OK); });
+      existing.forEach(function (k) { if (k.status === TK.WAIT || k.status === TK.CANCEL) sheet_('Vé').getRange(k.row, 6).setValue(TK.OK); });
       sh.getRange(row, 11).setValue(ST.OK); return true;
     }
     sh.getRange(row, 11).setValue(ST.OK); sh.getRange(row, 14).setValue(new Date());
@@ -253,7 +292,7 @@ function confirmRow_(row, sendMail) {
     TYPES.forEach(function (t) {
       var x = c.tickets[t];
       for (var u = 0; u < (o.items[t] || 0); u++) for (var s = 0; s < x.seats; s++) {
-        n++; rows.push([o.id + '-' + n, o.id, t, label_(x, o.items[t], u, s), o.name, TK.OK, tok_(), '', '', s === 0 ? x.perk : '']);
+        n++; rows.push([o.id + '-' + n, o.id, t, label_(x, o.items[t], u, s), safe_(o.name), TK.OK, tok_(), '', '', s === 0 ? x.perk : '']);
       }
     });
     if (rows.length) { var ts = sheet_('Vé'); ts.getRange(ts.getLastRow() + 1, 1, rows.length, rows[0].length).setValues(rows); }
@@ -281,8 +320,8 @@ function mail_(o) {
 
 /* ───────────── nhân viên cửa ───────────── */
 function staff_(p) {
-  var c = cfg_(), pin = String(p.pin || ''), admin = pin && pin === c.adminPin;
-  if (!pin || (pin !== c.pin && !admin)) return { ok: false, code: 'PIN', error: 'Sai mã PIN' };
+  var c = cfg_(), pin = String(p.pin || '').trim(), admin = !!(pin && c.adminPin && pin === c.adminPin);
+  if (!pin || !c.pin || (pin !== c.pin && !admin)) return { ok: false, code: 'PIN', error: 'Sai mã PIN' };
   var who = String(p.staff || '').slice(0, 40);
   switch (p.op) {
     case 'login': return { ok: true, admin: admin };
@@ -307,10 +346,10 @@ function staff_(p) {
       var items = clean_(c, p.items); if (!items) return { ok: false, error: 'Chọn số vé' };
       if (seatsOf_(c, items) > pool_(c).doorLeft) return { ok: false, code: 'FULL', tickets: stats_(c, null, true), error: 'Không còn đủ chỗ cho số vé này.' };
       var ids = {}; orders_().forEach(function (o) { ids[o.id] = 1; }); var id; do { id = rid_(); } while (ids[id]);
-      var now = new Date(), tot = total_(c, items, true), name = String(p.name || '').trim() || 'Khách tại cửa';
-      sheet_('Đơn').appendRow([id, now, name, "'" + String(p.phone || ''), '', 'Bán tại cửa bởi ' + who, items.ve, items.nhom4, items.nhom6, tot, ST.DOOR, '', '', now, '']);
+      var now = new Date(), tot = total_(c, items, true), name = String(p.name || '').trim().slice(0, 80) || 'Khách tại cửa';
+      sheet_('Đơn').appendRow([id, now, safe_(name), "'" + String(p.phone || '').replace(/[^\d+]/g, '').slice(0, 15), '', safe_('Bán tại cửa bởi ' + who), items.ve, items.nhom4, items.nhom6, tot, ST.DOOR, '', '', now, '']);
       var rows = [], n = 0;
-      TYPES.forEach(function (t) { var x = c.tickets[t]; for (var u = 0; u < items[t]; u++) for (var k = 0; k < x.seats; k++) { n++; rows.push([id + '-' + n, id, t, label_(x, items[t], u, k), name, TK.USED, tok_(), now, who, k === 0 ? x.perk : '']); } });
+      TYPES.forEach(function (t) { var x = c.tickets[t]; for (var u = 0; u < items[t]; u++) for (var k = 0; k < x.seats; k++) { n++; rows.push([id + '-' + n, id, t, label_(x, items[t], u, k), safe_(name), TK.USED, tok_(), now, who, k === 0 ? x.perk : '']); } });
       var ts = sheet_('Vé'); ts.getRange(ts.getLastRow() + 1, 1, rows.length, rows[0].length).setValues(rows);
       return { ok: true, orderId: id, total: tot };
     });
