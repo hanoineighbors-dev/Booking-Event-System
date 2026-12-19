@@ -26,6 +26,7 @@ body{min-height:100svh;background:radial-gradient(ellipse at 50% -10%,rgba(212,1
 .cut::before{left:-32px}.cut::after{right:-32px}
 .bd{padding:20px 22px 24px}
 .lbl{font-weight:700;color:var(--gold-hi);font-size:15px}
+.perk{display:inline-block;margin-top:8px;padding:4px 12px;border-radius:99px;background:var(--terra);color:#fff;font-weight:700;font-size:13px}
 .nm{font-family:'Playfair Display',serif;font-size:28px;margin-top:2px}
 .qr{width:min(250px,72%);margin:16px auto 0;background:#fff;border-radius:16px;padding:12px}
 .qr canvas{width:100%;height:auto;display:block;image-rendering:pixelated}
@@ -73,7 +74,7 @@ CD_API.get({action:'ticket',t:t}).then(function(r){
          k.status==='Chờ'?'<div class="st wait">Vé sẽ dùng được khi đơn được xác nhận</div>':'<div class="st used">Vé đã bị huỷ</div>';
   out.innerHTML='<div class="card'+(k.status==='Đã dùng'?' used':'')+(k.status==='Chờ'?' dim':'')+'">'+
     '<div class="hd"><div class="eye">Hanoi Neighbors · Giao thừa</div><div class="ttl"><i>Countdown</i><b>2027</b></div></div><div class="cut"></div>'+
-    '<div class="bd"><div class="lbl">'+esc(k.label)+'</div><div class="nm">'+esc(k.name)+'</div>'+
+    '<div class="bd"><div class="lbl">'+esc(k.label)+'</div>'+(k.perk?'<div class="perk">+ '+esc(k.perk)+' nhà mời</div>':'')+'<div class="nm">'+esc(k.name)+'</div>'+
     '<div class="qr"><canvas id="qr"></canvas></div><div class="id">Mã vé <b>'+esc(k.id)+'</b></div>'+st+'</div></div>'+
     '<div class="info"><b>Khi nào</b>'+esc(e.when||E.whenText)+'<b>Ở đâu</b><a href="'+esc(E.mapUrl)+'" target="_blank" rel="noopener">'+esc(e.where||(E.where+' · '+E.address))+'</a><b>Lưu ý</b>Mỗi mã dùng một lần. Lưu ảnh vé phòng khi mạng yếu.</div>'+
     (k.status==='Hợp lệ'?'<button class="btn" id="save" type="button">Lưu ảnh vé</button>'+(navigator.share?'<button class="btn ghost" id="share" type="button">Gửi vé cho bạn đi cùng</button>':''):'');
@@ -92,7 +93,7 @@ function saveImg(k,e){
   x.fillStyle='#FAF7F2';x.font='italic 500 92px "Playfair Display", serif';x.fillText('Countdown',W/2,270);
   var gg=x.createLinearGradient(0,290,0,460);gg.addColorStop(0,'#fff3dc');gg.addColorStop(.55,'#D4B282');gg.addColorStop(1,'#9b7a4a');x.fillStyle=gg;x.font='700 190px "Playfair Display", serif';x.fillText('2027',W/2,440);
   x.setLineDash([14,12]);x.strokeStyle='rgba(212,178,130,.4)';x.beginPath();x.moveTo(90,500);x.lineTo(W-90,500);x.stroke();x.setLineDash([]);
-  x.fillStyle='#ecd3a6';x.font='700 38px "DM Sans", sans-serif';x.fillText(k.label,W/2,580);
+  x.fillStyle='#ecd3a6';x.font='700 38px "DM Sans", sans-serif';x.fillText(k.label+(k.perk?' · + '+k.perk:''),W/2,580);
   x.fillStyle='#FAF7F2';x.font='500 60px "Playfair Display", serif';x.fillText(k.name,W/2,656);
   var q=drawQr(document.createElement('canvas'),'CD27:'+k.token,560);x.fillStyle='#fff';rr(x,(W-600)/2,710,600,600,32);x.fill();x.drawImage(q,(W-560)/2,730,560,560);
   x.fillStyle='#C8BFAF';x.font='500 32px "DM Sans", sans-serif';x.fillText('Mã vé '+k.id,W/2,1380);

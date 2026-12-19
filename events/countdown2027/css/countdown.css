@@ -167,3 +167,16 @@ h3{font-family:var(--serif);font-weight:500;font-size:24px;margin-bottom:14px}
 .resume .x{border:0;background:transparent;font-size:20px;width:30px;height:30px;cursor:pointer;color:var(--muted)}
 .demo{position:absolute;top:64px;left:50%;transform:translateX(-50%);z-index:30;background:var(--terra);color:#fff;font-size:11px;font-weight:700;letter-spacing:.06em;padding:5px 12px;border-radius:99px;opacity:.95}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* tag nhóm + gợi ý rủ thêm bạn */
+.tk .tag{position:absolute;top:16px;right:16px;z-index:1;font-size:12px;font-weight:700;letter-spacing:.02em;padding:5px 10px;border-radius:99px;background:rgba(212,178,130,.14);color:var(--gold-hi);border:1px solid rgba(212,178,130,.4)}
+.tk.grp .tag{background:var(--terra);color:#fff;border-color:var(--terra);box-shadow:0 4px 14px -4px rgba(184,92,56,.7)}
+.tk .nm{padding-right:120px}
+.tk .was{font-size:14px;color:#c6d4b0}
+.tk .was s{color:var(--muted)}
+.nudge{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 10px;padding:12px 14px;border-radius:14px;background:rgba(184,92,56,.14);border:1px dashed rgba(184,92,56,.6);font-size:15px;color:#f4d2c3}
+.nudge[hidden]{display:none}
+.nudge b{color:#fff}
+.sum em,.tlist em{font-style:normal;color:var(--gold-hi);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
+.chip{font-size:13px;font-weight:700;padding:6px 12px;border-radius:99px;text-decoration:none;color:#fff;background:rgba(184,92,56,.85);border:1px solid var(--terra)}

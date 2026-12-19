@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Countdown 2027 · Đêm giao thừa ở nhà hàng xóm · Hanoi Neighbors</title>
-<meta name="description" content="Đêm giao thừa 31.12.2026 ở Sincerely, Hanoi Neighbors, tầng 6, 131 Hoàng Cầu. Mở cửa 21:00, cùng nhau đếm ngược sang 2027. Giữ chỗ và nhận vé online.">
+<meta name="description" content="Đêm giao thừa 31.12.2026 ở Sincerely, Hanoi Neighbors, tầng 6, 131 Hoàng Cầu. Mở cửa 20:30, cùng nhau đếm ngược sang 2027. Giữ chỗ và nhận vé online.">
 <meta property="og:title" content="Countdown 2027 · Đêm giao thừa ở nhà hàng xóm">
-<meta property="og:description" content="31.12 này, về nhà hàng xóm đếm ngược. Mở cửa 21:00, tầng 6, 131 Hoàng Cầu.">
+<meta property="og:description" content="31.12 này, về nhà hàng xóm đếm ngược. Mở cửa 20:30, tầng 6, 131 Hoàng Cầu.">
 <meta property="og:image" content="https://hanoineighbors.com/events/countdown2027/assets/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -44,10 +44,11 @@
   <p class="clocknote" id="clockNote">tới khoảnh khắc 00:00 · 01.01.2027</p>
 
   <ul class="facts">
-    <li><i>Khi nào</i><b id="fWhen">Thứ Năm 31.12.2026 · Mở cửa 21:00</b></li>
+    <li><i>Khi nào</i><b id="fWhen">Thứ Năm 31.12.2026 · Mở cửa 20:30</b></li>
     <li><i>Ở đâu</i><b><a id="fMap" href="#" target="_blank" rel="noopener">Sincerely, Hanoi Neighbors · Tầng 6, 131 Hoàng Cầu</a></b></li>
   </ul>
   <a href="#ve" class="btn gold big">Giữ chỗ cho mình</a>
+  <div class="chips"><a href="#ve" class="chip">Đi 4 người · nhà mời 1 vé</a><a href="#ve" class="chip">Đi 6 người · thêm Nachos Xá Xíu Hầm</a></div>
 </section>
 
 <!-- ═════ CHUYỆN ═════ -->
@@ -59,14 +60,12 @@
 <!-- ═════ ĐÊM ẤY CÓ GÌ ═════ -->
 <section class="night wrap" aria-labelledby="hNight">
   <p class="kicker">Đêm ấy có gì</p>
-  <h2 id="hNight">Năm tiếng cuối cùng của 2026</h2>
+  <h2 id="hNight">Những giờ cuối cùng của 2026</h2>
   <ol class="timeline">
-    <li><time>21:00</time><div><b>Mở cửa</b><span>Nhận ly chào năm mới nhà mời, tìm chỗ ngồi, chào hàng xóm.</span></div></li>
-    <li><time>22:00</time><div><b>Nhạc mộc</b><span>Một set acoustic nhẹ nhàng cho những câu chuyện năm cũ.</span></div></li>
-    <li><time>23:00</time><div><b>DJ lên sàn</b><span>Nhạc to dần, ghế bắt đầu trống, sàn bắt đầu chật.</span></div></li>
-    <li class="hl"><time>23:59</time><div><b>Đếm ngược</b><span>Mười, chín, tám… cả nhà cùng hô.</span></div></li>
-    <li><time>00:00</time><div><b>Chúc mừng năm mới</b><span>Ôm người bên cạnh, dù mới quen được ba tiếng.</span></div></li>
-    <li><time>02:00</time><div><b>Hẹn năm sau</b><span>Cửa đóng, nhà vẫn ở đây.</span></div></li>
+    <li><time>20:30</time><div><b>Đón hàng xóm</b><span>Cửa mở, tìm chỗ ngồi, chào người quen và người sắp quen.</span></div></li>
+    <li><time>21:00</time><div><b>Cold Cut nhà mời · Notes for 2027</b><span>Tới 23:00. Một bàn đồ nguội để cả nhà nhâm nhi, và vài dòng mình viết gửi năm mới.</span></div></li>
+    <li><time>23:00</time><div><b>DJ Half-life</b><span>Nhạc lên, ghế bắt đầu trống, sàn bắt đầu chật.</span></div></li>
+    <li class="hl"><time>00:00</time><div><b>Countdown to 2027</b><span>Mười, chín, tám… cả nhà cùng hô, rồi ôm người bên cạnh.</span></div></li>
   </ol>
 </section>
 
@@ -89,6 +88,7 @@
     <div class="field"><label for="bEmail">Email <small>(vé gửi về đây)</small></label><input id="bEmail" type="email" inputmode="email" autocomplete="email" required><p class="ferr" data-for="email"></p></div>
     <div class="field"><label for="bNote">Lời nhắn <small>(không bắt buộc)</small></label><textarea id="bNote" rows="2" placeholder="Muốn ngồi gần ai, dị ứng gì, hay chỉ là một lời chào"></textarea></div>
 
+    <div class="nudge" id="nudge" hidden></div>
     <div class="sum" id="sum">
       <div class="lines" id="sumLines"><p class="muted">Bạn chưa chọn vé nào.</p></div>
       <div class="tot"><span>Tổng cộng</span><b id="sumTot">0đ</b></div>
@@ -104,8 +104,8 @@
   <p class="kicker">Hỏi nhanh</p>
   <h2 id="hFaq">Trước khi lên nhà</h2>
   <details><summary>Chuyển khoản xong thì bao lâu có vé?</summary><p>Chúng mình kiểm tra tài khoản và xác nhận trong ngày, thường chỉ vài tiếng. Vé hiện ngay trên trang này (nếu bạn còn mở) và gửi về email. Bạn có thể quay lại trang bất cứ lúc nào để xem đơn.</p></details>
-  <details><summary>Một người đặt cho cả nhóm được không?</summary><p>Được. Mỗi người một mã QR riêng, bạn chuyển link vé cho từng người, hoặc cả nhóm đi cùng và đưa từng mã ở cửa.</p></details>
-  <details><summary>Mua vé ở cửa được không?</summary><p>Nếu còn chỗ thì được, giá ở cửa cao hơn một chút. Đêm giao thừa nhà thường kín sớm, nên giữ chỗ trước cho chắc.</p></details>
+  <details><summary>Một người đặt cho cả nhóm được không?</summary><p>Được, và càng đông càng vui: Nhóm 4 chỉ trả 3 vé, Nhóm 6 chỉ trả 5 vé và có thêm một đĩa Nachos Xá Xíu Hầm nhà mời. Mỗi người vẫn có mã QR riêng, bạn chuyển link vé cho từng người là xong.</p></details>
+  <details><summary>Mua vé ở cửa được không?</summary><p>Nếu còn chỗ thì được, vé lẻ ở cửa là 450.000đ, online chỉ 350.000đ. Đêm giao thừa nhà thường kín sớm, nên giữ chỗ trước cho chắc.</p></details>
   <details><summary>Có hoàn vé không?</summary><p>Vé không hoàn tiền, nhưng bạn nhường lại cho bạn bè thoải mái: chỉ cần chuyển link vé là xong.</p></details>
   <details><summary>Cần mặc gì?</summary><p>Mặc gì mình thấy thoải mái nhất. Một chút lấp lánh cho đêm cuối năm thì càng vui.</p></details>
 </section>

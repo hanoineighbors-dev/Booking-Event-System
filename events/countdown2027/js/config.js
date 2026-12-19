@@ -8,24 +8,29 @@ window.CD_CONFIG = {
   API_URL: '',
   EVENT: {
     name: 'Countdown 2027',
-    start: '2026-12-31T21:00:00+07:00',
+    start: '2026-12-31T20:30:00+07:00',
     midnight: '2027-01-01T00:00:00+07:00',
     end: '2027-01-01T02:00:00+07:00',
-    whenText: 'Thứ Năm 31.12.2026 · Mở cửa 21:00',
+    whenText: 'Thứ Năm 31.12.2026 · Mở cửa 20:30',
     where: 'Sincerely, Hanoi Neighbors',
     address: 'Tầng 6, 131 Hoàng Cầu, Hà Nội',
     mapUrl: 'https://www.google.com/maps/search/?api=1&query=Hanoi+Neighbors+131+Ho%C3%A0ng+C%E1%BA%A7u+H%C3%A0+N%E1%BB%99i',
     fanpage: '' // link fanpage/Messenger để khách nhắn khi cần, để trống thì ẩn
   },
   // Chế độ thử dùng các số này. Bản thật đọc từ sheet "Cấu hình".
+  // Mỗi gói có `seats` người; `pay` = số vé phải trả (còn lại nhà mời). Giá gói = pay × giá vé.
   DEMO: {
+    PRICE: 350000, DOOR: 450000,
+    CAP_SEATS: 150, // tổng số người trong đêm, các gói dùng chung
     TICKETS: {
-      ve:  { name: 'Vé hàng xóm', price: 300000, door: 350000, cap: 120, seats: 1,
-             desc: 'Một chỗ trong đêm đếm ngược, kèm một ly chào năm mới nhà mời.' },
-      ban: { name: 'Bàn nhà mình', price: 2000000, door: 2000000, cap: 8, seats: 6,
-             desc: 'Một bàn giữ riêng cho 6 người, 6 vé vào cửa và một chai vang nhà mời lúc giao thừa.' }
+      ve:    { name: 'Vé lẻ', seats: 1, pay: 1, tag: 'Rủ thêm bạn, nhà mời vé',
+               desc: 'Một chỗ trong đêm đếm ngược, có Cold Cut nhà mời từ 21:00 tới 23:00.' },
+      nhom4: { name: 'Nhóm 4', seats: 4, pay: 3, tag: 'Đi 4 · nhà mời 1 vé',
+               desc: '4 người, chỉ trả 3 vé. Rủ đủ hội bạn thân, vé thứ tư nhà mời.' },
+      nhom6: { name: 'Nhóm 6', seats: 6, pay: 5, tag: 'Nhà mời 1 vé + Nachos', perk: 'Nachos Xá Xíu Hầm',
+               desc: '6 người, chỉ trả 5 vé, thêm một đĩa Nachos Xá Xíu Hầm nhà mời cho cả bàn.' }
     },
-    MAX_PER_ORDER: { ve: 8, ban: 2 },
+    MAX_PER_ORDER: { ve: 8, nhom4: 3, nhom6: 2 },
     HOLD_HOURS: 12,
     CLOSE_ONLINE: '2026-12-31T18:00:00+07:00',
     BANK: { name: 'VPBank', bin: '970432', account: '112469834', holder: '' },

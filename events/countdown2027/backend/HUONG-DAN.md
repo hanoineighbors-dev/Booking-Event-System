@@ -8,7 +8,8 @@ Trang đặt vé (`/events/countdown2027/`) chạy được ngay ở **chế đ�
 2. Menu **Tiện ích mở rộng → Apps Script**. Xoá code mẫu, dán toàn bộ nội dung `Code.gs` ở thư mục này. Lưu.
 3. Quay lại Sheet, tải lại trang. Menu **Countdown 2027 → Cài đặt lần đầu** (lần đầu Google sẽ hỏi quyền, bấm cho phép).
    Sheet sẽ có 3 tab: **Cấu hình**, **Đơn**, **Vé**.
-4. Mở tab **Cấu hình**, sửa giá vé, số chỗ, tài khoản ngân hàng, PIN cửa cho đúng.
+4. Mở tab **Cấu hình**, kiểm tra giá vé (`GIA`, `GIA_CUA`), tổng số chỗ (`SO_CHO`, vé lẻ và nhóm dùng chung), các gói Nhóm 4 / Nhóm 6 (số người, số vé phải trả, quà nhà mời, tag), tài khoản ngân hàng, PIN cửa.
+   Giá gói = số vé phải trả × giá vé (vd Nhóm 4 trả 3 vé = 1.050.000đ). Giá ở cửa tính tương tự với `GIA_CUA`.
 
 ## 2. Deploy thành Web App
 
@@ -32,6 +33,7 @@ Trang đặt vé (`/events/countdown2027/`) chạy được ngay ở **chế đ�
 - Nhân viên mở `hanoineighbors.com/events/countdown2027/checkin.html` trên điện thoại, nhập PIN (tab Cấu hình).
 - **Quét**: bật camera, quét QR trên vé. Xanh = mời vào, đỏ = đã vào rồi / không hợp lệ.
 - **Tìm**: khách quên vé thì tìm theo tên, số điện thoại hoặc mã vé, bấm "Cho vào".
+- Vé đầu tiên của mỗi Nhóm 6 có ghi **Nachos Xá Xíu Hầm**: quét tới vé đó, màn hình nhắc mang Nachos ra bàn. Tab Số liệu có tổng số đĩa phải ra.
 - **Bán cửa**: thu tiền xong mới bấm xác nhận.
 - **Số liệu**: số người đã vào, số vé đã bán, tiền đã thu.
 

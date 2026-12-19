@@ -70,22 +70,31 @@ var burst = false;
 
 /* ───── vé ───── */
 function demoInfo() {
-  var T = C.DEMO.TICKETS, out = {};
-  Object.keys(T).forEach(function (k) { out[k] = { name: T[k].name, price: T[k].price, door: T[k].door, seats: T[k].seats, desc: T[k].desc, cap: T[k].cap, left: T[k].cap }; });
-  return { tickets: out, online: true, maxPerOrder: C.DEMO.MAX_PER_ORDER, holdHours: C.DEMO.HOLD_HOURS, bank: C.DEMO.BANK, placeholder: true };
+  var D = C.DEMO, T = D.TICKETS, out = {};
+  Object.keys(T).forEach(function (k) { var x = T[k]; out[k] = { name: x.name, seats: x.seats, pay: x.pay, tag: x.tag, perk: x.perk, desc: x.desc, price: x.pay * D.PRICE, door: x.pay * D.DOOR, full: x.seats * D.PRICE, left: Math.floor(D.CAP_SEATS / x.seats) }; });
+  return { tickets: out, seats: { cap: D.CAP_SEATS, left: D.CAP_SEATS }, online: true, maxPerOrder: C.DEMO.MAX_PER_ORDER, holdHours: C.DEMO.HOLD_HOURS, bank: C.DEMO.BANK, placeholder: true };
 }
 function types() { return Object.keys(state.info.tickets); }
+function seatsLeftNow() {
+  // chỗ còn lại sau khi trừ những gói bạn đang chọn
+  var used = 0; types().forEach(function (k) { used += (state.qty[k] || 0) * state.info.tickets[k].seats; });
+  return Math.max(0, (state.info.seats ? state.info.seats.left : 999) - used);
+}
 function renderTickets() {
-  var inf = state.info, g = $('#tgrid'), h = '';
+  var inf = state.info, g = $('#tgrid'), h = '', free = seatsLeftNow(), cap = inf.seats ? inf.seats.cap : 0, totalLeft = inf.seats ? inf.seats.left : 0;
+  var low = !inf.placeholder && totalLeft > 0 && totalLeft <= Math.max(10, Math.ceil(cap * .15));
   types().forEach(function (k) {
-    var t = inf.tickets[k], q = state.qty[k] || 0, max = Math.min(inf.maxPerOrder[k] || 0, t.left), sold = t.left <= 0;
-    var leftTxt = inf.placeholder ? '&nbsp;' : sold ? 'Đã kín chỗ' : t.left <= Math.max(3, Math.ceil(t.cap * .15)) ? 'Chỉ còn ' + t.left + (t.seats > 1 ? ' bàn' : ' chỗ') : 'Còn ' + t.left + (t.seats > 1 ? ' bàn' : ' chỗ');
-    h += '<article class="tk' + (q ? ' on' : '') + (sold ? ' soldout' : '') + '" data-k="' + k + '">' +
+    var t = inf.tickets[k], q = state.qty[k] || 0, sold = t.seats > totalLeft;
+    var max = Math.min(inf.maxPerOrder[k] || 0, q + Math.floor(free / t.seats));
+    var leftTxt = inf.placeholder ? '&nbsp;' : sold ? 'Không còn đủ chỗ cho ' + (t.seats > 1 ? 'nhóm ' + t.seats : 'vé lẻ') : low ? 'Nhà chỉ còn ' + totalLeft + ' chỗ' : '&nbsp;';
+    h += '<article class="tk' + (q ? ' on' : '') + (sold ? ' soldout' : '') + (t.seats > 1 ? ' grp' : '') + '" data-k="' + k + '">' +
+      (t.tag ? '<span class="tag">' + esc(t.tag) + '</span>' : '') +
       '<div class="nm">' + esc(t.name) + '</div>' +
-      '<div class="pr">' + money(t.price) + (t.seats > 1 ? ' <small>/ bàn ' + t.seats + ' người</small>' : ' <small>/ người</small>') + '</div>' +
+      '<div class="pr">' + money(t.price) + (t.seats > 1 ? ' <small>/ ' + t.seats + ' người</small>' : ' <small>/ người</small>') + '</div>' +
+      (t.full > t.price ? '<div class="was"><s>' + money(t.full) + '</s> · ' + (t.seats - t.pay) + ' vé nhà mời' + (t.perk ? ' + ' + esc(t.perk) : '') + '</div>' : '') +
       '<p class="ds">' + esc(t.desc) + '</p>' +
       (t.door && t.door !== t.price ? '<div class="door">Mua ở cửa (nếu còn): ' + money(t.door) + '</div>' : '') +
-      '<div class="left' + (!sold && /Chỉ/.test(leftTxt) ? ' low' : '') + '">' + leftTxt + '</div>' +
+      '<div class="left' + (low || sold ? ' low' : '') + '">' + leftTxt + '</div>' +
       '<div class="step" role="group" aria-label="Số lượng ' + esc(t.name) + '">' +
         '<button type="button" data-d="-1" aria-label="Bớt"' + (q <= 0 || !inf.online ? ' disabled' : '') + '>−</button>' +
         '<output aria-live="polite">' + q + '</output>' +
@@ -100,24 +109,47 @@ function renderTickets() {
 }
 $('#tgrid').addEventListener('click', function (e) {
   var b = e.target.closest('button[data-d]'); if (!b) return;
-  var k = b.closest('.tk').dataset.k, t = state.info.tickets[k], max = Math.min(state.info.maxPerOrder[k] || 0, t.left);
+  var k = b.closest('.tk').dataset.k, t = state.info.tickets[k], max = Math.min(state.info.maxPerOrder[k] || 0, (state.qty[k] || 0) + Math.floor(seatsLeftNow() / t.seats));
   state.qty[k] = Math.max(0, Math.min(max, (state.qty[k] || 0) + (+b.dataset.d)));
   setErr('form', '');
   renderTickets();
 });
 function totals() {
-  var tot = 0, n = 0, lines = [];
-  types().forEach(function (k) { var q = state.qty[k] || 0, t = state.info.tickets[k]; if (q) { tot += q * t.price; n += q; lines.push('<div class="ln"><span>' + q + ' × ' + esc(t.name) + '</span><span>' + money(q * t.price) + '</span></div>'); } });
-  return { tot: tot, n: n, lines: lines };
+  var tot = 0, n = 0, people = 0, gift = 0, lines = [];
+  types().forEach(function (k) {
+    var q = state.qty[k] || 0, t = state.info.tickets[k]; if (!q) return;
+    tot += q * t.price; n += q; people += q * t.seats; gift += q * (t.seats - t.pay);
+    lines.push('<div class="ln"><span>' + q + ' × ' + esc(t.name) + (t.perk ? ' <em>+ ' + esc(t.perk) + '</em>' : '') + '</span><span>' + money(q * t.price) + '</span></div>');
+  });
+  return { tot: tot, n: n, people: people, gift: gift, lines: lines };
+}
+/* gợi ý rủ thêm bạn: đang chọn vé lẻ mà sắp đủ nhóm thì nhắc */
+function nudge() {
+  var T = state.info.tickets, v = state.qty.ve || 0, free = seatsLeftNow();
+  if (!T.ve || !v) return '';
+  if (T.nhom6 && v >= 5 && free + v >= 6) return { to: 'nhom6', from: 6, msg: v === 5 ? 'Thêm 1 người nữa là thành <b>Nhóm 6</b>: nhà mời 1 vé và một đĩa Nachos Xá Xíu Hầm.' : 'Gộp 6 vé lẻ thành <b>Nhóm 6</b>: rẻ hơn ' + money(6 * T.ve.price - T.nhom6.price) + ', thêm đĩa Nachos Xá Xíu Hầm.' };
+  if (T.nhom4 && v >= 3 && free + v >= 4) return { to: 'nhom4', from: 4, msg: v === 3 ? 'Rủ thêm 1 người là thành <b>Nhóm 4</b>: người thứ tư nhà mời.' : 'Gộp 4 vé lẻ thành <b>Nhóm 4</b>: rẻ hơn ' + money(4 * T.ve.price - T.nhom4.price) + '.' };
+  if (T.nhom4 && v >= 1 && v < 3) return { msg: 'Đi 4 người thì chọn <b>Nhóm 4</b>, nhà mời 1 vé. Đi 6 người còn có thêm Nachos Xá Xíu Hầm.' };
+  return '';
 }
 function updateSum() {
-  var s = totals();
-  $('#sumLines').innerHTML = s.n ? s.lines.join('') : '<p class="muted">Bạn chưa chọn vé nào.</p>';
+  var s = totals(), n = nudge();
+  $('#sumLines').innerHTML = s.n ? s.lines.join('') + (s.people > 1 ? '<div class="ln"><span>Tổng ' + s.people + ' người' + (s.gift ? ', ' + s.gift + ' vé nhà mời' : '') + '</span><span></span></div>' : '') : '<p class="muted">Bạn chưa chọn vé nào.</p>';
   $('#sumTot').textContent = money(s.tot);
+  var box = $('#nudge');
+  if (n) { box.innerHTML = '<span>' + n.msg + '</span>' + (n.to ? '<button type="button" class="btn gold sm" data-to="' + n.to + '" data-from="' + n.from + '">' + ((state.qty.ve || 0) === n.from - 1 ? 'Thêm 1 người, giá không đổi' : 'Đổi sang ' + esc(state.info.tickets[n.to].name)) + '</button>' : ''); box.hidden = false; }
+  else box.hidden = true;
 }
+$('#nudge').addEventListener('click', function (e) {
+  var b = e.target.closest('button[data-to]'); if (!b) return;
+  var from = +b.dataset.from, to = b.dataset.to;
+  state.qty.ve = Math.max(0, (state.qty.ve || 0) - from);
+  state.qty[to] = (state.qty[to] || 0) + 1;
+  renderTickets();
+});
 function load() {
   return API.get({ action: 'stats' }).then(function (r) {
-    if (r && r.ok) { state.info = r; types().forEach(function (k) { state.qty[k] = Math.min(state.qty[k] || 0, r.tickets[k].left); }); renderTickets(); }
+    if (r && r.ok) { state.info = r; types().forEach(function (k) { state.qty[k] = state.qty[k] || 0; }); renderTickets(); }
   }).catch(function () { });
 }
 state.info = demoInfo(); renderTickets(); load();
@@ -147,7 +179,7 @@ $('#buyer').addEventListener('submit', function (e) {
     .then(function (r) {
       if (!r || !r.ok) {
         setErr('form', (r && r.error) || 'Có gì đó chưa ổn, bạn thử lại giúp nhé.');
-        if (r && r.tickets) { state.info.tickets = r.tickets; renderTickets(); }
+        if (r && r.tickets) { state.info.tickets = r.tickets; if (r.seats) state.info.seats = r.seats; renderTickets(); }
         if (r && r.code === 'CLOSED') load();
         return;
       }
@@ -209,7 +241,7 @@ function renderSheet() {
     poll(API.demo ? 2500 : 15000);
   } else if (o.stage === 'done') {
     var list = (o.tickets || []).map(function (k) {
-      return '<a href="ve.html?t=' + encodeURIComponent(k.token) + '" target="_blank" rel="noopener"><span><b>' + esc(k.label) + '</b><br><span>' + esc(k.id) + (k.status === 'Đã dùng' ? ' · đã vào cửa' : '') + '</span></span><i>Mở vé →</i></a>';
+      return '<a href="ve.html?t=' + encodeURIComponent(k.token) + '" target="_blank" rel="noopener"><span><b>' + esc(k.label) + '</b>' + (k.perk ? ' · <em>+ ' + esc(k.perk) + '</em>' : '') + '<br><span>' + esc(k.id) + (k.status === 'Đã dùng' ? ' · đã vào cửa' : '') + '</span></span><i>Mở vé →</i></a>';
     }).join('');
     s.innerHTML = x + '<div class="center"><div class="okmark" aria-hidden="true">✓</div><h3 id="sheetTitle">Hẹn bạn đêm 31.12!</h3><p class="oid">Đơn <b>' + esc(o.orderId) + '</b> đã xác nhận.</p></div>' +
       '<p class="muted" style="margin-top:14px">Mỗi người một vé. Mở từng vé để lưu ảnh hoặc gửi cho bạn đi cùng. Ở cửa, chỉ cần đưa mã QR.</p>' +
