@@ -16,27 +16,28 @@ var TICKET_COLS = ['Mã vé', 'Mã đơn', 'Loại', 'Nhãn', 'Tên', 'Trạng t
 var DEFAULT_CFG = [
   ['GIA', 350000, 'Giá một vé online (đồng)'],
   ['GIA_CUA', 450000, 'Giá một vé mua ở cửa'],
-  ['SO_CHO', 150, 'Tổng số người trong đêm (vé lẻ và nhóm dùng chung)'],
+  ['SO_CHO', 80, 'Số chỗ đặt trước online (vé lẻ và nhóm dùng chung)'],
+  ['SO_CHO_CUA', 20, 'Số chỗ giữ cho khách mua tại cửa'],
   ['VE_TEN', 'Vé lẻ', ''],
   ['VE_TOI_DA', 8, 'Tối đa vé lẻ mỗi đơn'],
   ['VE_TAG', 'Rủ thêm bạn, nhà mời vé', 'Tag nhỏ trên thẻ vé'],
-  ['VE_MO_TA', 'Một chỗ trong đêm đếm ngược, có Cold Cut nhà mời từ 21:00 tới 23:00.', ''],
+  ['VE_MO_TA', 'Một chỗ trong đêm đếm ngược, đã gồm 1 đồ uống. Cold Cut nhà mời từ 21:00 tới 23:00.', ''],
   ['NHOM4_TEN', 'Nhóm 4', ''],
   ['NHOM4_SO_NGUOI', 4, 'Số người (số vé QR) mỗi nhóm'],
   ['NHOM4_TRA', 3, 'Số vé phải trả (còn lại nhà mời)'],
   ['NHOM4_TOI_DA', 3, 'Tối đa nhóm mỗi đơn'],
   ['NHOM4_TAG', 'Đi 4 · nhà mời 1 vé', ''],
   ['NHOM4_QUA', '', 'Quà nhà mời kèm nhóm (để trống nếu không có)'],
-  ['NHOM4_MO_TA', '4 người, chỉ trả 3 vé. Rủ đủ hội bạn thân, vé thứ tư nhà mời.', ''],
+  ['NHOM4_MO_TA', '4 người, chỉ trả 3 vé, mỗi người 1 đồ uống. Rủ đủ hội bạn thân, vé thứ tư nhà mời.', ''],
   ['NHOM6_TEN', 'Nhóm 6', ''],
   ['NHOM6_SO_NGUOI', 6, ''],
   ['NHOM6_TRA', 5, ''],
   ['NHOM6_TOI_DA', 2, ''],
   ['NHOM6_TAG', 'Nhà mời 1 vé + Nachos', ''],
   ['NHOM6_QUA', 'Nachos Xá Xíu Hầm', ''],
-  ['NHOM6_MO_TA', '6 người, chỉ trả 5 vé, thêm một đĩa Nachos Xá Xíu Hầm nhà mời cho cả bàn.', ''],
+  ['NHOM6_MO_TA', '6 người, chỉ trả 5 vé, mỗi người 1 đồ uống, thêm một đĩa Nachos Xá Xíu Hầm nhà mời cho cả bàn.', ''],
   ['GIU_CHO_GIO', 12, 'Số giờ giữ chỗ chờ chuyển khoản'],
-  ['DONG_ONLINE', '2026-12-31T18:00:00+07:00', 'Giờ đóng đặt vé online (ghi kèm +07:00)'],
+  ['DONG_ONLINE', '2026-12-30T00:00:00+07:00', 'Giờ đóng đặt vé online (ghi kèm +07:00)'],
   ['NGAN_HANG', 'VPBank', 'Tên ngân hàng hiện cho khách'],
   ['BIN', '970432', 'Mã BIN ngân hàng (VietQR)'],
   ['SO_TK', '112469834', 'Số tài khoản'],
@@ -44,7 +45,7 @@ var DEFAULT_CFG = [
   ['PIN', '2027', 'PIN cho nhân viên cửa'],
   ['PIN_QUAN_LY', '9999', 'PIN quản lý'],
   ['LINK_TRANG', 'https://hanoineighbors.com/events/countdown2027/', 'Địa chỉ trang đặt vé (để tạo link vé trong email)'],
-  ['TEN_SU_KIEN', 'Countdown 2027', ''],
+  ['TEN_SU_KIEN', 'Countdown Party 2027 · A Hug Through The Year', ''],
   ['KHI_NAO', 'Thứ Năm 31.12.2026 · Mở cửa 20:30', ''],
   ['O_DAU', 'Sincerely, Hanoi Neighbors · Tầng 6, 131 Hoàng Cầu, Hà Nội', '']
 ];
@@ -89,7 +90,7 @@ function cfg_() {
       desc: String(m[P + '_MO_TA'] || ''), price: pay * price, door: pay * door, full: seats * price };
   });
   var c = {
-    tickets: tickets, capSeats: +m.SO_CHO || 0,
+    tickets: tickets, capSeats: +m.SO_CHO || 0, doorSeats: +m.SO_CHO_CUA || 0,
     hold: +m.GIU_CHO_GIO || 12,
     close: new Date(m.DONG_ONLINE instanceof Date ? m.DONG_ONLINE : String(m.DONG_ONLINE)).getTime(),
     bank: { name: String(m.NGAN_HANG || ''), bin: String(m.BIN || ''), account: String(m.SO_TK || ''), holder: String(m.CHU_TK || '') },
@@ -148,12 +149,14 @@ function holds_(o) {
 }
 function oStatus_(o) { return (o.status === ST.WAIT && o.hold && o.hold < Date.now()) ? ST.CANCEL : o.status; }
 function seatsOf_(c, items) { return TYPES.reduce(function (n, t) { return n + (items[t] || 0) * c.tickets[t].seats; }, 0); }
+// online dùng tối đa SO_CHO; cửa dùng SO_CHO_CUA cộng chỗ online còn thừa
 function pool_(c, list) {
-  var taken = 0; (list || orders_()).forEach(function (o) { if (holds_(o)) taken += seatsOf_(c, o.items); });
-  return { cap: c.capSeats, taken: taken, left: Math.max(0, c.capSeats - taken) };
+  var on = 0, door = 0; (list || orders_()).forEach(function (o) { if (!holds_(o)) return; if (o.status === ST.DOOR) door += seatsOf_(c, o.items); else on += seatsOf_(c, o.items); });
+  var total = c.capSeats + c.doorSeats;
+  return { cap: c.capSeats, taken: on, left: Math.max(0, Math.min(c.capSeats - on, total - on - door)), doorCap: c.doorSeats, doorTaken: door, doorLeft: Math.max(0, total - on - door) };
 }
-function stats_(c, list) {
-  var left = pool_(c, list).left, s = {};
+function stats_(c, list, door) {
+  var p = pool_(c, list), left = door ? p.doorLeft : p.left, s = {};
   TYPES.forEach(function (t) { var x = c.tickets[t]; s[t] = { name: x.name, price: x.price, door: x.door, full: x.full, seats: x.seats, pay: x.pay, tag: x.tag, perk: x.perk, desc: x.desc, left: Math.floor(left / x.seats) }; });
   return s;
 }
@@ -267,13 +270,13 @@ function mail_(o) {
   var links = list.map(function (k) { return '<li style="margin:6px 0"><a href="' + base + 've.html?t=' + k.token + '" style="color:#B85C38;font-weight:bold">' + k.label + '</a> · ' + k.id + (k.perk ? ' · kèm ' + k.perk + ' nhà mời' : '') + '</li>'; }).join('');
   var html = '<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;color:#1A1A18">' +
     '<p style="letter-spacing:3px;color:#9b7a4a;font-size:12px">HANOI NEIGHBORS · GIAO THỪA</p>' +
-    '<h1 style="font-family:Georgia,serif;font-weight:normal;margin:4px 0 16px">Countdown 2027</h1>' +
+    '<h1 style="font-family:Arial Black,Arial,sans-serif;margin:4px 0 16px;color:#e2321f">A HUG THROUGH THE YEAR</h1>' +
     '<p>Chào ' + o.name + ',</p><p>Chúng mình đã nhận được chuyển khoản cho đơn <b>' + o.id + '</b>. Vé của bạn đây, mỗi người một mã QR:</p>' +
     '<ul>' + links + '</ul>' +
     '<p><b>Khi nào:</b> ' + c.event.when + '<br><b>Ở đâu:</b> ' + c.event.where + '</p>' +
     '<p>Bạn chuyển link vé cho từng người đi cùng, hoặc mở sẵn ở cửa là được.</p>' +
     '<p>Hẹn bạn đêm cuối năm. Tự nhiên như ở nhà nhé!<br>Hàng xóm Hanoi Neighbors</p></div>';
-  MailApp.sendEmail({ to: o.email, subject: 'Vé Countdown 2027 · đơn ' + o.id, htmlBody: html, name: 'Hanoi Neighbors' });
+  MailApp.sendEmail({ to: o.email, subject: 'Vé Countdown Party 2027 · đơn ' + o.id, htmlBody: html, name: 'Hanoi Neighbors' });
 }
 
 /* ───────────── nhân viên cửa ───────────── */
@@ -302,7 +305,7 @@ function staff_(p) {
     }
     case 'door': return withLock_(function () {
       var items = clean_(c, p.items); if (!items) return { ok: false, error: 'Chọn số vé' };
-      if (seatsOf_(c, items) > pool_(c).left) return { ok: false, code: 'FULL', tickets: stats_(c), error: 'Không còn đủ chỗ cho số vé này.' };
+      if (seatsOf_(c, items) > pool_(c).doorLeft) return { ok: false, code: 'FULL', tickets: stats_(c, null, true), error: 'Không còn đủ chỗ cho số vé này.' };
       var ids = {}; orders_().forEach(function (o) { ids[o.id] = 1; }); var id; do { id = rid_(); } while (ids[id]);
       var now = new Date(), tot = total_(c, items, true), name = String(p.name || '').trim() || 'Khách tại cửa';
       sheet_('Đơn').appendRow([id, now, name, "'" + String(p.phone || ''), '', 'Bán tại cửa bởi ' + who, items.ve, items.nhom4, items.nhom6, tot, ST.DOOR, '', '', now, '']);
@@ -316,7 +319,7 @@ function staff_(p) {
       list.forEach(function (o) { om2[o.id] = o; if (o.status === ST.OK || o.status === ST.DOOR) d.revenue += o.total; if (o.status === ST.SENT || (o.status === ST.WAIT && o.hold > Date.now())) d.pending++; });
       d.perks = 0;
       tickets_().forEach(function (x) { if (x.perk && (x.status === TK.OK || x.status === TK.USED)) d.perks++; if (x.status === TK.OK || x.status === TK.USED) d.sold++; if (x.status === TK.USED) d.inside++; if ((om2[x.order] || {}).status === ST.DOOR) d.door++; });
-      return { ok: true, tickets: stats_(c, list), seats: pool_(c, list), detail: d };
+      return { ok: true, tickets: stats_(c, list, true), seats: pool_(c, list), detail: d };
     }
   }
   return { ok: false, error: 'Không rõ thao tác' };

@@ -10,9 +10,9 @@
 
 - slug: countdown2027
   kind: one-off
-  title: Countdown 2027
-  subtitle: Đêm giao thừa ở nhà hàng xóm
-  summary: Những giờ cuối cùng của 2026, có Cold Cut nhà mời, Notes for 2027, DJ Half-life và màn đếm ngược cả nhà cùng hô. Đi 4 người nhà mời 1 vé, đi 6 còn có thêm Nachos Xá Xíu Hầm.
+  title: A Hug Through The Year
+  subtitle: Countdown Party 2027 · DJ Half Life · Pháo hoa lúc 00:00
+  summary: Ôm nhau một cái cho cả năm đã qua rồi cùng đếm ngược sang 2027. Cold cut nhà mời, Notes for 2027, DJ Half Life, pháo hoa lúc 00:00. Đặt trước 350k (80 chỗ, tới hết 29.12), đi 4 người nhà mời 1 vé.
   start: 2026-12-31T20:30:00+07:00
   end: 2027-01-01T02:00:00+07:00
   when: Thứ Năm 31.12.2026 · Mở cửa 20:30
@@ -20,8 +20,9 @@
   venue_note: Tầng 6
   url: /events/countdown2027/
   poster: /events/countdown2027/assets/poster.webp
-  poster_alt: Poster Countdown 2027, đêm giao thừa ở Hanoi Neighbors
-  tag: Đang nhận đặt vé
+  poster_position: 50% 40%
+  poster_alt: Poster A Hug Through The Year, Countdown Party 2027 ở Sincerely, Hanoi Neighbors
+  tag: Đặt trước tới 29.12
   cta: Đặt vé
 
 - slug: dragbrunch

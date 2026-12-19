@@ -190,7 +190,7 @@ function loadStats(){
   return call('stats',{}).then(function(r){
     if(!r||!r.ok)return;S.tickets=r.tickets;var d=r.detail,T=r.tickets;
     $('#stats').innerHTML='<div class="stat"><b>'+d.inside+'</b><span>đã vào / '+d.sold+' vé hợp lệ</span></div><div class="stat"><b>'+d.pending+'</b><span>đơn chờ xác nhận</span></div>'+
-      '<div class="stat"><b>'+r.seats.taken+'/'+r.seats.cap+'</b><span>chỗ đã giữ (gồm đơn chờ)</span></div><div class="stat"><b>'+(d.perks||0)+'</b><span>đĩa Nachos phải ra</span></div>'+
+      '<div class="stat"><b>'+r.seats.taken+'/'+r.seats.cap+'</b><span>chỗ đặt trước đã giữ</span></div><div class="stat"><b>'+r.seats.doorTaken+'/'+r.seats.doorCap+'</b><span>chỗ tại cửa đã bán</span></div><div class="stat"><b>'+(d.perks||0)+'</b><span>đĩa Nachos phải ra</span></div>'+
       '<div class="stat"><b>'+d.door+'</b><span>vé bán ở cửa</span></div><div class="stat"><b>'+money(d.revenue)+'</b><span>đã thu (xác nhận + cửa)</span></div>';
   });
 }

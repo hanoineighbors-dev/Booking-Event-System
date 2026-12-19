@@ -53,13 +53,17 @@
     return o.status === ST.WAIT && o.hold > Date.now();
   }
   function seatsOf(items) { return TYPES.reduce(function (n, t) { return n + (items[t] || 0) * T[t].seats; }, 0); }
-  function taken(d) { var n = 0; Object.keys(d.orders).forEach(function (k) { var o = d.orders[k]; if (holds(o)) n += seatsOf(o.items); }); return n; }
-  function stats(d) {
-    var seatsLeft = Math.max(0, D.CAP_SEATS - taken(d)), s = {};
+  // online dùng tối đa CAP_SEATS; cửa dùng DOOR_SEATS cộng chỗ online còn thừa
+  function takenBy(d, door) { var n = 0; Object.keys(d.orders).forEach(function (k) { var o = d.orders[k]; if (holds(o) && (o.status === ST.DOOR) === door) n += seatsOf(o.items); }); return n; }
+  function taken(d) { return takenBy(d, false) + takenBy(d, true); }
+  function onlineLeft(d) { var total = D.CAP_SEATS + (D.DOOR_SEATS || 0); return Math.max(0, Math.min(D.CAP_SEATS - takenBy(d, false), total - taken(d))); }
+  function doorLeft(d) { return Math.max(0, D.CAP_SEATS + (D.DOOR_SEATS || 0) - taken(d)); }
+  function stats(d, door) {
+    var seatsLeft = door ? doorLeft(d) : onlineLeft(d), s = {};
     TYPES.forEach(function (t) { var x = T[t]; s[t] = { name: x.name, price: x.price, door: x.door, full: x.full, seats: x.seats, pay: x.pay, tag: x.tag, perk: x.perk, desc: x.desc, left: Math.floor(seatsLeft / x.seats) }; });
     return s;
   }
-  function pool(d) { var t = taken(d); return { cap: D.CAP_SEATS, taken: t, left: Math.max(0, D.CAP_SEATS - t) }; }
+  function pool(d) { return { cap: D.CAP_SEATS, taken: takenBy(d, false), left: onlineLeft(d), doorCap: D.DOOR_SEATS || 0, doorTaken: takenBy(d, true), doorLeft: doorLeft(d) }; }
   function online() { return Date.now() < new Date(D.CLOSE_ONLINE).getTime() && !/[?&]closed=1/.test(location.search); }
   function info(d) {
     return { ok: true, tickets: stats(d), seats: pool(d), online: online(), closesAt: new Date(D.CLOSE_ONLINE).toISOString(), maxPerOrder: D.MAX_PER_ORDER,
@@ -126,7 +130,7 @@
       } else if (p.op === 'door') {
         var it = clean(p.items), s2 = stats(d);
         if (!it) r = { ok: false, error: 'Chọn số vé' };
-        else if (seatsOf(it) > pool(d).left) r = { ok: false, code: 'FULL', tickets: s2, error: 'Không còn đủ chỗ cho số vé này.' };
+        else if (seatsOf(it) > doorLeft(d)) r = { ok: false, code: 'FULL', tickets: s2, error: 'Không còn đủ chỗ cho số vé này.' };
         else {
           var id2 = rid(), o5 = d.orders[id2] = { id: id2, at: Date.now(), name: p.name || 'Khách tại cửa', phone: p.phone || '', email: '', note: '', items: it, total: total(it, true), status: ST.DOOR, hold: 0 };
           issue(d, o5, 'Đã dùng', true); save(d);
@@ -137,7 +141,7 @@
         Object.keys(d.orders).forEach(function (k) { var o6 = d.orders[k]; if (o6.status === ST.OK || o6.status === ST.DOOR) det.revenue += o6.total; if (o6.status === ST.SENT || (o6.status === ST.WAIT && o6.hold > Date.now())) det.pending++; });
         d.tickets.forEach(function (x) { if (x.status === 'Hợp lệ' || x.status === 'Đã dùng') det.sold++; if (x.status === 'Đã dùng') det.inside++; if ((d.orders[x.order] || {}).status === ST.DOOR) det.door++; });
         det.perks = d.tickets.filter(function (x) { return x.perk && (x.status === 'Hợp lệ' || x.status === 'Đã dùng'); }).length;
-        r = { ok: true, tickets: stats(d), seats: pool(d), detail: det };
+        r = { ok: true, tickets: stats(d, true), seats: pool(d), detail: det };
       } else r = { ok: false, error: 'Không rõ thao tác' };
     } else r = { ok: false, error: 'Không rõ yêu cầu' };
     return new Promise(function (res) { setTimeout(function () { res(JSON.parse(JSON.stringify(r))); }, 300 + Math.random() * 350); });

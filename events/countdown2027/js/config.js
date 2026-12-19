@@ -7,7 +7,7 @@
 window.CD_CONFIG = {
   API_URL: '',
   EVENT: {
-    name: 'Countdown 2027',
+    name: 'Countdown Party 2027 · A Hug Through The Year',
     start: '2026-12-31T20:30:00+07:00',
     midnight: '2027-01-01T00:00:00+07:00',
     end: '2027-01-01T02:00:00+07:00',
@@ -21,18 +21,19 @@ window.CD_CONFIG = {
   // Mỗi gói có `seats` người; `pay` = số vé phải trả (còn lại nhà mời). Giá gói = pay × giá vé.
   DEMO: {
     PRICE: 350000, DOOR: 450000,
-    CAP_SEATS: 150, // tổng số người trong đêm, các gói dùng chung
+    CAP_SEATS: 80,  // số chỗ đặt trước online, các gói dùng chung
+    DOOR_SEATS: 20, // số chỗ giữ cho khách mua tại cửa
     TICKETS: {
       ve:    { name: 'Vé lẻ', seats: 1, pay: 1, tag: 'Rủ thêm bạn, nhà mời vé',
-               desc: 'Một chỗ trong đêm đếm ngược, có Cold Cut nhà mời từ 21:00 tới 23:00.' },
+               desc: 'Một chỗ trong đêm đếm ngược, đã gồm 1 đồ uống. Cold Cut nhà mời từ 21:00 tới 23:00.' },
       nhom4: { name: 'Nhóm 4', seats: 4, pay: 3, tag: 'Đi 4 · nhà mời 1 vé',
-               desc: '4 người, chỉ trả 3 vé. Rủ đủ hội bạn thân, vé thứ tư nhà mời.' },
+               desc: '4 người, chỉ trả 3 vé, mỗi người 1 đồ uống. Rủ đủ hội bạn thân, vé thứ tư nhà mời.' },
       nhom6: { name: 'Nhóm 6', seats: 6, pay: 5, tag: 'Nhà mời 1 vé + Nachos', perk: 'Nachos Xá Xíu Hầm',
-               desc: '6 người, chỉ trả 5 vé, thêm một đĩa Nachos Xá Xíu Hầm nhà mời cho cả bàn.' }
+               desc: '6 người, chỉ trả 5 vé, mỗi người 1 đồ uống, thêm một đĩa Nachos Xá Xíu Hầm nhà mời cho cả bàn.' }
     },
     MAX_PER_ORDER: { ve: 8, nhom4: 3, nhom6: 2 },
     HOLD_HOURS: 12,
-    CLOSE_ONLINE: '2026-12-31T18:00:00+07:00',
+    CLOSE_ONLINE: '2026-12-30T00:00:00+07:00', // đặt trước tới hết 29.12
     BANK: { name: 'VPBank', bin: '970432', account: '112469834', holder: '' },
     PIN: '2027', ADMIN_PIN: '9999'
   }

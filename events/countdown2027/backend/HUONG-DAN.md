@@ -8,7 +8,7 @@ Trang đặt vé (`/events/countdown2027/`) chạy được ngay ở **chế đ�
 2. Menu **Tiện ích mở rộng → Apps Script**. Xoá code mẫu, dán toàn bộ nội dung `Code.gs` ở thư mục này. Lưu.
 3. Quay lại Sheet, tải lại trang. Menu **Countdown 2027 → Cài đặt lần đầu** (lần đầu Google sẽ hỏi quyền, bấm cho phép).
    Sheet sẽ có 3 tab: **Cấu hình**, **Đơn**, **Vé**.
-4. Mở tab **Cấu hình**, kiểm tra giá vé (`GIA`, `GIA_CUA`), tổng số chỗ (`SO_CHO`, vé lẻ và nhóm dùng chung), các gói Nhóm 4 / Nhóm 6 (số người, số vé phải trả, quà nhà mời, tag), tài khoản ngân hàng, PIN cửa.
+4. Mở tab **Cấu hình**, kiểm tra giá vé (`GIA`, `GIA_CUA`), số chỗ đặt trước (`SO_CHO`, mặc định 80, vé lẻ và nhóm dùng chung), số chỗ tại cửa (`SO_CHO_CUA`, mặc định 20; chỗ đặt trước còn thừa cũng bán được ở cửa), giờ đóng đặt trước (`DONG_ONLINE`, mặc định hết 29.12), các gói Nhóm 4 / Nhóm 6 (số người, số vé phải trả, quà nhà mời, tag), tài khoản ngân hàng, PIN cửa.
    Giá gói = số vé phải trả × giá vé (vd Nhóm 4 trả 3 vé = 1.050.000đ). Giá ở cửa tính tương tự với `GIA_CUA`.
 
 ## 2. Deploy thành Web App

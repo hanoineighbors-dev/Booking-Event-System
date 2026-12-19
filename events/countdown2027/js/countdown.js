@@ -45,7 +45,7 @@ var burst = false;
   var cv = $('#sky'), x = cv.getContext('2d'), W, H, dpr = Math.min(2, window.devicePixelRatio || 1), stars = [], sparks = [], last = 0;
   function size() { W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr; stars = []; var n = Math.round(innerWidth * innerHeight / 9000); for (var i = 0; i < n; i++) stars.push({ x: Math.random() * W, y: Math.random() * H * .8, r: (Math.random() * 1.2 + .3) * dpr, p: Math.random() * 6.28, s: .5 + Math.random() * 1.5 }); }
   size(); addEventListener('resize', size);
-  var cols = ['#ecd3a6', '#D4B282', '#FAF7F2', '#B85C38', '#C8BFAF'];
+  var cols = ['#ffd23f', '#61c6ff', '#ff5cff', '#b8ff00', '#3ddc97', '#f2e4c7'];
   function firework() {
     var cx = W * (.15 + Math.random() * .7), cy = H * (.12 + Math.random() * .35), col = cols[Math.floor(Math.random() * cols.length)], n = 46 + Math.floor(Math.random() * 30);
     for (var i = 0; i < n; i++) { var a = i / n * 6.283, v = (1.2 + Math.random() * 1.8) * dpr; sparks.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, col: col }); }
