@@ -8,6 +8,23 @@
 # - location: id trong _data/locations.yml
 # - Giờ luôn ghi kèm +07:00 (giờ Hà Nội).
 
+- slug: countdown2027
+  kind: one-off
+  title: A Hug Through The Year
+  subtitle: Countdown Party 2027 · DJ Half Life · Pháo hoa lúc 00:00
+  summary: Ôm nhau một cái cho cả năm đã qua rồi cùng đếm ngược sang 2027. Cold cut nhà mời, Notes for 2027, DJ Half Life, pháo hoa lúc 00:00. Đặt trước 350k (80 chỗ, tới hết 29.12), đi 4 người nhà mời 1 vé.
+  start: 2026-12-31T20:30:00+07:00
+  end: 2027-01-01T02:00:00+07:00
+  when: Thứ Năm 31.12.2026 · Mở cửa 20:30
+  location: sincerely
+  venue_note: Tầng 6
+  url: /events/countdown2027/
+  poster: /events/countdown2027/assets/poster.webp
+  poster_position: 50% 40%
+  poster_alt: Poster A Hug Through The Year, Countdown Party 2027 ở Sincerely, Hanoi Neighbors
+  tag: Đặt trước tới 29.12
+  cta: Đặt vé
+
 - slug: dragbrunch
   kind: series
   title: Dập Dìu Drag Brunch

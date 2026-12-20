@@ -32,6 +32,7 @@ exclude:
   - .gitignore
   - Gemfile
   - Gemfile.lock
+  - events/countdown2027/backend
 
 twitter:
   card: summary_large_image
@@ -46,6 +47,10 @@ defaults:
   - scope: { path: "events/backtowonderlands2026/checkin.html" }
     values: { sitemap: false }
   - scope: { path: "events/backtowonderlands2026/chia-khoa.html" }
+    values: { sitemap: false }
+  - scope: { path: "events/countdown2027/ve.html" }
+    values: { sitemap: false }
+  - scope: { path: "events/countdown2027/checkin.html" }
     values: { sitemap: false }
   - scope: { path: "event" }
     values: { sitemap: false }
