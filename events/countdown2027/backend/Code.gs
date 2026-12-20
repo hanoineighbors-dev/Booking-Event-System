@@ -9,12 +9,16 @@
  *
  * Code này chạy được cả khi gắn thẳng vào Sheet (Tiện ích mở rộng → Apps Script) lẫn khi là
  * dự án Apps Script riêng: khi đó thêm Script Property SHEET_ID = mã của Google Sheet.
+ *
+ * Thanh toán MoMo (tuỳ chọn, xem HUONG-DAN-MOMO.md): khoá MoMo nằm trong Thuộc tính tập lệnh
+ * (MOMO_PARTNER_CODE, MOMO_ACCESS_KEY, MOMO_SECRET_KEY, MOMO_ENV, WEBAPP_URL), không nằm trong Sheet hay code.
+ * Bật/tắt nút MoMo bằng khoá MOMO trong tab Cấu hình.
  */
 
 var TYPES = ['ve', 'nhom4', 'nhom6'];
 var ST = { WAIT: 'Chờ chuyển khoản', SENT: 'Khách báo đã chuyển', OK: 'Đã xác nhận', CANCEL: 'Đã huỷ', DOOR: 'Bán tại cửa' };
 var TK = { WAIT: 'Chờ', OK: 'Hợp lệ', USED: 'Đã dùng', CANCEL: 'Huỷ' };
-var ORDER_COLS = ['Mã đơn', 'Thời gian', 'Họ tên', 'Điện thoại', 'Email', 'Lời nhắn', 'Vé lẻ', 'Nhóm 4', 'Nhóm 6', 'Tổng tiền', 'Trạng thái', 'Giữ chỗ tới', 'Khách báo chuyển lúc', 'Xác nhận lúc', 'Ghi chú nội bộ', 'Gửi lại email (gõ x)'];
+var ORDER_COLS = ['Mã đơn', 'Thời gian', 'Họ tên', 'Điện thoại', 'Email', 'Lời nhắn', 'Vé lẻ', 'Nhóm 4', 'Nhóm 6', 'Tổng tiền', 'Trạng thái', 'Giữ chỗ tới', 'Khách báo chuyển lúc', 'Xác nhận lúc', 'Ghi chú nội bộ', 'Gửi lại email (gõ x)', 'MoMo', 'MoMo mã giao dịch (hệ thống)'];
 var TICKET_COLS = ['Mã vé', 'Mã đơn', 'Loại', 'Nhãn', 'Tên', 'Trạng thái', 'Token', 'Check-in lúc', 'Người check-in', 'Quà nhà mời'];
 var DEFAULT_CFG = [
   ['GIA', 350000, 'Giá một vé online (đồng)'],
@@ -48,6 +52,8 @@ var DEFAULT_CFG = [
   ['EMAIL_BAO', '', 'Email nhận báo khi khách bấm "đã chuyển khoản". Để trống = email chủ Sheet. Ghi "không" để tắt. Nhiều email cách nhau dấu phẩy'],
   ['PIN', '', 'PIN cho nhân viên cửa (4 đến 8 số). Để trống thì trang check-in không mở được'],
   ['PIN_QUAN_LY', '', 'PIN quản lý, phải khác PIN nhân viên'],
+  ['MOMO', 'tắt', 'Ghi "bật" để hiện nút Trả bằng MoMo. Cần khoá MoMo trong Thuộc tính tập lệnh, xem HUONG-DAN-MOMO.md'],
+  ['MOMO_MA_THU', '', 'Khi MOMO_ENV = sandbox: nút MoMo chỉ hiện ở link trang có ?momotest=<mã này>, khách thường không thấy'],
   ['LINK_TRANG', 'https://hanoineighbors.com/events/countdown2027/', 'Địa chỉ trang đặt vé (để tạo link vé trong email)'],
   ['TEN_SU_KIEN', 'Countdown Party 2027 · A Hug Through The Year', ''],
   ['KHI_NAO', 'Thứ Năm 31.12.2026 · Mở cửa 20:30', ''],
@@ -59,6 +65,7 @@ function onOpen() {
   SpreadsheetApp.getUi().createMenu('Countdown 2027')
     .addItem('Xác nhận các đơn đang chọn', 'confirmSelected')
     .addItem('Gửi lại email vé cho đơn đang chọn', 'resendSelected')
+    .addItem('Kiểm tra MoMo cho đơn đang chọn', 'momoCheckSelected')
     .addSeparator()
     .addItem('Cài đặt lần đầu', 'setup')
     .addToUi();
@@ -81,7 +88,7 @@ function setup() {
   CacheService.getScriptCache().remove('cfg');
   var o = sheet_('Đơn');
   if (o.getLastRow() < 1) { o.getRange(1, 1, 1, ORDER_COLS.length).setValues([ORDER_COLS]).setFontWeight('bold'); o.setFrozenRows(1); }
-  else if (!o.getRange(1, 16).getValue()) o.getRange(1, 16).setValue(ORDER_COLS[15]).setFontWeight('bold');
+  else ORDER_COLS.forEach(function (h, i) { if (!o.getRange(1, i + 1).getValue()) o.getRange(1, i + 1).setValue(h).setFontWeight('bold'); });
   // chỉ nhận đúng các trạng thái trong danh sách (gõ tay sai một chữ thì Sheet từ chối, tránh đơn "xác nhận" mà không phát vé)
   var rule = SpreadsheetApp.newDataValidation().requireValueInList([ST.WAIT, ST.SENT, ST.OK, ST.CANCEL, ST.DOOR], true)
     .setAllowInvalid(false).setHelpText('Bấm mũi tên ▾ trong ô và chọn trạng thái').build();
@@ -120,6 +127,7 @@ function cfg_() {
     hold: +m.GIU_CHO_GIO || 12,
     close: new Date(m.DONG_ONLINE instanceof Date ? m.DONG_ONLINE : String(m.DONG_ONLINE)).getTime(),
     bank: { name: String(m.NGAN_HANG || ''), bin: String(m.BIN || ''), account: String(m.SO_TK || ''), holder: String(m.CHU_TK || '') },
+    momo: /^(bật|bat|on|có|co|yes)$/i.test(String(m.MOMO || '').trim()), momoTest: String(m.MOMO_MA_THU || '').trim(),
     pin: String(m.PIN || '').trim(), adminPin: String(m.PIN_QUAN_LY || '').trim(), notify: String(m.EMAIL_BAO || '').trim(),
     page: String(m.LINK_TRANG || ''), event: { name: m.TEN_SU_KIEN, when: m.KHI_NAO, where: m.O_DAU }
   };
@@ -132,6 +140,11 @@ function doGet(e) { return out_(route_(e.parameter || {})); }
 function doPost(e) {
   var p = {};
   try { p = JSON.parse(e.postData.contents); } catch (x) { return out_({ ok: false, error: 'Dữ liệu không đọc được' }); }
+  // MoMo gọi về (IPN): JSON có partnerCode + signature, không có action
+  if ((e.parameter && e.parameter.action === 'momoIpn') || (!p.action && p.partnerCode && p.signature)) {
+    try { momoIpn_(p); } catch (x) { console.error(x); }
+    return ContentService.createTextOutput('');
+  }
   return out_(route_(p));
 }
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -139,12 +152,14 @@ function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).set
 function route_(p) {
   try {
     switch (p.action || 'stats') {
-      case 'stats': return info_();
+      case 'stats': return info_(p);
       case 'create': return withLock_(function () { return create_(p); });
       case 'paid': return withLock_(function () { return paid_(p); });
       case 'status': return status_(p);
       case 'ticket': return ticket_(p);
       case 'staff': return staff_(p);
+      case 'momo': return withLock_(function () { return momoCreate_(p); });
+      case 'momoCheck': return withLock_(function () { return momoCheck_(p); });
     }
     return { ok: false, error: 'Không rõ yêu cầu' };
   } catch (err) {
@@ -164,7 +179,7 @@ function orders_() {
   for (var i = 1; i < v.length; i++) {
     var r = v[i]; if (!r[0]) continue;
     list.push({ row: i + 1, id: String(r[0]), at: r[1], name: r[2], phone: String(r[3]), email: r[4], note: r[5], items: { ve: +r[6] || 0, nhom4: +r[7] || 0, nhom6: +r[8] || 0 },
-      total: +r[9] || 0, status: r[10], hold: r[11] ? new Date(r[11]).getTime() : 0 });
+      total: +r[9] || 0, status: r[10], hold: r[11] ? new Date(r[11]).getTime() : 0, momo: String(r[16] || ''), tries: String(r[17] || '') });
   }
   return list;
 }
@@ -202,10 +217,11 @@ function tickets_() {
 function tOut_(k, withTok) { var o = { id: k.id, order: k.order, type: k.type, label: k.label, perk: k.perk || '', name: k.name, status: k.status, checkinAt: fmt_(k.checkinAt) }; if (withTok) o.token = k.token; return o; }
 
 /* ───────────── khách ───────────── */
-function info_() {
+function info_(p) {
   var c = cfg_();
   var list = orders_();
-  return { ok: true, tickets: stats_(c, list), seats: pool_(c, list), online: Date.now() < c.close, closesAt: new Date(c.close).toISOString(), maxPerOrder: maxes_(c), holdHours: c.hold, bank: c.bank, serverTime: new Date().toISOString() };
+  return { ok: true, tickets: stats_(c, list), seats: pool_(c, list), online: Date.now() < c.close, closesAt: new Date(c.close).toISOString(), maxPerOrder: maxes_(c), holdHours: c.hold, bank: c.bank,
+    momo: momoOpen_(c, p && p.momotest) ? { sandbox: momoKeys_().sandbox } : null, serverTime: new Date().toISOString() };
 }
 
 function create_(p) {
@@ -232,6 +248,14 @@ function paid_(p) {
   return { ok: true, status: o.status === ST.WAIT ? ST.SENT : o.status };
 }
 
+// email cho quán (EMAIL_BAO, trống = chủ Sheet, "không" = tắt)
+function alert_(subject, body) {
+  var c = cfg_(); if (/^(không|khong|no|off)$/i.test(c.notify)) return;
+  try {
+    var to = c.notify || Session.getEffectiveUser().getEmail(); if (!to) return;
+    MailApp.sendEmail({ to: to, subject: subject, body: body + '\n' + book_().getUrl(), name: 'Countdown 2027' });
+  } catch (e) { console.error(e); }
+}
 function notify_(o) {
   var c = cfg_(); if (/^(không|khong|no|off)$/i.test(c.notify)) return;
   try {
@@ -303,27 +327,29 @@ function resendSelected() {
 }
 function confirmRow_(row, sendMail) {
   var l = LockService.getScriptLock(); l.waitLock(20000);
-  try {
-    var o = orders_().filter(function (x) { return x.row === row; })[0]; if (!o) return false;
-    var c = cfg_(), sh = sheet_('Đơn');
-    var existing = tickets_().filter(function (k) { return k.order === o.id; });
-    if (existing.length) { // đã phát rồi: chỉ đảm bảo vé ở trạng thái hợp lệ
-      existing.forEach(function (k) { if (k.status === TK.WAIT || k.status === TK.CANCEL) sheet_('Vé').getRange(k.row, 6).setValue(TK.OK); });
-      sh.getRange(row, 11).setValue(ST.OK); return true;
+  try { return confirmCore_(row, sendMail); } finally { l.releaseLock(); }
+}
+// phần việc của confirmRow_, gọi khi đã giữ khoá (luồng MoMo chạy trong withLock_)
+function confirmCore_(row, sendMail) {
+  var o = orders_().filter(function (x) { return x.row === row; })[0]; if (!o) return false;
+  var c = cfg_(), sh = sheet_('Đơn');
+  var existing = tickets_().filter(function (k) { return k.order === o.id; });
+  if (existing.length) { // đã phát rồi: chỉ đảm bảo vé ở trạng thái hợp lệ
+    existing.forEach(function (k) { if (k.status === TK.WAIT || k.status === TK.CANCEL) sheet_('Vé').getRange(k.row, 6).setValue(TK.OK); });
+    sh.getRange(row, 11).setValue(ST.OK); return true;
+  }
+  sh.getRange(row, 11).setValue(ST.OK); sh.getRange(row, 14).setValue(new Date());
+  var rows = [], n = 0;
+  TYPES.forEach(function (t) {
+    var x = c.tickets[t];
+    for (var u = 0; u < (o.items[t] || 0); u++) for (var s = 0; s < x.seats; s++) {
+      n++; rows.push([o.id + '-' + n, o.id, t, label_(x, o.items[t], u, s), safe_(o.name), TK.OK, tok_(), '', '', s === 0 ? x.perk : '']);
     }
-    sh.getRange(row, 11).setValue(ST.OK); sh.getRange(row, 14).setValue(new Date());
-    var rows = [], n = 0;
-    TYPES.forEach(function (t) {
-      var x = c.tickets[t];
-      for (var u = 0; u < (o.items[t] || 0); u++) for (var s = 0; s < x.seats; s++) {
-        n++; rows.push([o.id + '-' + n, o.id, t, label_(x, o.items[t], u, s), safe_(o.name), TK.OK, tok_(), '', '', s === 0 ? x.perk : '']);
-      }
-    });
-    if (rows.length) { var ts = sheet_('Vé'); ts.getRange(ts.getLastRow() + 1, 1, rows.length, rows[0].length).setValues(rows); }
-    SpreadsheetApp.flush();
-    if (sendMail) mail_(o);
-    return true;
-  } finally { l.releaseLock(); }
+  });
+  if (rows.length) { var ts = sheet_('Vé'); ts.getRange(ts.getLastRow() + 1, 1, rows.length, rows[0].length).setValues(rows); }
+  SpreadsheetApp.flush();
+  if (sendMail) mail_(o);
+  return true;
 }
 function label_(x, units, u, s) { return x.seats > 1 ? x.name + (units > 1 ? ' #' + (u + 1) : '') + ' · khách ' + (s + 1) + '/' + x.seats : x.name; }
 function mail_(o) {
@@ -388,3 +414,132 @@ function staff_(p) {
   return { ok: false, error: 'Không rõ thao tác' };
 }
 function plain_(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase(); }
+
+/* ───────────── thanh toán MoMo (cổng thanh toán, ví MoMo) ─────────────
+ * Luồng: khách bấm "Trả bằng MoMo" → momoCreate_ gọi MoMo tạo giao dịch đúng số tiền của đơn trong Sheet → khách trả trong app MoMo
+ * → MoMo gọi IPN về Web app (momoIpn_, có kiểm chữ ký) và đưa khách về trang (trang gọi momoCheck_, hỏi thẳng MoMo).
+ * Hai đường đều dẫn tới momoPaid_: ghi cột MoMo, tự xác nhận đơn, phát vé, gửi email. Gọi lặp không phát vé hai lần.
+ * Tài liệu: developers.momo.vn/v3/docs/payment/api/wallet/onetime, …/payment-api/query, …/result-handling/notification */
+var MOMO_COL = 17, MOMO_TRIES_COL = 18;
+function momoKeys_() {
+  var p = PropertiesService.getScriptProperties(), g = function (k) { return String(p.getProperty(k) || '').trim(); };
+  var env = g('MOMO_ENV').toLowerCase() === 'production' ? 'production' : 'sandbox';
+  var k = { partner: g('MOMO_PARTNER_CODE'), access: g('MOMO_ACCESS_KEY'), secret: g('MOMO_SECRET_KEY'), env: env, sandbox: env !== 'production',
+    host: env === 'production' ? 'https://payment.momo.vn' : 'https://test-payment.momo.vn', webapp: g('WEBAPP_URL') };
+  k.ok = !!(k.partner && k.access && k.secret && k.webapp);
+  return k;
+}
+// nút MoMo chỉ mở khi: Sheet ghi MOMO = bật, đủ khoá; nếu đang sandbox thì phải kèm đúng mã thử (khách thường không trả bằng tiền thử được)
+function momoOpen_(c, test) {
+  if (!c.momo) return false;
+  var k = momoKeys_(); if (!k.ok) return false;
+  return !k.sandbox || (!!c.momoTest && String(test || '') === c.momoTest);
+}
+function hmac_(raw, secret) {
+  return Utilities.computeHmacSha256Signature(raw, secret, Utilities.Charset.UTF_8)
+    .map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join('');
+}
+function momoPost_(k, path, body) {
+  var res = UrlFetchApp.fetch(k.host + path, { method: 'post', contentType: 'application/json; charset=UTF-8', payload: JSON.stringify(body), muteHttpExceptions: true });
+  try { return JSON.parse(res.getContentText()); } catch (e) { return { resultCode: -1, message: 'HTTP ' + res.getResponseCode() }; }
+}
+function momoBase_(momoOrderId) { var m = /^(CD-[A-Z0-9]{6})-M[A-Z0-9]+$/.exec(String(momoOrderId || '')); return m ? m[1] : ''; }
+function vnd_(n) { return Number(n || 0).toLocaleString('vi-VN') + 'đ'; }
+
+function momoCreate_(p) {
+  var c = cfg_();
+  if (!momoOpen_(c, p.momotest)) return { ok: false, code: 'OFF', error: 'Thanh toán MoMo đang tạm đóng, bạn chuyển khoản ngân hàng giúp chúng mình nhé.' };
+  var o = findOrder_(p.orderId);
+  if (!o || o.status === ST.DOOR) return { ok: false, error: 'Không tìm thấy đơn' };
+  var st = oStatus_(o);
+  if (st === ST.OK) return { ok: false, code: 'PAID', error: 'Đơn này đã xác nhận rồi.' };
+  if (st === ST.CANCEL) return { ok: false, code: 'EXPIRED', error: 'Đơn đã quá hạn giữ chỗ.' };
+  if (o.total < 1000 || o.total > 50000000) return { ok: false, error: 'Số tiền ngoài hạn mức MoMo, bạn chuyển khoản ngân hàng giúp nhé.' };
+  var k = momoKeys_(), mid = o.id + '-M' + Date.now().toString(36).toUpperCase() + Math.floor(Math.random() * 1296).toString(36).toUpperCase(); // mỗi lần tạo một mã mới (MoMo cấm trùng)
+  var redirect = c.page + (c.page.indexOf('?') >= 0 ? '&' : '?') + 'order=' + encodeURIComponent(o.id) + '&momo=1';
+  var ipn = k.webapp + (k.webapp.indexOf('?') >= 0 ? '&' : '?') + 'action=momoIpn';
+  var info = 'Ve Countdown 2027 ' + o.id, extra = '', type = 'captureWallet';
+  var raw = 'accessKey=' + k.access + '&amount=' + o.total + '&extraData=' + extra + '&ipnUrl=' + ipn + '&orderId=' + mid + '&orderInfo=' + info +
+    '&partnerCode=' + k.partner + '&redirectUrl=' + redirect + '&requestId=' + mid + '&requestType=' + type;
+  var j = momoPost_(k, '/v2/gateway/api/create', { partnerCode: k.partner, requestType: type, ipnUrl: ipn, redirectUrl: redirect, orderId: mid, amount: o.total,
+    orderInfo: info, requestId: mid, extraData: extra, lang: 'vi', autoCapture: true, signature: hmac_(raw, k.secret) });
+  if (j.resultCode !== 0 || !j.payUrl) {
+    console.error('MoMo create ' + mid + ': ' + j.resultCode + ' ' + j.message);
+    return { ok: false, error: 'MoMo chưa tạo được giao dịch (' + (j.message || j.resultCode) + '). Bạn thử lại hoặc chuyển khoản ngân hàng nhé.' };
+  }
+  var tries = o.tries ? o.tries.split(',') : []; tries.push(mid);
+  sheet_('Đơn').getRange(o.row, MOMO_TRIES_COL).setValue(tries.slice(-5).join(','));
+  return { ok: true, payUrl: j.payUrl, deeplink: j.deeplink || '', momoOrderId: mid };
+}
+
+// khách quay lại từ MoMo (hoặc trang đang chờ): hỏi thẳng MoMo trạng thái các lần thử của đơn, rồi trả về như status_
+function momoCheck_(p) {
+  var o = findOrder_(p.orderId), last = null;
+  if (!o) return { ok: false, error: 'Không tìm thấy đơn' };
+  if (o.status !== ST.OK && o.tries) last = momoSync_(o);
+  var r = status_(p);
+  if (last) r.momo = { resultCode: last.resultCode, message: last.message || '' };
+  return r;
+}
+function momoSync_(o) {
+  var k = momoKeys_(); if (!k.partner || !k.access || !k.secret) return null;
+  var tries = o.tries.split(',').filter(String).reverse().slice(0, 3), last = null;
+  for (var i = 0; i < tries.length; i++) {
+    var mid = tries[i], rq = mid + 'Q' + Date.now().toString(36).toUpperCase();
+    var j = momoPost_(k, '/v2/gateway/api/query', { partnerCode: k.partner, requestId: rq, orderId: mid, lang: 'vi',
+      signature: hmac_('accessKey=' + k.access + '&orderId=' + mid + '&partnerCode=' + k.partner + '&requestId=' + rq, k.secret) });
+    if (!last) last = j;
+    if (j.resultCode === 0 && j.partnerCode === k.partner && j.orderId === mid) {
+      if (+j.amount !== o.total) { momoMismatch_(o, mid, j.transId, j.amount); return j; }
+      momoPaid_(o, { mid: mid, transId: j.transId, amount: +j.amount, sandbox: k.sandbox });
+      return j;
+    }
+  }
+  return last;
+}
+
+// MoMo gọi về server-to-server. Chỉ tin khi chữ ký đúng, đúng partnerCode, đúng mã thử của đơn và đúng số tiền.
+function momoIpn_(p) {
+  var k = momoKeys_(); if (!k.partner || !k.secret) return;
+  var raw = 'accessKey=' + k.access + '&amount=' + p.amount + '&extraData=' + (p.extraData || '') + '&message=' + p.message + '&orderId=' + p.orderId +
+    '&orderInfo=' + p.orderInfo + '&orderType=' + p.orderType + '&partnerCode=' + p.partnerCode + '&payType=' + p.payType + '&requestId=' + p.requestId +
+    '&responseTime=' + p.responseTime + '&resultCode=' + p.resultCode + '&transId=' + p.transId;
+  if (hmac_(raw, k.secret) !== String(p.signature)) { console.error('MoMo IPN sai chữ ký ' + p.orderId); return; }
+  if (p.partnerCode !== k.partner || +p.resultCode !== 0) return;
+  var base = momoBase_(p.orderId); if (!base) return;
+  withLock_(function () {
+    var o = findOrder_(base);
+    if (!o || o.tries.split(',').indexOf(String(p.orderId)) < 0) { console.error('MoMo IPN không khớp đơn ' + p.orderId); return; }
+    if (+p.amount !== o.total) { momoMismatch_(o, p.orderId, p.transId, p.amount); return; }
+    momoPaid_(o, { mid: p.orderId, transId: p.transId, amount: +p.amount, sandbox: k.sandbox });
+  });
+}
+
+// đã chắc chắn nhận tiền MoMo cho đơn o (đang giữ khoá). Gọi lặp an toàn.
+function momoPaid_(o, x) {
+  var sh = sheet_('Đơn'), tag = 'mã GD ' + x.transId;
+  if (o.momo.indexOf(tag) >= 0) return;
+  sh.getRange(o.row, MOMO_COL).setValue('Đã trả ' + vnd_(x.amount) + ' · ' + tag + ' · ' + fmt_(new Date()) + (x.sandbox ? ' · THỬ (sandbox)' : ''));
+  if (!sh.getRange(o.row, 13).getValue()) sh.getRange(o.row, 13).setValue(new Date());
+  var st = oStatus_(o), c = cfg_();
+  if (st === ST.WAIT || st === ST.SENT) { confirmCore_(o.row, true); return; }
+  if (st === ST.CANCEL && o.status === ST.WAIT && seatsOf_(c, o.items) <= pool_(c).left) { confirmCore_(o.row, true); return; } // quá hạn giữ chỗ nhưng còn chỗ
+  var why = st === ST.OK ? 'Đơn đã xác nhận trước đó (có thể khách trả hai lần)' : 'Đơn đã huỷ hoặc hết chỗ';
+  sh.getRange(o.row, 15).setValue(safe_(why + ': MoMo đã nhận ' + vnd_(x.amount) + ', cần liên hệ khách và hoàn tiền trên MoMo Business.'));
+  alert_('Countdown: ' + o.id + ' trả MoMo cần xử lý', why + '. MoMo đã nhận ' + vnd_(x.amount) + ' (' + tag + ') cho đơn ' + o.id + ' của ' + o.name + ' (' + o.phone + ').\nCần liên hệ khách, hoàn tiền trên MoMo Business nếu không còn chỗ.');
+}
+function momoMismatch_(o, mid, transId, amount) {
+  var sh = sheet_('Đơn'), tag = 'mã GD ' + transId;
+  if (o.momo.indexOf(tag) >= 0) return;
+  sh.getRange(o.row, MOMO_COL).setValue('Lệch tiền: MoMo ' + vnd_(amount) + ', đơn ' + vnd_(o.total) + ' · ' + tag);
+  alert_('Countdown: ' + o.id + ' trả MoMo lệch tiền', 'MoMo báo ' + vnd_(amount) + ' cho đơn ' + o.id + ' (' + mid + '), đơn cần ' + vnd_(o.total) + '. Đơn chưa được xác nhận tự động, quán kiểm tra giúp.');
+}
+// menu: hỏi lại MoMo cho các đơn đang chọn (khi khách báo đã trả mà vé chưa hiện)
+function momoCheckSelected() {
+  var sh = SpreadsheetApp.getActiveSheet(); if (sh.getName() !== 'Đơn') { SpreadsheetApp.getUi().alert('Mở tab "Đơn" và chọn các dòng cần kiểm tra.'); return; }
+  var rg = sh.getActiveRange(), n = 0;
+  withLock_(function () {
+    orders_().forEach(function (o) { if (o.row >= rg.getRow() && o.row <= rg.getLastRow() && o.tries && o.status !== ST.OK) { var j = momoSync_(o); if (j && j.resultCode === 0) n++; } });
+  });
+  book_().toast(n ? 'MoMo đã nhận tiền cho ' + n + ' đơn, đã xác nhận.' : 'MoMo chưa ghi nhận thanh toán nào cho các đơn đang chọn.');
+}
