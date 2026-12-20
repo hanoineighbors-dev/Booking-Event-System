@@ -5,7 +5,7 @@
    - Giá vé, số chỗ, tài khoản ngân hàng THẬT nằm ở sheet "Cấu hình" của Google Sheet.
      Phần TICKETS dưới đây chỉ dùng cho chế độ thử và để trang hiện trước khi tải xong dữ liệu. */
 window.CD_CONFIG = {
-  API_URL: '',
+  API_URL: 'https://script.google.com/macros/s/AKfycbwOO3REABtnwvFQ9DyFWAFgpHYtCOpOJmqB4dqDwDVI8DVFmqGQdiaPUjn4F9-UnXJP0Q/exec',
   EVENT: {
     name: 'Countdown Party 2027 · A Hug Through The Year',
     start: '2026-12-31T20:30:00+07:00',
