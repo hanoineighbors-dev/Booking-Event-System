@@ -19,8 +19,19 @@
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap&subset=vietnamese" rel="stylesheet">
 <link rel="preload" as="image" href="assets/hug-title.webp">
 <link rel="stylesheet" href="css/countdown.css">
+<script>/* intro: chỉ lần đầu mỗi phiên, không chạy khi mở link đơn hoặc máy bật giảm chuyển động */
+try { if (!sessionStorage.getItem('cd27_intro') && !/[?&]order=/.test(location.search) && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('intro-on'); } catch (e) { }</script>
 </head>
 <body>
+<div class="intro" id="intro">
+  <div class="in" aria-hidden="true">
+    <img class="i1" src="assets/countdown-title.webp" alt="" width="1200" height="357">
+    <div class="i2"><span class="spk"><i style="--a:0deg;--c:#ffd23f;--d:-150px"></i><i style="--a:30deg;--c:#f2e4c7;--d:-120px"></i><i style="--a:60deg;--c:#3ddc97;--d:-165px"></i><i style="--a:90deg;--c:#ff5cff;--d:-130px"></i><i style="--a:120deg;--c:#61c6ff;--d:-150px"></i><i style="--a:150deg;--c:#ffd23f;--d:-120px"></i><i style="--a:180deg;--c:#f2e4c7;--d:-165px"></i><i style="--a:210deg;--c:#3ddc97;--d:-130px"></i><i style="--a:240deg;--c:#ff5cff;--d:-150px"></i><i style="--a:270deg;--c:#61c6ff;--d:-120px"></i><i style="--a:300deg;--c:#ffd23f;--d:-165px"></i><i style="--a:330deg;--c:#f2e4c7;--d:-130px"></i></span><img src="assets/hug-title.webp" alt="" width="1100" height="910"></div>
+    <img class="i3" src="assets/date-title.webp" alt="" width="1200" height="339">
+    <p class="i4">Sincerely, Hanoi Neighbors · 20:30</p>
+  </div>
+  <button type="button" class="skip" id="introSkip">Bỏ qua</button>
+</div>
 <div class="bg" aria-hidden="true"></div>
 <canvas id="sky" aria-hidden="true"></canvas>
 
@@ -34,8 +45,8 @@
 <!-- ═════ HERO ═════ -->
 <section class="hero">
   <div class="hero-top">
-    <div class="l"><b>Countdown</b><span>Party 2027</span></div>
-    <div class="r"><span>Thursday,</span><b>31.Dec.2026</b></div>
+    <img class="lt" src="assets/countdown-title.webp" alt="Countdown Party 2027" width="1200" height="357">
+    <img class="lt lt-r" src="assets/date-title.webp" alt="Thursday, 31.Dec.2026" width="1200" height="339">
   </div>
   <h1 class="kv">
     <img class="fw fw1" src="assets/fw1.webp" alt="" aria-hidden="true">

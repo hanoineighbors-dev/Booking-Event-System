@@ -39,33 +39,70 @@ function clock() {
 }
 clock(); setInterval(clock, 1000);
 
-/* ───── bầu trời: sao lấp lánh + pháo hoa nhỏ ───── */
-var burst = false;
+/* ───── bầu trời: sao lấp lánh + pháo hoa nhỏ, mảnh ─────
+   Mỗi quả: một vệt sáng bay lên, nổ thành các tia mảnh có đuôi mờ, cuối cùng lấp lánh rồi tắt.
+   Thưa (4 đến 7 giây một quả, tối đa 2 quả cùng lúc), nhỏ hơn trên điện thoại, tắt khi máy bật giảm chuyển động. */
+var burst = false, skyBurst = function () { };
 (function sky() {
-  var cv = $('#sky'), x = cv.getContext('2d'), W, H, dpr = Math.min(2, window.devicePixelRatio || 1), stars = [], sparks = [], last = 0;
+  var cv = $('#sky'), x = cv.getContext('2d'), W, H, dpr = Math.min(2, window.devicePixelRatio || 1), stars = [], rockets = [], sparks = [], next = 1200, prevT = 0;
   function size() { W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr; stars = []; var n = Math.round(innerWidth * innerHeight / 9000); for (var i = 0; i < n; i++) stars.push({ x: Math.random() * W, y: Math.random() * H * .8, r: (Math.random() * 1.2 + .3) * dpr, p: Math.random() * 6.28, s: .5 + Math.random() * 1.5 }); }
   size(); addEventListener('resize', size);
-  var cols = ['#ffd23f', '#61c6ff', '#ff5cff', '#b8ff00', '#3ddc97', '#f2e4c7'];
-  function firework() {
-    var cx = W * (.15 + Math.random() * .7), cy = H * (.12 + Math.random() * .35), col = cols[Math.floor(Math.random() * cols.length)], n = 46 + Math.floor(Math.random() * 30);
-    for (var i = 0; i < n; i++) { var a = i / n * 6.283, v = (1.2 + Math.random() * 1.8) * dpr; sparks.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, col: col }); }
+  var cols = ['#ffd23f', '#f2e4c7', '#3ddc97', '#ff9ce9', '#8fd8ff'];
+  function scale() { return Math.min(1, Math.max(.55, innerWidth / 1100)); }
+  function launch(cx, cy) {
+    cx = cx != null ? cx : W * (.12 + Math.random() * .76); cy = cy != null ? cy : H * (.1 + Math.random() * .28);
+    rockets.push({ x: cx + (Math.random() - .5) * 40 * dpr, y: H * .92, tx: cx, ty: cy, col: cols[Math.floor(Math.random() * cols.length)] });
   }
+  function explode(r) {
+    var n = 34 + Math.floor(Math.random() * 18), sc = scale(), col2 = Math.random() < .35 ? cols[Math.floor(Math.random() * cols.length)] : r.col;
+    for (var i = 0; i < n; i++) {
+      var a = i / n * 6.283 + Math.random() * .12, v = (1.5 + Math.random() * 1.1) * dpr * sc * 2;
+      sparks.push({ x: r.x, y: r.y, px: r.x, py: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, decay: .007 + Math.random() * .005, col: i % 3 ? r.col : col2, tw: Math.random() < .4 });
+    }
+  }
+  skyBurst = function (fx, fy) { if (!reduce) launch(fx != null ? W * fx : null, fy != null ? H * fy : null); };
   function frame(t) {
-    x.clearRect(0, 0, W, H);
+    var dt = Math.min(48, t - prevT || 16) / 16.7; prevT = t;
+    x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, W, H);
     for (var i = 0; i < stars.length; i++) { var s = stars[i], o = reduce ? .6 : .35 + .35 * Math.sin(t / 1000 * s.s + s.p); x.globalAlpha = o; x.fillStyle = '#FAF7F2'; x.beginPath(); x.arc(s.x, s.y, s.r, 0, 6.283); x.fill(); }
     if (!reduce) {
-      var gap = burst ? 380 : 2600;
-      if (t - last > gap && !document.hidden) { firework(); last = t; }
+      if (t > next && !document.hidden && rockets.length + (sparks.length ? 1 : 0) < 2) { launch(); next = t + (burst ? 450 : 4000 + Math.random() * 3000); }
+      x.globalCompositeOperation = 'lighter'; x.lineCap = 'round';
+      for (var k = rockets.length - 1; k >= 0; k--) {
+        var r = rockets[k], dy = r.ty - r.y; r.px = r.x; r.py = r.y; r.y += dy * .045 * dt; r.x += (r.tx - r.x) * .04 * dt;
+        x.globalAlpha = .7; x.strokeStyle = r.col; x.lineWidth = 1.4 * dpr; x.beginPath(); x.moveTo(r.x, r.y + 14 * dpr); x.lineTo(r.x, r.y); x.stroke();
+        if (Math.abs(dy) < 6 * dpr) { explode(r); rockets.splice(k, 1); }
+      }
       for (var j = sparks.length - 1; j >= 0; j--) {
-        var p = sparks[j]; p.x += p.vx; p.y += p.vy; p.vy += .025 * dpr; p.vx *= .985; p.vy *= .985; p.life -= .011;
+        var p = sparks[j]; p.px = p.x; p.py = p.y; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += .018 * dpr * dt; p.vx *= Math.pow(.976, dt); p.vy *= Math.pow(.976, dt); p.life -= p.decay * dt;
         if (p.life <= 0) { sparks.splice(j, 1); continue; }
-        x.globalAlpha = p.life * .85; x.fillStyle = p.col; x.beginPath(); x.arc(p.x, p.y, 1.6 * dpr, 0, 6.283); x.fill();
+        var al = p.life * (p.tw && p.life < .45 ? (Math.sin(t / 45 + j) > 0 ? .9 : .15) : .8);
+        x.globalAlpha = al; x.strokeStyle = p.col; x.lineWidth = (.6 + p.life) * dpr; x.beginPath(); x.moveTo(p.px - p.vx * 2.2, p.py - p.vy * 2.2); x.lineTo(p.x, p.y); x.stroke();
       }
     }
-    x.globalAlpha = 1;
+    x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
     if (!reduce) requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
+})();
+
+/* ───── intro ───── */
+(function intro() {
+  var root = document.documentElement, el = $('#intro');
+  if (!el) return;
+  if (!root.classList.contains('intro-on')) { el.remove(); return; }
+  try { sessionStorage.setItem('cd27_intro', '1'); } catch (e) { }
+  var done = false, timer = setTimeout(end, 2900);
+  function end() {
+    if (done) return; done = true; clearTimeout(timer);
+    el.classList.add('out'); root.classList.remove('intro-on');
+    el.style.display = 'grid'; // giữ lớp phủ trong lúc mờ dần
+    setTimeout(function () { el.remove(); }, 480);
+    skyBurst(.3, .2); setTimeout(function () { skyBurst(.72, .16); }, 500);
+  }
+  el.addEventListener('pointerdown', end);
+  $('#introSkip').addEventListener('click', end);
+  addEventListener('keydown', function k(e) { end(); removeEventListener('keydown', k); });
 })();
 
 /* ───── vé ───── */
@@ -147,9 +184,13 @@ $('#nudge').addEventListener('click', function (e) {
   state.qty[to] = (state.qty[to] || 0) + 1;
   renderTickets();
 });
+var QS = new URLSearchParams(location.search), MOMO_TEST = QS.get('momotest') || '';
 function load() {
-  return API.get({ action: 'stats' }).then(function (r) {
-    if (r && r.ok) { state.info = r; types().forEach(function (k) { state.qty[k] = state.qty[k] || 0; }); renderTickets(); }
+  return API.get({ action: 'stats', momotest: MOMO_TEST }).then(function (r) {
+    if (r && r.ok) {
+      var hadMomo = !!(state.info && state.info.momo); state.info = r; types().forEach(function (k) { state.qty[k] = state.qty[k] || 0; }); renderTickets();
+      if (!hadMomo && r.momo && state.order && state.order.stage === 'pay' && !$('#sheet').hidden) renderSheet(); // nút MoMo hiện khi dữ liệu tới sau
+    }
   }).catch(function () { });
 }
 state.info = demoInfo(); renderTickets(); load();
@@ -214,8 +255,13 @@ function renderSheet() {
   var o = state.order, s = $('#sheetIn'); clearInterval(state.tick); clearTimeout(state.poll);
   var x = '<button type="button" class="x" id="sheetX" aria-label="Đóng">×</button>';
   if (o.stage === 'pay') {
-    s.innerHTML = x + '<h3 id="sheetTitle">Chuyển khoản để giữ chỗ</h3><p class="oid">Mã đơn <b>' + esc(o.orderId) + '</b>' + (o.items ? ' · ' + esc(itemsText(o.items)) : '') + '</p>' +
+    s.innerHTML = x + '<h3 id="sheetTitle">' + (state.info && state.info.momo ? 'Thanh toán để giữ chỗ' : 'Chuyển khoản để giữ chỗ') + '</h3><p class="oid">Mã đơn <b>' + esc(o.orderId) + '</b>' + (o.items ? ' · ' + esc(itemsText(o.items)) : '') + '</p>' +
       '<div class="amount">' + money(o.amount) + '</div><p class="timer">Giữ chỗ còn <b id="hold">--:--:--</b></p>' +
+      (state.info && state.info.momo ?
+        (o.momoMsg ? '<p class="momo-msg" role="status">' + esc(o.momoMsg) + '</p>' : '') +
+        '<button type="button" class="btn momo big wide" id="momoBtn"><span class="mm" aria-hidden="true">MoMo</span>Trả ngay bằng ví MoMo' + (state.info.momo.sandbox ? ' <small>(thử)</small>' : '') + '</button>' +
+        '<p class="momo-sub">Mở app MoMo, số tiền điền sẵn. Trả xong là vé hiện ngay, không cần chờ quán kiểm tra.</p>' +
+        '<p class="or"><span>hoặc chuyển khoản ngân hàng</span></p>' : '') +
       '<div class="qr"><img src="' + qrUrl(o) + '" alt="Mã VietQR chuyển khoản ' + money(o.amount) + '" width="280" height="280"></div>' +
       '<div class="bank">' +
         '<div class="r"><span>Ngân hàng</span><b>' + esc(o.bank.name) + '</b></div>' +
@@ -232,6 +278,8 @@ function renderSheet() {
     t(); state.tick = setInterval(t, 1000);
     $('#paidBtn').addEventListener('click', markPaid);
     $('#laterBtn').addEventListener('click', closeSheet);
+    if ($('#momoBtn')) $('#momoBtn').addEventListener('click', payMomo);
+    if (o.momo && (state.momoPolls = (state.momoPolls || 0) + 1) < 40) poll(API.demo ? 2500 : 15000); // đã mở MoMo (có thể trả trên máy khác): hỏi lại định kỳ, tối đa ~10 phút
   } else if (o.stage === 'wait') {
     s.innerHTML = x + '<div class="wait"><div class="spin" aria-hidden="true"></div><h3 id="sheetTitle">Cảm ơn bạn, chúng mình đang kiểm tra</h3>' +
       '<p class="oid">Mã đơn <b>' + esc(o.orderId) + '</b> · ' + money(o.amount) + '</p>' +
@@ -276,20 +324,33 @@ function markPaid() {
     else { b.disabled = false; b.textContent = 'Mình đã chuyển khoản'; alertIn((r && r.error) || 'Chưa gửi được, bạn bấm lại giúp nhé.'); }
   }).catch(function () { b.disabled = false; b.textContent = 'Mình đã chuyển khoản'; alertIn('Mạng chập chờn, bạn bấm lại giúp nhé.'); });
 }
+function payMomo() {
+  var b = $('#momoBtn'), o = state.order; b.disabled = true; b.innerHTML = '<span class="mm" aria-hidden="true">MoMo</span>Đang mở MoMo…';
+  var reset = function (m) { renderSheet(); if (m) alertIn(m); };
+  API.post({ action: 'momo', orderId: o.orderId, momotest: MOMO_TEST }).then(function (r) {
+    if (r && r.ok && r.payUrl) { o.momo = true; o.momoMsg = ''; store.set(o); location.href = r.payUrl; return; }
+    if (r && r.code === 'PAID') { checkStatus(); return; }
+    if (r && r.code === 'EXPIRED') { o.stage = 'cancel'; store.set(o); renderSheet(); return; }
+    reset((r && r.error) || 'MoMo chưa mở được, bạn thử lại hoặc chuyển khoản ngân hàng nhé.');
+  }).catch(function () { reset('Mạng chập chờn, bạn bấm lại giúp nhé.'); });
+}
 function alertIn(m) { var a = $('#sheetIn .acts'); var p = $('.formerr', a) || document.createElement('p'); p.className = 'formerr'; p.textContent = m; a.insertBefore(p, a.firstChild); }
 
 function checkStatus() {
   if (!state.order) return Promise.resolve();
-  return API.get({ action: 'status', orderId: state.order.orderId }).then(function (r) {
+  var o0 = state.order, viaMomo = o0.momo && o0.stage !== 'done';
+  // đơn đã mở MoMo: hỏi backend, backend hỏi thẳng MoMo (không cần chờ quán)
+  return (viaMomo ? API.post({ action: 'momoCheck', orderId: o0.orderId }) : API.get({ action: 'status', orderId: o0.orderId })).then(function (r) {
     if (!r || !r.ok || !state.order) return;
-    var o = state.order, prev = o.stage;
+    var o = state.order, prev = o.stage, prevMsg = o.momoMsg;
+    o.momoMsg = (r.momo && r.momo.resultCode !== 0 && r.status === 'Chờ chuyển khoản' && r.momo.resultCode !== 1000) ? 'MoMo chưa nhận được thanh toán' + (r.momo.message ? ' (' + r.momo.message + ')' : '') + '. Bạn thử lại hoặc chuyển khoản ngân hàng nhé.' : '';
     o.amount = r.amount || o.amount; o.items = r.items || o.items; o.holdUntil = r.holdUntil || o.holdUntil; o.note = o.note || o.orderId.replace('-', ''); o.bank = r.bank || o.bank || state.info.bank;
     if (r.status === 'Đã xác nhận') { o.stage = 'done'; o.tickets = r.tickets; }
     else if (r.status === 'Đã huỷ') o.stage = 'cancel';
     else if (r.status === 'Khách báo đã chuyển') o.stage = 'wait';
     else o.stage = 'pay';
     store.set(o);
-    if (!$('#sheet').hidden && (prev !== o.stage || o.stage === 'wait')) { if (prev !== o.stage) renderSheet(); else poll(API.demo ? 2500 : 15000); }
+    if (!$('#sheet').hidden && (prev !== o.stage || prevMsg !== o.momoMsg || o.stage === 'wait' || (o.momo && o.stage === 'pay' && state.momoPolls < 40))) { if (prev !== o.stage || prevMsg !== o.momoMsg) renderSheet(); else poll(API.demo ? 2500 : 15000); }
     showResume();
   }).catch(function () { if (!$('#sheet').hidden && state.order.stage === 'wait') poll(30000); });
 }
@@ -305,9 +366,13 @@ $('#resumeBtn').addEventListener('click', function () { openSheet(); checkStatus
 $('#resumeX').addEventListener('click', function () { $('#resume').hidden = true; });
 
 /* quay lại trang: đọc đơn đã lưu, hoặc ?order=CD-XXXX từ email */
-var qo = new URLSearchParams(location.search).get('order');
+var qo = QS.get('order');
 state.order = store.get();
 if (qo && (!state.order || state.order.orderId !== qo)) state.order = { orderId: qo, stage: 'wait', amount: 0, bank: state.info.bank };
+if (qo && QS.get('momo') === '1') { // quay về từ MoMo: bỏ các tham số MoMo gắn thêm khỏi địa chỉ
+  state.order.momo = true;
+  try { history.replaceState(null, '', location.pathname + '?' + (API.demo && /[?&]demo=1/.test(location.search) ? 'demo=1&' : '') + 'order=' + encodeURIComponent(qo)); } catch (e) { }
+}
 if (state.order) {
   if (qo) { openSheet(); }
   checkStatus().then(function () { if (!qo) showResume(); });

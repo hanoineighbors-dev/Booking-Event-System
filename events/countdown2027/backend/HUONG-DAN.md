@@ -46,8 +46,12 @@ Trang đặt vé (`/events/countdown2027/`) chạy được ngay ở **chế đ�
 - **Bán cửa**: thu tiền xong mới bấm xác nhận.
 - **Số liệu**: số người đã vào, số vé đã bán, tiền đã thu.
 
+## Thanh toán MoMo (tuỳ chọn)
+
+Nút "Trả ngay bằng ví MoMo" tự xác nhận đơn và phát vé, mặc định tắt. Cách đăng ký, dán khoá và thử sandbox: xem [HUONG-DAN-MOMO.md](HUONG-DAN-MOMO.md).
+
 ## Thử trước khi chạy thật
 
 Thêm `?demo=1` vào địa chỉ trang bất kỳ để chạy bằng dữ liệu giả, kể cả khi đã có `API_URL`. PIN cửa ở chế độ thử là `2027` (chỉ dùng cho bản thử, không mở được dữ liệu thật).
 
-Người sửa code: `node events/countdown2027/backend/test/test.js` chạy `Code.gs` trên một Google Sheet giả lập và kiểm tra cả luồng (đặt vé, báo chuyển, xác nhận, email, quét cửa, bán cửa, huỷ, hết chỗ, đóng online). Sửa xong nhớ *Deploy → Manage deployments → Edit → New version*.
+Người sửa code: `node events/countdown2027/backend/test/test.js` (và `test-momo.js` cho phần MoMo) chạy `Code.gs` trên một Google Sheet giả lập và kiểm tra cả luồng (đặt vé, báo chuyển, xác nhận, email, quét cửa, bán cửa, huỷ, hết chỗ, đóng online). Sửa xong nhớ *Deploy → Manage deployments → Edit → New version*.

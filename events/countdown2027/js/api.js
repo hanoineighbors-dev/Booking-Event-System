@@ -67,7 +67,7 @@
   function online() { return Date.now() < new Date(D.CLOSE_ONLINE).getTime() && !/[?&]closed=1/.test(location.search); }
   function info(d) {
     return { ok: true, tickets: stats(d), seats: pool(d), online: online(), closesAt: new Date(D.CLOSE_ONLINE).toISOString(), maxPerOrder: D.MAX_PER_ORDER,
-      holdHours: D.HOLD_HOURS, bank: D.BANK, serverTime: new Date().toISOString(), demo: true };
+      holdHours: D.HOLD_HOURS, bank: D.BANK, momo: { sandbox: true }, serverTime: new Date().toISOString(), demo: true };
   }
   function fmt(x) { var t = new Date(x); return ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2) + ' ' + ('0' + t.getDate()).slice(-2) + '/' + ('0' + (t.getMonth() + 1)).slice(-2); }
   function tOut(k, withTok) { var o = { id: k.id, order: k.order, type: k.type, label: k.label, perk: k.perk || '', name: k.name, status: k.status, checkinAt: k.checkinAt ? fmt(k.checkinAt) : '' }; if (withTok) o.token = k.token; return o; }
@@ -104,10 +104,19 @@
         setTimeout(function () { var d2 = db(), o2 = d2.orders[p.orderId]; if (o2 && o2.status === ST.SENT) { o2.status = ST.OK; issue(d2, o2, 'Hợp lệ'); save(d2); } }, 6000);
         r = { ok: true, status: o.status };
       }
-    } else if (act === 'status') {
+    } else if (act === 'momo') {
+      // chế độ thử: "MoMo" là quay lại chính trang này như thể khách đã trả xong trong app
+      var om = d.orders[p.orderId];
+      if (!om) r = { ok: false, error: 'Không tìm thấy đơn' };
+      else if (om.status === ST.OK) r = { ok: false, code: 'PAID', error: 'Đơn này đã xác nhận rồi.' };
+      else if (oStatus(om) === ST.CANCEL) r = { ok: false, code: 'EXPIRED', error: 'Đơn đã quá hạn giữ chỗ.' };
+      else { om.momoTry = true; save(d); r = { ok: true, payUrl: location.pathname + '?demo=1&order=' + encodeURIComponent(om.id) + '&momo=1&resultCode=0', momoOrderId: om.id + '-MDEMO' }; }
+    } else if (act === 'status' || act === 'momoCheck') {
       var o3 = d.orders[p.orderId];
+      if (o3 && act === 'momoCheck' && o3.momoTry && (o3.status === ST.WAIT || o3.status === ST.SENT)) { o3.status = ST.OK; issue(d, o3, 'Hợp lệ'); save(d); }
       r = o3 ? { ok: true, orderId: o3.id, status: oStatus(o3), holdUntil: new Date(o3.hold).toISOString(), amount: o3.total, items: o3.items, bank: D.BANK,
         tickets: o3.status === ST.OK ? d.tickets.filter(function (k) { return k.order === o3.id; }).map(function (k) { return tOut(k, true); }) : undefined } : { ok: false, error: 'Không tìm thấy đơn' };
+      if (o3 && act === 'momoCheck' && o3.momoTry) r.momo = { resultCode: 0, message: 'Thành công.' };
     } else if (act === 'ticket') {
       var k = d.tickets.filter(function (x) { return x.token === p.t; })[0];
       r = k ? { ok: true, ticket: tOut(k, true), event: ev() } : { ok: false, error: 'Không tìm thấy vé' };

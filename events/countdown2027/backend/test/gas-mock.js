@@ -35,6 +35,7 @@ class Range {
   getRow() { return this.r; } getLastRow() { return this.r + this.nr - 1; } getColumn() { return this.c; } getLastColumn() { return this.c + this.nc - 1; } getSheet() { return this.sh; }
 }
 function makeGas(opts = {}) {
+  const lock = { held: false }, fetches = [];
   const props = opts.props || {}, sheets = [new Sheet('Trang tính1')], mails = [], triggers = [], cache = new Map(), logs = [];
   const ss = {
     tz: '', getSheetByName: n => sheets.find(s => s.name === n) || null,
@@ -50,10 +51,14 @@ function makeGas(opts = {}) {
     },
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] || null, setProperty: (k, v) => { props[k] = v; } }) },
     CacheService: { getScriptCache: () => ({ get: k => cache.has(k) ? cache.get(k) : null, put: (k, v) => cache.set(k, v), remove: k => cache.delete(k) }) },
-    LockService: { getScriptLock: () => ({ tryLock: () => true, waitLock() { }, releaseLock() { } }) },
+    // khoá không lồng nhau: lấy khoá khi đang giữ là lỗi (tránh treo trên Apps Script thật)
+    LockService: { getScriptLock: () => ({ tryLock() { if (lock.held) throw new Error('LOCK NESTED'); lock.held = true; return true; }, waitLock() { if (lock.held) throw new Error('LOCK NESTED'); lock.held = true; }, releaseLock() { lock.held = false; } }) },
+    UrlFetchApp: { fetch: (url, o) => { fetches.push({ url, body: JSON.parse(o.payload) }); const r = (opts.momo || (() => ({ resultCode: 99, message: 'no mock' })))(url, JSON.parse(o.payload)); return { getContentText: () => JSON.stringify(r), getResponseCode: () => 200 }; } },
     ScriptApp: { getProjectTriggers: () => triggers, newTrigger: fn => ({ forSpreadsheet() { return this; }, onEdit() { this.kind = 'edit'; return this; }, create() { triggers.push({ getHandlerFunction: () => fn }); } }) },
     Utilities: {
-      getUuid: () => crypto.randomUUID(),
+      getUuid: () => crypto.randomUUID(), Charset: { UTF_8: 'UTF-8' },
+      // như Apps Script: trả mảng byte có dấu (-128..127)
+      computeHmacSha256Signature: (v, k) => Array.from(crypto.createHmac('sha256', Buffer.from(k, 'utf8')).update(Buffer.from(v, 'utf8')).digest()).map(b => b > 127 ? b - 256 : b),
       formatDate: (d, tz, f) => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', hourCycle: 'h23' }).formatToParts(d).map(x => [x.type, x.value])); return p.hour + ':' + p.minute + ' ' + p.day + '/' + p.month; }
     },
     MailApp: { sendEmail: o => mails.push(o) },
@@ -64,9 +69,10 @@ function makeGas(opts = {}) {
   };
   vm.createContext(g);
   vm.runInContext(fs.readFileSync(opts.code, 'utf8'), g, { filename: 'Code.gs' });
-  const call = p => JSON.parse(g.doPost({ postData: { contents: JSON.stringify(p) } }).s);
+  const call = p => JSON.parse(g.doPost({ postData: { contents: JSON.stringify(p) }, parameter: {} }).s);
+  const ipn = (p, q) => g.doPost({ postData: { contents: JSON.stringify(p) }, parameter: q || { action: 'momoIpn' } }).s;
   const get = p => JSON.parse(g.doGet({ parameter: p }).s);
   const edit = (sheetName, row, col, value) => { const sh = ss.getSheetByName(sheetName); sh.set(row, col, value); g.onEditInstalled({ range: sh.getRange(row, col) }); };
-  return { g, ss, sheets, mails, triggers, cache, logs, call, get, edit, sheet: n => ss.getSheetByName(n) };
+  return { g, ss, sheets, mails, triggers, cache, logs, call, get, edit, ipn, fetches, props, lock, sheet: n => ss.getSheetByName(n) };
 }
 module.exports = { makeGas };
