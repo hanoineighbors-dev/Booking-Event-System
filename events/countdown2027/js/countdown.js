@@ -184,11 +184,28 @@ $('#nudge').addEventListener('click', function (e) {
   state.qty[to] = (state.qty[to] || 0) + 1;
   renderTickets();
 });
+/* ───── đếm chỗ hàng xóm đã giữ (như trang Halloween) ───── */
+var slotShown = -1;
+function renderSlots() {
+  var inf = state.info, s = inf && inf.seats; if (!s || inf.placeholder || s.taken == null) return;
+  var cap = s.cap || 0, taken = Math.max(0, Math.min(cap, s.taken)), left = s.left, pct = cap ? taken / cap * 100 : 0;
+  $('#slotCap').textContent = cap; $('#slotBar').setAttribute('aria-valuemax', cap); $('#slotBar').setAttribute('aria-valuenow', taken);
+  $('#slotBar i').style.width = (taken ? Math.max(2, pct) : 0) + '%';
+  var door = s.doorCap ? ' Nhà vẫn giữ ' + s.doorCap + ' chỗ cho khách tới cửa.' : '';
+  $('#slotLeft').innerHTML = !inf.online ? 'Vé đặt trước đã đóng.' + door
+    : left <= 0 ? 'Chỗ đặt trước đã kín.' + door
+    : 'Còn <b>' + left + ' chỗ</b> đặt trước' + (left <= 15 ? ', bạn rủ hội nhanh tay nhé.' : ', nhận tới hết 29.12.');
+  $('#slotBox').classList.toggle('hot', inf.online && left > 0 && left <= 15);
+  var el = $('#slotTaken'), from = slotShown < 0 ? 0 : slotShown; slotShown = taken;
+  if (from === taken || matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = taken; return; }
+  var t0 = performance.now(), dur = 1200;
+  (function step(t) { var k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(from + (taken - from) * e); if (k < 1) requestAnimationFrame(step); })(t0);
+}
 var QS = new URLSearchParams(location.search), MOMO_TEST = QS.get('momotest') || '';
 function load() {
   return API.get({ action: 'stats', momotest: MOMO_TEST }).then(function (r) {
     if (r && r.ok) {
-      var hadMomo = !!(state.info && state.info.momo); state.info = r; types().forEach(function (k) { state.qty[k] = state.qty[k] || 0; }); renderTickets();
+      var hadMomo = !!(state.info && state.info.momo); state.info = r; types().forEach(function (k) { state.qty[k] = state.qty[k] || 0; }); renderTickets(); renderSlots();
       if (!hadMomo && r.momo && state.order && state.order.stage === 'pay' && !$('#sheet').hidden) renderSheet(); // nút MoMo hiện khi dữ liệu tới sau
     }
   }).catch(function () { });
@@ -220,7 +237,7 @@ $('#buyer').addEventListener('submit', function (e) {
     .then(function (r) {
       if (!r || !r.ok) {
         setErr('form', (r && r.error) || 'Có gì đó chưa ổn, bạn thử lại giúp nhé.');
-        if (r && r.tickets) { state.info.tickets = r.tickets; if (r.seats) state.info.seats = r.seats; renderTickets(); }
+        if (r && r.tickets) { state.info.tickets = r.tickets; if (r.seats) state.info.seats = r.seats; renderTickets(); renderSlots(); }
         if (r && r.code === 'CLOSED') load();
         return;
       }
