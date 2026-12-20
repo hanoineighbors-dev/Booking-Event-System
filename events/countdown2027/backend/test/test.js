@@ -3,7 +3,10 @@
 const { makeGas } = require('./gas-mock');
 const CODE = require('path').join(__dirname, '..', 'Code.gs');
 let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('  ✗', m); } else console.log('  ✓', m); };
-const G = makeGas({ code: CODE, editor: true, loud: true });
+const STANDALONE = process.argv.includes('--standalone');
+console.log(STANDALONE ? '== Dự án Apps Script riêng (SHEET_ID trong Script Properties) ==' : '== Apps Script gắn thẳng vào Sheet ==');
+if (STANDALONE) { const N = makeGas({ code: CODE, editor: true, standalone: true }); let err = ''; try { N.g.setup(); } catch (e) { err = e.message; } ok(/SHEET_ID/.test(err), 'chưa đặt SHEET_ID thì báo rõ cách sửa'); }
+const G = makeGas({ code: CODE, editor: true, loud: true, standalone: STANDALONE, props: STANDALONE ? { SHEET_ID: 'SHEET123' } : {} });
 const buyer = { name: 'Phạm Trung', phone: '0912 345 678', email: 'khach@example.com', note: '' };
 console.log('setup (chạy từ trình soạn code)');
 G.g.setup();
@@ -61,6 +64,9 @@ const m = G.mails[1]; ok(m && m.to === 'khach@example.com' && (m.htmlBody.match(
 G.edit('Đơn', 2, 11, 'Đã xác nhận'); ok(G.sheet('Vé').getLastRow() === 8 && G.mails.length === 2, 'xác nhận lại không phát trùng vé, không gửi trùng email');
 s1 = G.get({ action: 'status', orderId: c1.orderId }); ok(s1.status === 'Đã xác nhận' && s1.tickets.length === 7 && s1.tickets[0].token.length === 32, 'trang khách thấy 7 vé');
 const tok = s1.tickets[1].token;
+G.edit('Đơn', 2, 16, 'x'); ok(G.mails.length === 3 && G.mails[2].to === 'khach@example.com' && /^Đã gửi lại/.test(G.sheet('Đơn').get(2, 16)), 'gõ x vào cột Gửi lại email thì gửi lại vé');
+G.edit('Đơn', 3, 16, 'x'); ok(G.mails.length === 3 && /^Chưa gửi/.test(G.sheet('Đơn').get(3, 16)), 'đơn chưa xác nhận thì không gửi lại');
+ok(G.sheet('Đơn').get(1, 16) === 'Gửi lại email (gõ x)', 'tab Đơn có cột Gửi lại email');
 let t1 = G.get({ action: 'ticket', t: tok }); ok(t1.ok && t1.ticket.perk === 'Nachos Xá Xíu Hầm' && t1.event.when.includes('20:30'), 'trang vé đọc được vé + Nachos');
 ok(!G.get({ action: 'ticket', t: 'short' }).ok, 'token sai thì không thấy vé');
 

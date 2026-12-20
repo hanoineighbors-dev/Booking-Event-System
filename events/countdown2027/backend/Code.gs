@@ -6,12 +6,15 @@
  * Sheet "Đơn":      mỗi dòng một đơn. Kiểm tra tiền về rồi đổi cột Trạng thái thành "Đã xác nhận"
  *                   → hệ thống tự phát vé và gửi email cho khách.
  * Sheet "Vé":       mỗi dòng một vé (một người). Cửa quét mã QR sẽ ghi giờ vào đây.
+ *
+ * Code này chạy được cả khi gắn thẳng vào Sheet (Tiện ích mở rộng → Apps Script) lẫn khi là
+ * dự án Apps Script riêng: khi đó thêm Script Property SHEET_ID = mã của Google Sheet.
  */
 
 var TYPES = ['ve', 'nhom4', 'nhom6'];
 var ST = { WAIT: 'Chờ chuyển khoản', SENT: 'Khách báo đã chuyển', OK: 'Đã xác nhận', CANCEL: 'Đã huỷ', DOOR: 'Bán tại cửa' };
 var TK = { WAIT: 'Chờ', OK: 'Hợp lệ', USED: 'Đã dùng', CANCEL: 'Huỷ' };
-var ORDER_COLS = ['Mã đơn', 'Thời gian', 'Họ tên', 'Điện thoại', 'Email', 'Lời nhắn', 'Vé lẻ', 'Nhóm 4', 'Nhóm 6', 'Tổng tiền', 'Trạng thái', 'Giữ chỗ tới', 'Khách báo chuyển lúc', 'Xác nhận lúc', 'Ghi chú nội bộ'];
+var ORDER_COLS = ['Mã đơn', 'Thời gian', 'Họ tên', 'Điện thoại', 'Email', 'Lời nhắn', 'Vé lẻ', 'Nhóm 4', 'Nhóm 6', 'Tổng tiền', 'Trạng thái', 'Giữ chỗ tới', 'Khách báo chuyển lúc', 'Xác nhận lúc', 'Ghi chú nội bộ', 'Gửi lại email (gõ x)'];
 var TICKET_COLS = ['Mã vé', 'Mã đơn', 'Loại', 'Nhãn', 'Tên', 'Trạng thái', 'Token', 'Check-in lúc', 'Người check-in', 'Quà nhà mời'];
 var DEFAULT_CFG = [
   ['GIA', 350000, 'Giá một vé online (đồng)'],
@@ -62,7 +65,7 @@ function onOpen() {
 }
 
 function setup() {
-  var ss = SpreadsheetApp.getActive();
+  var ss = book_();
   ss.setSpreadsheetTimeZone('Asia/Ho_Chi_Minh');
   var c = sheet_('Cấu hình');
   if (c.getLastRow() < 2) {
@@ -78,6 +81,7 @@ function setup() {
   CacheService.getScriptCache().remove('cfg');
   var o = sheet_('Đơn');
   if (o.getLastRow() < 1) { o.getRange(1, 1, 1, ORDER_COLS.length).setValues([ORDER_COLS]).setFontWeight('bold'); o.setFrozenRows(1); }
+  else if (!o.getRange(1, 16).getValue()) o.getRange(1, 16).setValue(ORDER_COLS[15]).setFontWeight('bold');
   var rule = SpreadsheetApp.newDataValidation().requireValueInList([ST.WAIT, ST.SENT, ST.OK, ST.CANCEL, ST.DOOR], true).build();
   o.getRange(2, 11, 2000, 1).setDataValidation(rule);
   var t = sheet_('Vé');
@@ -89,7 +93,14 @@ function setup() {
   try { SpreadsheetApp.getUi().alert(msg); } catch (e) { Logger.log(msg); } // chạy từ trình soạn code thì không có hộp thoại
 }
 
-function sheet_(name) { var ss = SpreadsheetApp.getActive(); return ss.getSheetByName(name) || ss.insertSheet(name); }
+// Sheet chứa dữ liệu: Sheet đang gắn code, hoặc Sheet có mã trong Script Property SHEET_ID
+function book_() {
+  var ss = SpreadsheetApp.getActive(); if (ss) return ss;
+  var id = PropertiesService.getScriptProperties().getProperty('SHEET_ID');
+  if (!id) throw new Error('Chưa gắn Google Sheet: vào Cài đặt dự án → Thuộc tính tập lệnh, thêm SHEET_ID = mã Sheet.');
+  return SpreadsheetApp.openById(String(id).trim());
+}
+function sheet_(name) { var ss = book_(); return ss.getSheetByName(name) || ss.insertSheet(name); }
 
 function cfg_() {
   var cache = CacheService.getScriptCache(), hit = cache.get('cfg');
@@ -226,7 +237,7 @@ function notify_(o) {
     var what = TYPES.filter(function (t) { return o.items[t]; }).map(function (t) { return o.items[t] + ' × ' + c.tickets[t].name; }).join(', ');
     MailApp.sendEmail({ to: to, subject: 'Countdown: ' + o.id + ' báo đã chuyển ' + o.total.toLocaleString('vi-VN') + 'đ',
       body: o.name + ' (' + o.phone + ') báo đã chuyển khoản ' + o.total + 'đ cho đơn ' + o.id + ': ' + what + '.\nNội dung chuyển khoản cần tìm: ' + o.id.replace('-', '') +
-        '\nTiền về đúng thì mở Google Sheet, tab Đơn, đổi Trạng thái thành "Đã xác nhận".\n' + SpreadsheetApp.getActive().getUrl(), name: 'Countdown 2027' });
+        '\nTiền về đúng thì mở Google Sheet, tab Đơn, đổi Trạng thái thành "Đã xác nhận".\n' + book_().getUrl(), name: 'Countdown 2027' });
   } catch (e) { console.error(e); }
 }
 
@@ -249,13 +260,24 @@ function ticket_(p) {
 function onEditInstalled(e) {
   var sh = e.range.getSheet();
   if (sh.getName() === 'Cấu hình') { CacheService.getScriptCache().remove('cfg'); return; }
-  if (sh.getName() !== 'Đơn' || e.range.getColumn() > 11 || e.range.getLastColumn() < 11) return;
+  if (sh.getName() !== 'Đơn') return;
+  var c1 = e.range.getColumn(), c2 = e.range.getLastColumn(), st = c1 <= 11 && c2 >= 11, re = c1 <= 16 && c2 >= 16;
+  if (!st && !re) return;
   for (var r = e.range.getRow(); r <= e.range.getLastRow(); r++) {
     if (r < 2) continue;
-    var v = sh.getRange(r, 11).getValue();
-    if (v === ST.OK) confirmRow_(r, true);
-    else if (v === ST.CANCEL) cancelRow_(r);
+    if (st) {
+      var v = sh.getRange(r, 11).getValue();
+      if (v === ST.OK) confirmRow_(r, true);
+      else if (v === ST.CANCEL) cancelRow_(r);
+    }
+    if (re && sh.getRange(r, 16).getValue() !== '') resendRow_(r);
   }
+}
+// gõ bất kỳ gì vào cột "Gửi lại email" của một đơn đã xác nhận → gửi lại email vé
+function resendRow_(row) {
+  var o = orders_().filter(function (x) { return x.row === row; })[0], cell = sheet_('Đơn').getRange(row, 16);
+  if (!o || o.status !== ST.OK || !o.email) { cell.setValue('Chưa gửi: đơn chưa xác nhận hoặc thiếu email'); return; }
+  mail_(o); cell.setValue('Đã gửi lại ' + fmt_(new Date()));
 }
 // đơn bị đổi sang "Đã huỷ": vé chưa dùng của đơn đó thành Huỷ (đổi lại "Đã xác nhận" thì vé hợp lệ lại)
 function cancelRow_(row) {
@@ -270,12 +292,12 @@ function confirmSelected() {
   var sh = SpreadsheetApp.getActiveSheet(); if (sh.getName() !== 'Đơn') { SpreadsheetApp.getUi().alert('Mở sheet "Đơn" và chọn các dòng cần xác nhận.'); return; }
   var rg = sh.getActiveRange(), n = 0;
   for (var r = rg.getRow(); r <= rg.getLastRow(); r++) if (r > 1 && confirmRow_(r, true)) n++;
-  SpreadsheetApp.getActive().toast('Đã xác nhận ' + n + ' đơn và gửi email vé.');
+  book_().toast('Đã xác nhận ' + n + ' đơn và gửi email vé.');
 }
 function resendSelected() {
   var sh = SpreadsheetApp.getActiveSheet(), rg = sh.getActiveRange(), list = orders_(), n = 0;
   for (var r = rg.getRow(); r <= rg.getLastRow(); r++) { var o = list.filter(function (x) { return x.row === r; })[0]; if (o && o.status === ST.OK) { mail_(o); n++; } }
-  SpreadsheetApp.getActive().toast('Đã gửi lại ' + n + ' email.');
+  book_().toast('Đã gửi lại ' + n + ' email.');
 }
 function confirmRow_(row, sendMail) {
   var l = LockService.getScriptLock(); l.waitLock(20000);

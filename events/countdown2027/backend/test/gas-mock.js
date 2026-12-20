@@ -35,7 +35,7 @@ class Range {
   getRow() { return this.r; } getLastRow() { return this.r + this.nr - 1; } getColumn() { return this.c; } getLastColumn() { return this.c + this.nc - 1; } getSheet() { return this.sh; }
 }
 function makeGas(opts = {}) {
-  const sheets = [new Sheet('Trang tính1')], mails = [], triggers = [], cache = new Map(), logs = [];
+  const props = opts.props || {}, sheets = [new Sheet('Trang tính1')], mails = [], triggers = [], cache = new Map(), logs = [];
   const ss = {
     tz: '', getSheetByName: n => sheets.find(s => s.name === n) || null,
     insertSheet: n => { const s = new Sheet(n); sheets.push(s); return s; },
@@ -43,10 +43,12 @@ function makeGas(opts = {}) {
   };
   const g = {
     SpreadsheetApp: {
-      getActive: () => ss, getActiveSpreadsheet: () => ss, flush() { },
+      getActive: () => opts.standalone ? null : ss, getActiveSpreadsheet: () => opts.standalone ? null : ss, flush() { },
+      openById: id => { if (id !== 'SHEET123') throw new Error('openById: sai mã ' + id); return ss; },
       getUi: () => { if (opts.editor) throw new Error('Cannot call SpreadsheetApp.getUi() from this context.'); return { alert: m => logs.push('alert:' + m), createMenu() { return { addItem() { return this; }, addSeparator() { return this; }, addToUi() { } }; } }; },
       newDataValidation: () => ({ requireValueInList(l) { this.l = l; return this; }, build() { return { list: this.l }; } }),
     },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] || null, setProperty: (k, v) => { props[k] = v; } }) },
     CacheService: { getScriptCache: () => ({ get: k => cache.has(k) ? cache.get(k) : null, put: (k, v) => cache.set(k, v), remove: k => cache.delete(k) }) },
     LockService: { getScriptLock: () => ({ tryLock: () => true, waitLock() { }, releaseLock() { } }) },
     ScriptApp: { getProjectTriggers: () => triggers, newTrigger: fn => ({ forSpreadsheet() { return this; }, onEdit() { this.kind = 'edit'; return this; }, create() { triggers.push({ getHandlerFunction: () => fn }); } }) },

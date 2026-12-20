@@ -6,6 +6,7 @@ Trang đặt vé (`/events/countdown2027/`) chạy được ngay ở **chế đ�
 
 1. Dùng Sheet **"Countdown 2027 · Đơn vé (bản chạy thật)"** trong Drive của Hanoi Neighbors (đã tạo sẵn tab Cấu hình, Đơn, Vé và tab Hướng dẫn). Nếu làm lại từ đầu thì tạo một Google Sheet trống cũng được, bước 3 sẽ tự tạo các tab.
 2. Mở trên máy tính. Menu **Tiện ích mở rộng → Apps Script**. Xoá code mẫu, dán toàn bộ nội dung `Code.gs` ở thư mục này. Lưu.
+   Nếu Chrome báo "Không tìm thấy trang" (hay gặp khi đăng nhập nhiều tài khoản Google): tạo dự án mới ở `script.google.com/u/1/home` (số sau `/u/` là thứ tự tài khoản của quán), dán code, rồi vào **Cài đặt dự án → Thuộc tính tập lệnh**, thêm `SHEET_ID` = mã Sheet (đoạn giữa `/d/` và `/edit` trong link Sheet). Bản Countdown 2027 đang chạy theo cách này, dự án tên **Countdown 2027 · Đặt vé**.
 3. Trên thanh công cụ của Apps Script, chọn hàm **setup** rồi bấm **Chạy**. Google hỏi quyền: chọn tài khoản → *Nâng cao* → *Đi tới dự án (không an toàn)* → *Cho phép*. Cảnh báo này bình thường với code tự viết.
    `setup` đặt múi giờ Việt Nam, tạo các tab còn thiếu, bổ sung khoá cấu hình mới và bật trigger tự phát vé. Chạy lại bao nhiêu lần cũng được.
 4. Mở tab **Cấu hình**, kiểm tra:
@@ -34,7 +35,7 @@ Trang đặt vé (`/events/countdown2027/`) chạy được ngay ở **chế đ�
 - Đơn quá giờ giữ chỗ mà chưa chuyển sẽ tự coi là huỷ và trả chỗ, không cần làm gì.
 - Đổi Trạng thái sang **Đã huỷ** (vd khách xin huỷ, đã hoàn tiền) thì vé chưa dùng của đơn đó thành *Huỷ*, cửa quét sẽ báo đỏ. Đổi lại *Đã xác nhận* thì vé hợp lệ lại.
 - Gmail thường cho gửi khoảng 100 email mỗi ngày từ Apps Script, đủ cho một đêm 100 khách.
-- Khách báo không nhận được email: chọn dòng đơn → *Gửi lại email vé cho đơn đang chọn*.
+- Khách báo không nhận được email: gõ `x` vào cột **Gửi lại email** của đơn đó, ô sẽ đổi thành "Đã gửi lại …".
 
 ## 4. Đêm sự kiện: cửa
 
