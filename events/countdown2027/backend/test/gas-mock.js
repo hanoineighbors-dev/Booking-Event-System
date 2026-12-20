@@ -46,7 +46,7 @@ function makeGas(opts = {}) {
       getActive: () => opts.standalone ? null : ss, getActiveSpreadsheet: () => opts.standalone ? null : ss, flush() { },
       openById: id => { if (id !== 'SHEET123') throw new Error('openById: sai mã ' + id); return ss; },
       getUi: () => { if (opts.editor) throw new Error('Cannot call SpreadsheetApp.getUi() from this context.'); return { alert: m => logs.push('alert:' + m), createMenu() { return { addItem() { return this; }, addSeparator() { return this; }, addToUi() { } }; } }; },
-      newDataValidation: () => ({ requireValueInList(l) { this.l = l; return this; }, build() { return { list: this.l }; } }),
+      newDataValidation: () => ({ requireValueInList(l) { this.l = l; return this; }, setAllowInvalid(v) { this.strict = !v; return this; }, setHelpText() { return this; }, build() { return { list: this.l, strict: this.strict }; } }),
     },
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] || null, setProperty: (k, v) => { props[k] = v; } }) },
     CacheService: { getScriptCache: () => ({ get: k => cache.has(k) ? cache.get(k) : null, put: (k, v) => cache.set(k, v), remove: k => cache.delete(k) }) },

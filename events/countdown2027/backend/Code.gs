@@ -82,7 +82,9 @@ function setup() {
   var o = sheet_('Đơn');
   if (o.getLastRow() < 1) { o.getRange(1, 1, 1, ORDER_COLS.length).setValues([ORDER_COLS]).setFontWeight('bold'); o.setFrozenRows(1); }
   else if (!o.getRange(1, 16).getValue()) o.getRange(1, 16).setValue(ORDER_COLS[15]).setFontWeight('bold');
-  var rule = SpreadsheetApp.newDataValidation().requireValueInList([ST.WAIT, ST.SENT, ST.OK, ST.CANCEL, ST.DOOR], true).build();
+  // chỉ nhận đúng các trạng thái trong danh sách (gõ tay sai một chữ thì Sheet từ chối, tránh đơn "xác nhận" mà không phát vé)
+  var rule = SpreadsheetApp.newDataValidation().requireValueInList([ST.WAIT, ST.SENT, ST.OK, ST.CANCEL, ST.DOOR], true)
+    .setAllowInvalid(false).setHelpText('Bấm mũi tên ▾ trong ô và chọn trạng thái').build();
   o.getRange(2, 11, 2000, 1).setDataValidation(rule);
   var t = sheet_('Vé');
   if (t.getLastRow() < 1) { t.getRange(1, 1, 1, TICKET_COLS.length).setValues([TICKET_COLS]).setFontWeight('bold'); t.setFrozenRows(1); t.hideColumns(7); }

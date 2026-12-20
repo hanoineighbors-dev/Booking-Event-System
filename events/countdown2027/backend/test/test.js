@@ -17,6 +17,7 @@ ok(G.ss.tz === 'Asia/Ho_Chi_Minh', 'múi giờ sheet là Việt Nam');
 ok(G.triggers.length === 1, 'tạo 1 trigger onEdit');
 G.g.setup(); ok(G.triggers.length === 1, 'chạy setup lần 2 không tạo trùng trigger');
 ok(G.sheet('Đơn').getRange(1, 1, 1, 15).getValues()[0][10] === 'Trạng thái', 'tab Đơn có tiêu đề');
+ok(G.sheet('Đơn').validation.strict === true && G.sheet('Đơn').validation.list.includes('Đã xác nhận'), 'cột Trạng thái chỉ nhận giá trị trong danh sách');
 cfg.set(2 + 0, 2, 'x'); cfg.set(2, 2, '350000');
 // thêm khoá mới khi sheet cũ thiếu: xoá EMAIL_BAO rồi setup lại
 const rows = cfg.d; const ix = rows.findIndex(r => r[0] === 'EMAIL_BAO'); rows.splice(ix, 1); G.g.setup();
