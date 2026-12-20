@@ -18,7 +18,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap&subset=vietnamese" rel="stylesheet">
 <link rel="preload" as="image" href="assets/hug-title.webp">
-<link rel="stylesheet" href="css/countdown.css">
+<!-- ?v= buộc trình duyệt tải bản mới: mỗi lần sửa css/js, đổi số này ở index.html, ve.html, checkin.html -->
+<link rel="stylesheet" href="css/countdown.css?v=20261220b">
 <script>/* intro: chỉ lần đầu mỗi phiên, không chạy khi mở link đơn hoặc máy bật giảm chuyển động */
 try { if (!sessionStorage.getItem('cd27_intro') && !/[?&]order=/.test(location.search) && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('intro-on'); } catch (e) { }</script>
 </head>
@@ -167,8 +168,8 @@ try { if (!sessionStorage.getItem('cd27_intro') && !/[?&]order=/.test(location.s
   <button type="button" class="x" id="resumeX" aria-label="Ẩn">×</button>
 </div>
 
-<script src="js/config.js"></script>
-<script src="js/api.js"></script>
-<script src="js/countdown.js"></script>
+<script src="js/config.js?v=20261220b"></script>
+<script src="js/api.js?v=20261220b"></script>
+<script src="js/countdown.js?v=20261220b"></script>
 </body>
 </html>
