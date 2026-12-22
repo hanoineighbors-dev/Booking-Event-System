@@ -8,6 +8,7 @@ Website của Hanoi Neighbors. Chạy trên **GitHub Pages**: mỗi khi nhánh `
 /                       Trang chủ: giới thiệu, sự kiện, tuyển dụng, cơ sở
 ├── /events/            Danh sách sự kiện: "Sắp diễn ra" và "Đã diễn ra"
 │   ├── /events/dragbrunch/             Trang đặt chỗ Dập Dìu Drag Brunch (trang riêng)
+│   ├── /events/jazzbenxom2026/         Jazz Bên Xóm 24.12.2026 (trang riêng)
 │   └── /events/backtowonderlands2026/  Halloween 2026 (trang riêng)
 ├── /tuyendung/         Tuyển dụng và form ứng tuyển
 └── /404.html           Trang báo không tìm thấy

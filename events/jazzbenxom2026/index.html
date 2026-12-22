@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Jazz Bên Xóm · 24.12.2026 · Hanoi Neighbors</title>
+<meta name="description" content="Một đêm Giáng sinh ấm áp cùng ban nhạc và vang nóng. Thứ Năm 24.12.2026, 20:30 tới 22:00 ở Sincerely, Hanoi Neighbors, tầng 6, 131 Hoàng Cầu. 100k một người, 60 chỗ.">
+<meta property="og:title" content="Jazz Bên Xóm · Đêm Giáng sinh 24.12">
+<meta property="og:description" content="Linhbof, Đắc Trực, Quốc Huy và vang nóng. 20:30 tới 22:00 ở Sincerely, tầng 6, 131 Hoàng Cầu. 100k một người, 60 chỗ.">
+<meta property="og:image" content="https://hanoineighbors.com/events/jazzbenxom2026/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://hanoineighbors.com/events/jazzbenxom2026/">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#1a110c">
+<link rel="icon" type="image/png" href="/images/logo-doc.png">
+<link rel="preload" as="font" type="font/woff2" href="fonts/dfvn-float.woff2" crossorigin>
+<!-- ?v= buộc trình duyệt tải bản mới: mỗi lần sửa css/js, đổi số này ở index.html, ve.html, checkin.html -->
+<link rel="stylesheet" href="css/jazz.css?v=20261222a">
+</head>
+<body>
+<header class="top">
+  <a href="/events/">Sự kiện</a>
+  <a href="/" class="logo"><img src="/images/logo-white-ngang.png" alt="Hanoi Neighbors" height="26"></a>
+  <a href="#ve" class="topcta">Đặt vé</a>
+</header>
+
+<main>
+<section class="hero">
+  <div class="intro">
+    <h1><img src="assets/jazz-ben-xom.webp" alt="Jazz Bên Xóm" width="1000" height="389"></h1>
+    <p class="ribbon">Một đêm Giáng sinh ấm áp cùng ban nhạc và vang nóng</p>
+    <dl class="facts">
+      <div><dt>Khi nào</dt><dd>Thứ Năm 24.12.2026<br>20:30 tới 22:00</dd></div>
+      <div><dt>Ở đâu</dt><dd><a id="fMap" href="#ve" target="_blank" rel="noopener">Sincerely, Hanoi Neighbors<br>Tầng 6, 131 Hoàng Cầu</a></dd></div>
+    </dl>
+    <a href="#ve" class="btn">Giữ chỗ · 100k</a>
+  </div>
+  <div class="band">
+    <figure class="vocal"><img src="assets/vocal.webp" alt="" width="760" height="1113"><figcaption><small>Vocal</small>Linhbof</figcaption></figure>
+    <figure class="guitar"><img src="assets/guitar.webp" alt="" width="760" height="759"><figcaption><small>Guitar</small>Quốc Huy</figcaption></figure>
+    <figure class="piano"><img src="assets/piano.webp" alt="" width="820" height="827"><figcaption><small>Piano</small>Đắc Trực</figcaption></figure>
+  </div>
+</section>
+
+<section class="book" id="ve" aria-labelledby="hVe">
+  <div class="paper">
+    <h2 id="hVe">Giữ một chỗ bên xóm</h2>
+    <p class="lead">100k một người, đã gồm trải nghiệm vang nóng. Nhà có 60 chỗ.</p>
+    <div id="slots" class="slots" hidden>
+      <p><span><b id="taken">0</b>/<span id="cap">60</span> chỗ đã giữ</span><b id="left"></b></p>
+      <div class="bar"><i id="bar"></i></div>
+    </div>
+
+    <div id="closed" class="closed" hidden>
+      <p id="closedMsg"></p>
+      <a class="btn" data-inbox target="_blank" rel="noopener">Nhắn cho Xóm</a>
+    </div>
+
+    <form id="buyer" novalidate>
+      <div class="qtyrow">
+        <span id="qtyLbl">Bạn đi mấy người?</span>
+        <div class="step" role="group" aria-labelledby="qtyLbl">
+          <button type="button" id="minus" aria-label="Bớt một người">−</button><output id="qty" aria-live="polite">1</output><button type="button" id="plus" aria-label="Thêm một người">+</button>
+        </div>
+      </div>
+      <div class="field"><label for="bName">Họ và tên</label><input id="bName" autocomplete="name" aria-describedby="bNameErr"><p class="ferr" id="bNameErr"></p></div>
+      <div class="field"><label for="bPhone">Số điện thoại</label><input id="bPhone" type="tel" autocomplete="tel" aria-describedby="bPhoneErr"><p class="ferr" id="bPhoneErr"></p></div>
+      <div class="field"><label for="bEmail">Email để nhận vé</label><input id="bEmail" type="email" autocomplete="email" aria-describedby="bEmailErr"><p class="ferr" id="bEmailErr"></p></div>
+      <div class="field"><label for="bNote">Lời nhắn cho Xóm (không bắt buộc)</label><textarea id="bNote" rows="2" maxlength="300"></textarea></div>
+      <p class="total"><span>Tổng cộng</span><b id="total">100.000đ</b></p>
+      <p class="formerr" id="formErr" role="alert"></p>
+      <button type="submit" class="btn wide" id="submitBtn">Giữ chỗ và chuyển khoản</button>
+      <p class="fine">Chỗ được giữ <span id="holdH">3</span> tiếng để bạn chuyển khoản. Đêm nhạc có vang nóng nên dành cho hàng xóm từ 18 tuổi.</p>
+    </form>
+  </div>
+</section>
+
+<section class="faq" aria-labelledby="hFaq">
+  <h2 id="hFaq">Trước khi lên nhà</h2>
+  <details><summary>Chuyển khoản xong thì vé ở đâu?</summary><p>Chúng mình kiểm tra tài khoản rồi xác nhận, vé QR hiện ngay trên trang này và gửi về email của bạn. Bạn quay lại trang lúc nào cũng xem được đơn.</p></details>
+  <details><summary>Một người đặt cho cả nhóm được không?</summary><p>Được. Mỗi người có một mã QR riêng, bạn gửi link vé cho từng người là xong.</p></details>
+  <details><summary>Mình bận mất, nhường vé được không?</summary><p>Bạn cứ gửi link vé cho người đi thay. Cần giúp gì thêm thì nhắn cho Xóm.</p></details>
+  <details><summary>Đã uống vang thì về thế nào?</summary><p>Đã uống thì không lái xe nhé. Bạn đặt xe về, hoặc rủ một người hàng xóm tỉnh táo chở giúp.</p></details>
+</section>
+</main>
+
+<footer>
+  <img src="/images/logo-white-ngang.png" alt="Hanoi Neighbors" height="30">
+  <p>Tự nhiên như ở nhà.</p>
+  <p><a data-inbox target="_blank" rel="noopener">Nhắn cho Xóm</a> · <a href="/events/">Sự kiện khác</a></p>
+</footer>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden><div class="sheet-in" id="sheetIn"></div></div>
+<div class="resume" id="resume" hidden>
+  <span id="resumeId"></span><button type="button" class="btn sm" id="resumeBtn">Xem đơn</button><button type="button" class="x" id="resumeX" aria-label="Ẩn">×</button>
+</div>
+
+<script src="js/config.js?v=20261222a"></script>
+<script src="js/api.js?v=20261222a"></script>
+<script src="js/jazz.js?v=20261222a"></script>
+</body>
+</html>
