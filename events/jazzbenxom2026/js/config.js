@@ -4,7 +4,7 @@
    - Thêm ?demo=1 vào địa chỉ trang: chạy thử bằng dữ liệu giả trong trình duyệt.
    - Giá vé, giá vang, số chỗ, tài khoản ngân hàng THẬT nằm ở sheet "Cấu hình". */
 window.JZ_CONFIG = {
-  API_URL: '',
+  API_URL: 'https://script.google.com/macros/s/AKfycbwK9DZAUCwFwpydFp0tuAkzYDtNlvZ1Qc0J1-85_HKKiDlKVZ0wJrlzkpvzM7WXd8PyfQ/exec',
   DEMO: false, // true = luôn chạy thử (dùng cho bản xem trước)
   EVENT: {
     whenText: 'Thứ Năm 24.12.2026 · 20:30 tới 22:00',
