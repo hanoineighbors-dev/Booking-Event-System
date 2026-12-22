@@ -33,7 +33,20 @@
   <div class="house-list">
     {%- for loc in site.data.locations %}{% assign t = loc %}{% if lang == "en" %}{% assign t = loc.en %}{% endif %}
     <article class="house">
-      <img src="{{ loc.photo | relative_url }}" alt="{{ t.photo_alt | escape }}" loading="lazy" style="object-position:{{ loc.photo_position }}">
+      {%- assign tong = loc.photos | size | plus: 1 %}
+      <div class="shots" data-shots>
+        <ul class="shots-row" tabindex="0" aria-label="{{ L.anh_nha }}: {{ loc.short }}">
+          <li><img src="{{ loc.photo | relative_url }}" alt="{{ t.photo_alt | escape }}" loading="lazy" style="object-position:{{ loc.photo_position }}"><p aria-hidden="true">{{ t.photo_cap }}</p></li>
+          {%- for a in loc.photos %}
+          <li><img src="{{ '/assets/home/nha/' | append: a.file | append: '.webp' | relative_url }}" alt="{{ a[lang] | escape }}" width="800" height="1000" loading="lazy"><p aria-hidden="true">{{ a[lang] }}</p></li>
+          {%- endfor %}
+        </ul>
+        <div class="shots-nav" hidden>
+          <button type="button" data-di="-1" aria-label="{{ L.anh_truoc }}: {{ loc.short }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <span data-so>1 / {{ tong }}</span>
+          <button type="button" data-di="1" aria-label="{{ L.anh_sau }}: {{ loc.short }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+      </div>
       <div class="house-body">
         <h3>{{ loc.short }}</h3>
         <p class="addr">{% if loc.floor %}{{ t.floor }}, {% endif %}{{ loc.street }}, {{ loc.district }}</p>

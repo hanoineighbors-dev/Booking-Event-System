@@ -1,6 +1,8 @@
 # Các cơ sở Hanoi Neighbors. Trang chủ, chân trang và thẻ sự kiện đều đọc từ đây.
 # Giờ mở cửa, hotline, gửi xe lấy từ "Bảng trả lời chuẩn online" trên Drive (bản 08/12/2026). Bảng đó đổi thì sửa theo ở đây.
 # `en:` là bản tiếng Anh cho trang /en/, sửa bản tiếng Việt thì sửa cả ở đó.
+# `photos:` là dải ảnh không gian vuốt ngang ở trang chủ, đứng sau ảnh `photo`. Ảnh nằm ở assets/home/nha/<file>.webp, tỉ lệ 4:5 (800x1000), dưới 130 KB.
+# Thêm ảnh = thêm một dòng, chữ `vi` và `en` hiện ngay dưới ảnh.
 # Mở cơ sở mới = thêm một mục. `id` dùng để sự kiện trỏ tới (events.yml -> location).
 - id: warm-hands
   name: Hanoi Neighbors Warm Hands
@@ -14,11 +16,19 @@
   photo: /assets/home/wh.jpg
   photo_position: 50% 60%
   photo_alt: Hai bạn ngồi thả lỏng trên sofa ở Warm Hands
+  photo_cap: Thả lỏng trên sofa một buổi chiều
+  photos:
+    - { file: wh-cua-so, vi: "Sofa dài bên cửa sổ cao", en: "The sofa by the tall windows" }
+    - { file: wh-lo-suoi, vi: "Hai chiếc ghế cạnh lò sưởi cũ", en: "Two armchairs by the old fireplace" }
+    - { file: wh-gac-mai, vi: "Gác mái có ô trời", en: "The attic, with its skylight" }
+    - { file: wh-ban-cong, vi: "Ban công nhìn ra giàn hoa giấy", en: "The balcony, facing the bougainvillea" }
+    - { file: wh-san-thuong, vi: "Ghế mây trên tầng thượng", en: "Rattan chairs up on the rooftop" }
   about: "Ba tầng nhỏ và ấm. Có chỗ ngồi ngay trước cửa, có cả tầng thượng."
   parking_bike: "Bãi đối diện 25 Nguyễn Đình Chiểu, bên trái cổng Công viên Thống Nhất. Mang hoá đơn của nhà, vé còn 5k."
   parking_car: "Trước 19h gửi ở Công viên Thống Nhất, sau 19h gửi ở phố Thể Giao."
   en:
     photo_alt: "Two friends stretched out on the sofa at Warm Hands"
+    photo_cap: "An afternoon on the sofa"
     about: "Three small, warm floors. There are seats right by the front door, and a rooftop too."
     parking_bike: "The lot opposite 25 Nguyễn Đình Chiểu, left of the Thống Nhất Park gate. Bring our receipt and parking is 5k."
     parking_car: "Before 7 pm, park at Thống Nhất Park. After 7 pm, on Thể Giao street."
@@ -35,11 +45,19 @@
   photo: /assets/home/bh.jpg
   photo_position: 50% 40%
   photo_alt: Sân lát gạch bông và sofa xanh ở Big Hug
+  photo_cap: Sofa xanh ngoài sân gạch bông
+  photos:
+    - { file: bh-phong-lon, vi: "Gian dài sàn gỗ, nhiều sofa để chọn", en: "The long room, with sofas to choose from" }
+    - { file: bh-sofa-do, vi: "Sofa đỏ cạnh cửa sổ nhiều cây", en: "The red sofa by the leafy window" }
+    - { file: bh-o-tuong, vi: "Góc ghế bên ô tường bày gốm", en: "Armchairs by the pottery wall" }
+    - { file: bh-san-gach, vi: "Bàn gỗ ngoài sân gạch bông", en: "A wooden table out in the tiled courtyard" }
+    - { file: bh-ban-cong, vi: "Ghế gỗ cạnh bụi trúc ngoài ban công", en: "A wooden chair by the bamboo on the balcony" }
   about: "Rộng, nhiều chỗ ngồi, có sân gạch bông. Bếp nấu món no: brunch, pasta, burger."
   parking_bike: "Miễn phí, ngay đối diện nhà. Bạn mang theo hoá đơn khi ra về."
   parking_car: "22 Nguyễn Trung Trực, cách nhà khoảng 100m."
   en:
     photo_alt: "Patterned-tile courtyard and a green sofa at Big Hug"
+    photo_cap: "The green sofa in the tiled courtyard"
     about: "Roomy, with plenty of seats and a patterned-tile courtyard. The kitchen cooks proper meals: brunch, pasta, burgers."
     parking_bike: "Free, right across from the house. Keep your receipt for when you leave."
     parking_car: "22 Nguyễn Trung Trực, about 100 m from the house."
@@ -57,12 +75,19 @@
   photo: /assets/home/sc.jpg
   photo_position: 50% 50%
   photo_alt: Hiên nhà mái vòm và sân gạch đỏ ở Sincerely
+  photo_cap: Hiên mái vòm và nền gạch đỏ
+  photos:
+    - { file: sc-quay-bar, vi: "Quầy pha chế xanh giữa nhà", en: "The green bar in the middle of the house" }
+    - { file: sc-canh-cua, vi: "Dãy cửa gỗ chạm mở ra hiên", en: "Carved wooden doors opening to the porch" }
+    - { file: sc-tranh, vi: "Ghế dài dưới bốn bức tranh", en: "The long bench under four pictures" }
+    - { file: sc-san, vi: "Sân gạch lúc thành phố lên đèn", en: "The brick yard as the city lights come on" }
   about: "Nhà ba gian khung gỗ lim trên tầng 6, sân gạch đỏ nhìn ra hồ Hoàng Cầu. Thỉnh thoảng có tàu điện chạy qua."
   parking_bike: "Hầm gửi xe của toà nhà, rồi đi thang máy lên tầng 6."
   parking_car: "Theo hướng dẫn của bảo vệ toà nhà."
   en:
     floor: 6th floor
     photo_alt: "Arched porch and red-brick yard at Sincerely"
+    photo_cap: "The arched porch and red-tiled floor"
     about: "A traditional three-bay house with an ironwood frame, up on the 6th floor. The red-brick yard looks out over Hoàng Cầu lake, and now and then a metro train rolls by."
     parking_bike: "The building's basement, then take the lift to the 6th floor."
     parking_car: "Follow the building guard's directions."

@@ -18,6 +18,9 @@ vi:
   tat_ca_su_kien: Tất cả sự kiện
   ba_nha: Ba căn nhà, một khu phố
   chi_duong: Chỉ đường
+  anh_nha: Ảnh không gian
+  anh_truoc: Ảnh trước
+  anh_sau: Ảnh sau
   goi: Gọi
   gui_xe: Gửi xe ở đâu?
   xe_may: "Xe máy:"
@@ -75,6 +78,9 @@ en:
   tat_ca_su_kien: All events
   ba_nha: Three houses, one neighborhood
   chi_duong: Directions
+  anh_nha: Photos of the space
+  anh_truoc: Previous photo
+  anh_sau: Next photo
   goi: Call
   gui_xe: Where can I park?
   xe_may: "Motorbike:"
