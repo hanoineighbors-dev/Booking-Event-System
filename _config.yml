@@ -56,3 +56,5 @@ defaults:
     values: { sitemap: false }
   - scope: { path: "jazzbenxom2026" }
     values: { sitemap: false }
+  - scope: { path: "countdown2027" }
+    values: { sitemap: false }
