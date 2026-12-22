@@ -574,6 +574,7 @@ sheetBody.addEventListener("click", function(e){
     fetch(FORM_ACTION, { method:"POST", mode:"no-cors", body:data })
       .then(function(){
         card.classList.add("done");
+        document.dispatchEvent(new Event("hnb:job-apply"));
         card.scrollIntoView({behavior:"smooth", block:"center"});
       })
       .catch(function(){ errBox.style.display = "block"; })
