@@ -10,6 +10,7 @@
 </main>
 {% include footer.html %}
 <script src="{{ '/assets/js/site.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
+<script src="{{ '/assets/js/do-luong.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
 {% for js in page.js %}<script src="{{ '/assets/js/' | append: js | append: '.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
 {% endfor %}</body>
 </html>
