@@ -3,11 +3,13 @@
 var C = window.JZ_CONFIG, E = C.EVENT, API = window.JZ_API;
 var $ = function (s, r) { return (r || document).querySelector(s); };
 var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-var ORDER_KEY = API.demo ? 'jz24_order_demo' : 'jz24_order', POLL = API.demo ? 1500 : 15000;
-var S = { info: { price: C.PRICE, seats: null, online: true, maxPerOrder: C.MAX, holdHours: C.HOLD_HOURS }, qty: 1, order: null, poll: 0, tick: 0 };
+var ORDER_KEY = API.demo ? 'jz24_order_demo2' : 'jz24_order', POLL = API.demo ? 1500 : 15000;
+var S = { info: { price: C.PRICE, winePrice: C.WINE_PRICE, maxWine: C.MAX_WINE, seats: null, online: true, maxPerOrder: C.MAX, holdHours: C.HOLD_HOURS }, qty: 1, wine: 0, order: null, poll: 0, tick: 0 };
 
 function money(n) { return Number(n || 0).toLocaleString('vi-VN').replace(/,/g, '.') + 'đ'; }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function k(n) { return n % 1000 ? money(n) : n / 1000 + 'k'; }
+function what(o) { return o.qty + ' chỗ' + (o.wine ? ', ' + o.wine + ' ly vang đầy' : ''); }
 function pad(n) { return (n < 10 ? '0' : '') + n; }
 var store = {
   get: function () { try { return JSON.parse(localStorage.getItem(ORDER_KEY)); } catch (e) { return null; } },
@@ -26,7 +28,13 @@ function render() {
   S.qty = Math.max(1, Math.min(S.qty, Math.max(1, maxQty())));
   $('#qty').textContent = S.qty;
   $('#minus').disabled = S.qty <= 1; $('#plus').disabled = S.qty >= maxQty();
-  $('#total').textContent = money(S.qty * i.price);
+  S.wine = i.winePrice ? Math.max(0, Math.min(S.wine, i.maxWine)) : 0;
+  $('#wineRow').hidden = !i.winePrice; $('#wine').textContent = S.wine;
+  $('#wMinus').disabled = S.wine <= 0; $('#wPlus').disabled = S.wine >= i.maxWine;
+  $('#price').textContent = k(i.price); $('#winePrice').textContent = k(i.winePrice);
+  $('#sumSeat').innerHTML = '<span>' + S.qty + ' vé vào cửa</span><span>' + money(S.qty * i.price) + '</span>';
+  $('#sumWine').hidden = !S.wine; $('#sumWine').innerHTML = '<span>' + S.wine + ' ly vang nóng đầy</span><span>' + money(S.wine * i.winePrice) + '</span>';
+  $('#total').textContent = money(S.qty * i.price + S.wine * i.winePrice);
   $('#holdH').textContent = i.holdHours;
   $('#buyer').hidden = !open; $('#closed').hidden = open;
   $('#closedMsg').textContent = !API.ready ? 'Trang đặt vé sắp mở. Trong lúc chờ, bạn nhắn cho Xóm để giữ chỗ nhé.'
@@ -41,6 +49,8 @@ function render() {
 }
 $('#minus').addEventListener('click', function () { S.qty--; render(); });
 $('#plus').addEventListener('click', function () { S.qty++; render(); });
+$('#wMinus').addEventListener('click', function () { S.wine--; render(); });
+$('#wPlus').addEventListener('click', function () { S.wine++; render(); });
 function load() { return API.get({ action: 'stats' }).then(function (r) { if (r && r.ok) { S.info = r; render(); } }).catch(function () { }); }
 render(); load();
 setInterval(function () { if (!document.hidden && API.ready) load(); }, 60000);
@@ -65,15 +75,15 @@ $('#buyer').addEventListener('submit', function (e) {
   var b = { name: $('#bName').value.trim(), phone: $('#bPhone').value.trim(), email: $('#bEmail').value.trim(), note: $('#bNote').value.trim() };
   if (!validate(b)) return;
   var btn = $('#submitBtn'), txt = btn.textContent; btn.disabled = true; btn.textContent = 'Đang giữ chỗ…';
-  API.post({ action: 'create', buyer: b, qty: S.qty }).then(function (r) {
+  API.post({ action: 'create', buyer: b, qty: S.qty, wine: S.wine }).then(function (r) {
     if (!r || !r.ok) {
       setErr('form', (r && r.error) || 'Có gì đó chưa ổn, bạn thử lại giúp nhé.');
       if (r && r.seats) { S.info.seats = r.seats; render(); }
       if (r && r.code === 'CLOSED') load();
       return;
     }
-    S.order = { orderId: r.orderId, amount: r.amount, note: r.transferNote, holdUntil: r.holdUntil, qty: r.qty, bank: r.bank, email: b.email, stage: 'pay' };
-    store.set(S.order); S.qty = 1; load(); openSheet();
+    S.order = { orderId: r.orderId, amount: r.amount, note: r.transferNote, holdUntil: r.holdUntil, qty: r.qty, wine: r.wine, bank: r.bank, email: b.email, stage: 'pay' };
+    store.set(S.order); S.qty = 1; S.wine = 0; load(); openSheet();
   }).catch(function () { setErr('form', 'Mạng chập chờn, bạn thử lại giúp nhé.'); })
     .then(function () { btn.disabled = false; btn.textContent = txt; });
 });
@@ -100,7 +110,7 @@ function qrImg(o) {
 function row(k, v, copy) { return '<div class="r"><span>' + k + '</span><b>' + esc(v) + '</b>' + (copy ? '<button type="button" class="copy" data-copy="' + esc(copy) + '" aria-label="Chép ' + k.toLowerCase() + '">Chép</button>' : '') + '</div>'; }
 function renderSheet() {
   var o = S.order, h = ''; clearInterval(S.tick); clearTimeout(S.poll);
-  var oid = '<p class="oid">Mã đơn <b>' + esc(o.orderId) + '</b>' + (o.qty ? ' · ' + o.qty + ' chỗ' : '') + '</p>';
+  var oid = '<p class="oid">Mã đơn <b>' + esc(o.orderId) + '</b>' + (o.qty ? ' · ' + what(o) : '') + '</p>';
   if (o.stage === 'pay') {
     h = '<h3 id="sheetTitle" tabindex="-1">Chuyển khoản để giữ chỗ</h3>' + oid + '<p class="amount">' + money(o.amount) + '</p><p class="timer">Chỗ được giữ thêm <b id="hold">--:--:--</b></p>' +
       '<div class="qr">' + qrImg(o) + '</div><div class="bank">' + row('Ngân hàng', o.bank.name) + row('Số tài khoản', o.bank.account, o.bank.account) + (o.bank.holder ? row('Chủ tài khoản', o.bank.holder) : '') +
@@ -112,7 +122,7 @@ function renderSheet() {
       '<p class="msg">Khi tiền về, vé hiện ngay ở đây và gửi tới <b>' + esc(o.email || 'email của bạn') + '</b>. Bạn đóng trang cũng được, lúc nào quay lại vẫn xem được đơn.</p><div class="acts"><button type="button" class="btn ghost wide" data-close>Đóng</button></div>';
   } else if (o.stage === 'done') {
     h = '<h3 id="sheetTitle" tabindex="-1">Hẹn bạn đêm Giáng sinh!</h3>' + oid + '<p class="msg">Mỗi người một vé. Bạn mở từng vé để lưu ảnh hoặc gửi cho người đi cùng, tới cửa chỉ cần đưa mã QR.</p><div class="tlist">' +
-      (o.tickets || []).map(function (k, i) { return '<a href="ve.html?t=' + encodeURIComponent(k.token) + (API.demo ? '&demo=1' : '') + '" target="_blank" rel="noopener"><span><b>Vé ' + (i + 1) + '</b> ' + esc(k.id) + (k.status === 'Đã dùng' ? ' · đã vào cửa' : '') + '</span><i>Mở vé</i></a>'; }).join('') +
+      (o.tickets || []).map(function (k, i) { return '<a href="ve.html?t=' + encodeURIComponent(k.token) + (API.demo ? '&demo=1' : '') + '" target="_blank" rel="noopener"><span><b>Vé ' + (i + 1) + '</b> ' + esc(k.id) + (k.wine ? ' · kèm ' + k.wine + ' ly vang' : '') + (k.status === 'Đã dùng' ? ' · đã vào cửa' : '') + '</span><i>Mở vé</i></a>'; }).join('') +
       '</div><div class="acts"><button type="button" class="btn ghost wide" data-close>Đóng</button><button type="button" class="btn ghost wide" data-new>Đặt thêm đơn khác</button></div>';
   } else {
     h = '<h3 id="sheetTitle" tabindex="-1">Đơn đã hết giờ giữ chỗ</h3>' + oid + '<p class="msg">Chúng mình chưa nhận được chuyển khoản nên đã trả chỗ lại. Nếu bạn đã chuyển rồi, <a href="' + esc(E.inbox) + '" target="_blank" rel="noopener">nhắn cho Xóm</a> kèm mã đơn nhé.</p>' +
@@ -158,7 +168,7 @@ function checkStatus() {
   return API.get({ action: 'status', orderId: o.orderId }).then(function (r) {
     if (!r || !r.ok || S.order !== o) return;
     var prev = o.stage;
-    o.amount = r.amount; o.qty = r.qty; o.holdUntil = r.holdUntil; o.bank = r.bank; o.tickets = r.tickets;
+    o.amount = r.amount; o.qty = r.qty; o.wine = r.wine; o.holdUntil = r.holdUntil; o.bank = r.bank; o.tickets = r.tickets;
     o.stage = { 'Đã xác nhận': 'done', 'Đã huỷ': 'cancel', 'Khách báo đã chuyển': 'wait' }[r.status] || 'pay';
     store.set(o);
     if ($('#sheet').hidden) showResume(); else if (prev !== o.stage) renderSheet();

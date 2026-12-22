@@ -31,6 +31,7 @@ label{display:block;font-size:13px;color:var(--mist);margin:12px 0 6px;font-weig
 .res .big{font-size:34px;font-weight:900;line-height:1.1}
 .res .who{font-size:20px;font-weight:700;margin-top:6px}
 .res .meta{color:var(--mist);font-size:14px;margin-top:4px}
+.res .wine{font-size:20px;font-weight:800;margin-top:12px;padding:10px;border-radius:10px;background:var(--gold);color:var(--char)}
 .list{display:grid;gap:8px;margin-top:12px}
 .it{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--char2)}
 .it small{display:block;color:var(--muted)}
@@ -76,7 +77,7 @@ label{display:block;font-size:13px;color:var(--mist);margin:12px 0 6px;font-weig
   </section>
 
   <section class="pane" id="pDoor">
-    <p class="hint" style="text-align:left;margin:0">Bán vé tại cửa. Thu tiền xong mới bấm xác nhận, vé tính là đã vào.</p>
+    <p class="hint" style="text-align:left;margin:0">Bán vé tại cửa, vé gồm 1 ly vang nhỏ nếm thử. Thu tiền xong mới bấm xác nhận, vé tính là đã vào.</p>
     <div id="doorTypes"></div>
     <label for="dName">Tên khách (không bắt buộc)</label><input id="dName">
     <label for="dPhone">Số điện thoại (không bắt buộc)</label><input id="dPhone" type="tel" inputmode="tel">
@@ -97,8 +98,8 @@ label{display:block;font-size:13px;color:var(--mist);margin:12px 0 6px;font-weig
   <button data-p="pDoor" type="button">Bán cửa</button>
   <button data-p="pStats" type="button">Số liệu</button>
 </nav>
-<script src="js/config.js?v=20261222a"></script>
-<script src="js/api.js?v=20261222a"></script>
+<script src="js/config.js?v=20261222b"></script>
+<script src="js/api.js?v=20261222b"></script>
 <script src="js/vendor/html5-qrcode.min.js"></script>
 <script>
 (function(){
@@ -147,7 +148,7 @@ function showRes(el,r){
     cancelled:['bad','VÉ ĐÃ HUỶ',''],
     notfound:['bad','KHÔNG CÓ VÉ NÀY','Mã này không phải vé Jazz Bên Xóm']
   }[r.result]||['bad','?',''];
-  $(el).innerHTML='<div class="res '+m[0]+'"><div class="big">'+m[1]+'</div>'+(k.name?'<div class="who">'+esc(k.name)+'</div><div class="meta">'+esc(k.id)+'</div>':'')+(m[2]?'<div class="meta">'+m[2]+'</div>':'')+'</div>';
+  $(el).innerHTML='<div class="res '+m[0]+'"><div class="big">'+m[1]+'</div>'+(k.name?'<div class="who">'+esc(k.name)+'</div><div class="meta">'+esc(k.id)+'</div>':'')+(r.result==='ok'&&k.wine?'<div class="wine">Mang ra '+k.wine+' ly vang đầy</div>':'')+(m[2]?'<div class="meta">'+m[2]+'</div>':'')+'</div>';
   vib(r.result==='ok'?120:[80,60,80]);
   if(r.result==='ok')S.statsDirty=true;
 }
@@ -161,7 +162,7 @@ function search(v){
     if(!r||!r.ok){$('#found').innerHTML='<p class="err">'+esc(r&&r.error)+'</p>';return}
     $('#found').innerHTML=r.items.length?r.items.map(function(k){
       var tag=k.status==='Hợp lệ'?'<button type="button" data-id="'+esc(k.id)+'">Cho vào</button>':k.status==='Đã dùng'?'<span class="tag used">Đã vào '+esc(k.checkinAt)+'</span>':'<span class="tag used">'+esc(k.status)+'</span>';
-      return '<div class="it"><div><b>'+esc(k.name)+'</b><small>'+esc(k.id)+(k.phone?' · '+esc(k.phone):'')+'</small></div>'+tag+'</div>';
+      return '<div class="it"><div><b>'+esc(k.name)+'</b><small>'+esc(k.id)+(k.phone?' · '+esc(k.phone):'')+(k.wine?' · '+k.wine+' ly vang đầy':'')+'</small></div>'+tag+'</div>';
     }).join(''):'<p class="hint">Không thấy ai khớp.</p>';
   });
 }
@@ -191,6 +192,7 @@ function loadStats(){
     if(!r||!r.ok)return;S.info=r;var d=r.detail,s=r.seats;
     $('#stats').innerHTML='<div class="stat"><b>'+d.inside+'/'+d.valid+'</b><span>vé đã vào cửa</span></div><div class="stat"><b>'+s.left+'</b><span>chỗ còn trống / '+s.cap+'</span></div>'+
       '<div class="stat"><b>'+(s.inbox||0)+'</b><span>chỗ chốt qua inbox</span></div><div class="stat"><b>'+(s.door||0)+'</b><span>vé bán ở cửa</span></div>'+
+      '<div class="stat"><b>'+(d.wineIn||0)+'/'+(d.wine||0)+'</b><span>ly vang đặt trước, khách đã tới</span></div>'+
       '<div class="stat"><b>'+d.pending+'</b><span>đơn chờ xác nhận</span></div><div class="stat"><b>'+money(d.revenue)+'</b><span>đã thu (xác nhận + cửa)</span></div>';
   });
 }

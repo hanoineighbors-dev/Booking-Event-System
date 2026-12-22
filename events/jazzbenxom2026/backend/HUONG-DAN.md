@@ -12,6 +12,12 @@ Trang: `hanoineighbors.com/events/jazzbenxom2026/`. Khi `API_URL` trong `js/conf
 
 Sửa `Code.gs` sau này: **Triển khai → Quản lý các bản triển khai → Chỉnh sửa → Phiên bản mới** (URL giữ nguyên).
 
+Đã dán bản cũ trước ngày thêm đặt vang? Dán đè bản `Code.gs` mới, chạy lại **setup** (tự thêm ô và cột còn thiếu, giữ nguyên đơn, PIN), rồi triển khai **Phiên bản mới**.
+
+## Giá
+
+Tab **Cấu hình**: `GIA` là vé vào (100000, gồm 1 ly vang nhỏ nếm thử), `GIA_VANG` là ly vang nóng đầy đặt trước (150000, ghi `0` để tắt phần này), `TOI_DA_VANG` là số ly tối đa mỗi đơn.
+
 ## Hằng ngày
 
 - Khách bấm "Mình đã chuyển khoản" thì quán nhận email có mã đơn và số tiền.
@@ -22,6 +28,6 @@ Sửa `Code.gs` sau này: **Triển khai → Quản lý các bản triển khai 
 
 ## Ở cửa
 
-Mở `hanoineighbors.com/events/jazzbenxom2026/checkin.html`, nhập PIN. **Quét** mã QR, **Tìm** theo tên hoặc số điện thoại, **Bán cửa** khi còn chỗ, **Số liệu** để xem số người đã vào.
+Mở `hanoineighbors.com/events/jazzbenxom2026/checkin.html`, nhập PIN. **Quét** mã QR (vé có đặt trước vang thì màn hình báo số ly cần mang ra), **Tìm** theo tên hoặc số điện thoại, **Bán cửa** khi còn chỗ, **Số liệu** để xem số người đã vào.
 
 Người sửa code: `node events/jazzbenxom2026/backend/test/test.js`.

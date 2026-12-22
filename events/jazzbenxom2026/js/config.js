@@ -2,7 +2,7 @@
    - Dán URL Web App của Apps Script (kết thúc bằng /exec, xem backend/HUONG-DAN.md) vào API_URL.
    - API_URL trống: trang vẫn hiện nhưng khoá phần đặt vé, mời khách nhắn tin.
    - Thêm ?demo=1 vào địa chỉ trang: chạy thử bằng dữ liệu giả trong trình duyệt.
-   - Giá, số chỗ, tài khoản ngân hàng THẬT nằm ở sheet "Cấu hình". */
+   - Giá vé, giá vang, số chỗ, tài khoản ngân hàng THẬT nằm ở sheet "Cấu hình". */
 window.JZ_CONFIG = {
   API_URL: '',
   DEMO: false, // true = luôn chạy thử (dùng cho bản xem trước)
@@ -13,5 +13,5 @@ window.JZ_CONFIG = {
     mapUrl: 'https://www.google.com/maps/search/?api=1&query=Hanoi+Neighbors+131+Ho%C3%A0ng+C%E1%BA%A7u+H%C3%A0+N%E1%BB%99i',
     inbox: 'https://m.me/Hanoi.Neighbors'
   },
-  PRICE: 100000, SEATS: 60, MAX: 8, HOLD_HOURS: 3 // hiện trước khi tải xong dữ liệu, và dùng cho chế độ thử
+  PRICE: 100000, WINE_PRICE: 150000, MAX_WINE: 10, SEATS: 60, MAX: 8, HOLD_HOURS: 3 // hiện trước khi tải xong dữ liệu, và dùng cho chế độ thử
 };

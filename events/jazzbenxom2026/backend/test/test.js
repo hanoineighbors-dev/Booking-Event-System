@@ -31,6 +31,8 @@ ok(G.call({ action: 'paid', orderId: c1.orderId }).status === 'Khách báo đã 
 ok(G.call({ action: 'paid', orderId: c1.orderId }).ok && G.mails.length === 1, 'bấm lại không báo trùng');
 ok(!G.get({ action: 'status', orderId: c1.orderId }).tickets, 'chưa xác nhận thì chưa có vé');
 
+ok(!G.mails[0].body.includes('vang'), 'đơn không đặt vang thì email không nhắc');
+
 console.log('xác nhận và phát vé');
 G.edit('Đơn', 2, 9, 'Đã xác nhận');
 let s1 = G.get({ action: 'status', orderId: c1.orderId });
@@ -52,6 +54,22 @@ ok(st('door', { qty: 2 }).total === 200000, 'bán cửa 2 vé');
 let z = st('stats'); ok(z.detail.valid === 6 && z.detail.inside === 3 && z.detail.revenue === 600000 && z.seats.left === 60 - 10 - 4 - 2, 'số liệu đúng');
 G.edit('Đơn', 2, 9, 'Đã huỷ'); ok(st('scan', { code: s1.tickets[2].token }).result === 'cancelled' && st('scan', { code: tok }).result === 'used', 'huỷ đơn thì vé chưa dùng bị huỷ');
 G.edit('Đơn', 2, 9, 'Đã xác nhận'); ok(st('scan', { code: s1.tickets[2].token }).result === 'ok', 'xác nhận lại thì vé dùng được');
+
+console.log('đặt trước vang');
+const w0 = st('stats').detail, cw = G.call({ action: 'create', buyer: { ...buyer, email: 'vang@example.com' }, qty: 2, wine: 3 }), rw = D.getLastRow();
+ok(i.winePrice === 150000 && i.maxWine === 10 && cw.amount === 650000 && cw.wine === 3 && D.get(rw, 15) === 3, '2 vé + 3 ly = 650.000đ, ghi cột Ly vang');
+G.call({ action: 'paid', orderId: cw.orderId }); ok(G.mails.at(-1).body.includes('3 ly vang nóng đầy'), 'email cho quán có số ly');
+G.edit('Đơn', rw, 9, 'Đã xác nhận'); const sw = G.get({ action: 'status', orderId: cw.orderId });
+ok(sw.wine === 3 && sw.tickets.map(k => k.wine).join() === '2,1' && G.mails.at(-1).htmlBody.includes('3 ly vang nóng đầy'), 'chia 2 và 1 ly cho hai vé, email khách có số ly');
+ok(st('scan', { code: sw.tickets[0].token }).ticket.wine === 2, 'cửa quét thấy 2 ly');
+const w1 = st('stats').detail; ok(w1.wine - w0.wine === 3 && w1.wineIn - w0.wineIn === 2 && w1.revenue - w0.revenue === 650000, 'số liệu vang đúng');
+const c9 = G.call({ action: 'create', buyer, qty: 1, wine: 99 }), c0 = G.call({ action: 'create', buyer, qty: 1, wine: -5 });
+ok(c9.wine === 10 && c0.wine === 0 && c0.amount === 100000, 'số ly bị chặn trong khoảng 0 đến 10');
+setCfg('GIA_VANG', '0'); const cz = G.call({ action: 'create', buyer, qty: 1, wine: 2 }); ok(cz.amount === 100000 && cz.wine === 0, 'GIA_VANG = 0 thì tắt đặt vang');
+[c9, c0, cz].forEach(c => G.edit('Đơn', D.d.findIndex(r => r[0] === c.orderId) + 1, 9, 'Đã huỷ')); G.edit('Đơn', rw, 9, 'Đã huỷ');
+// Sheet tạo từ bản code trước khi có vang
+['GIA_VANG', 'TOI_DA_VANG'].forEach(k => cfg.d.splice(cfg.d.findIndex(r => r[0] === k), 1)); D.d[0].length = 14; G.sheet('Vé').d[0].length = 7; G.g.setup();
+ok(cv('GIA_VANG') === '150000' && cv('CHO_INBOX') === '10' && cv('PIN') === pin0 && D.get(1, 15) === 'Ly vang' && G.sheet('Vé').get(1, 8) === 'Ly vang', 'chạy lại setup trên Sheet cũ: thêm phần còn thiếu, giữ nguyên phần đã sửa');
 
 console.log('hết giờ, hết chỗ, đóng');
 const c3 = G.call({ action: 'create', buyer, qty: 5 }), r3 = D.getLastRow(); D.set(r3, 10, new Date(Date.now() - 1000));
