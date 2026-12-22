@@ -1,0 +1,51 @@
+/* Ô "Báo mình khi có đêm mới" (assets/js/bao-minh.js). Dùng chung cho trang Sự kiện và các trang đặt vé;
+   trang nào có giao diện riêng thì đổi các biến --bm-* ở cuối file. */
+.bao-minh{
+  --bm-ink:#1A1A18; --bm-soft:#57524A; --bm-line:#A89A86; --bm-field:#fff; --bm-btn:#1A1A18; --bm-btn-ink:#FAF7F2; --bm-err:#A8321A;
+  --bm-head:"Playfair Display",Georgia,serif; --bm-font:Montserrat,"Segoe UI",Arial,sans-serif; --bm-r:12px;
+  color:var(--bm-ink); font-family:var(--bm-font);
+}
+.bao-minh [hidden]{display:none!important}
+.bao-minh h2{font:700 clamp(26px,3.6vw,36px)/1.2 var(--bm-head);color:inherit;margin:0 0 10px;letter-spacing:0;text-transform:none;text-wrap:balance}
+.bao-minh p{margin:0}
+.bm-text p{font-size:16px;line-height:1.6;color:var(--bm-soft);max-width:56ch;text-wrap:pretty}
+.bao-minh form{margin-top:20px}
+.bm-row{display:grid;gap:14px}
+.bm-f label{display:block;font-size:14px;font-weight:600;line-height:1.4;margin-bottom:6px;color:inherit}
+.bao-minh .bm-f input{display:block;width:100%;box-sizing:border-box;margin:0;font:500 16px/1.4 var(--bm-font);color:#1A1A18;background:var(--bm-field);border:1.5px solid var(--bm-line);border-radius:var(--bm-r);padding:12px 14px}
+.bao-minh .bm-f input:focus{outline:3px solid var(--bm-focus,#A3855D);outline-offset:1px}
+.bao-minh .bm-f input[aria-invalid=true]{border-color:var(--bm-err)}
+.bao-minh .bm-err{font-size:14px;font-weight:600;line-height:1.45;color:var(--bm-err);margin-top:6px}
+.bao-minh .bm-err:empty{display:none}
+.bao-minh .bm-bay{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.bao-minh button{display:block;width:100%;margin-top:16px;border:0;border-radius:var(--bm-btn-r,999px);background:var(--bm-btn);color:var(--bm-btn-ink);font:600 16px/1.2 var(--bm-btn-font,var(--bm-font));padding:16px 26px;cursor:pointer}
+.bao-minh button:focus-visible{outline:3px solid var(--bm-focus,#A3855D);outline-offset:3px}
+.bao-minh button:disabled{opacity:.6;cursor:wait}
+.bao-minh .bm-fine{font-size:13px;line-height:1.55;color:var(--bm-soft);margin-top:14px}
+.bm-done{outline:none}
+.bm-done b{display:block;font:700 clamp(24px,3.2vw,32px)/1.25 var(--bm-head);margin-bottom:6px;overflow-wrap:anywhere}
+.bm-done span{color:var(--bm-soft)}
+
+/* trang Sự kiện: khung kem đậm, hai cột trên màn hình rộng */
+.bm-events .bm-in{background:#F1E6D6;border-radius:20px;padding:32px 34px}
+.bm-events{padding-top:56px}
+@media (min-width:860px){
+  .bm-events .bm-in{display:grid;grid-template-columns:5fr 7fr;gap:12px 48px;align-items:start;padding:40px 44px}
+  .bm-events form{margin-top:4px}
+  .bm-events .bm-row{grid-template-columns:1fr 1fr}
+  .bm-events button{width:auto}
+}
+@media (max-width:600px){ .bm-events .bm-in{padding:26px 20px} }
+
+/* Jazz Bên Xóm */
+.bm-jazz{--bm-ink:#fff;--bm-soft:#e9dfd0;--bm-line:#a39486;--bm-btn:#49bc90;--bm-btn-ink:#1a110c;--bm-err:#ff9d8f;--bm-focus:#fba91b;--bm-head:Float,Montserrat,sans-serif;--bm-btn-font:Float,Montserrat,sans-serif;--bm-r:0;--bm-btn-r:0;max-width:620px;margin:0 auto;padding:24px 20px 40px}
+.bm-jazz h2,.bm-jazz .bm-done b{font-weight:400;color:#49bc90}
+.bm-jazz button{font-weight:400;font-size:19px}
+
+/* Countdown 2027 */
+.bm-countdown{--bm-ink:#f2e4c7;--bm-soft:#d5d3c6;--bm-line:rgba(242,228,199,.4);--bm-btn:#f2e4c7;--bm-btn-ink:#111;--bm-err:#ff9d8f;--bm-focus:#3ddc97;--bm-head:'Bricolage Grotesque','Be Vietnam Pro',sans-serif;--bm-font:'Be Vietnam Pro',system-ui,sans-serif;--bm-btn-font:'Bricolage Grotesque','Be Vietnam Pro',sans-serif;--bm-btn-r:12px;padding-bottom:64px}
+.bm-countdown .bm-in{background:rgba(18,26,26,.78);border:1px solid rgba(242,228,199,.22);border-radius:22px;padding:28px}
+.bm-countdown h2,.bm-countdown .bm-done b{font-weight:800}
+.bm-countdown button{font-weight:800;box-shadow:5px 5px 0 #3ddc97}
+@media (min-width:700px){ .bm-countdown .bm-row{grid-template-columns:1fr 1fr} .bm-countdown button{width:auto} }
+@media (max-width:620px){ .bm-countdown .bm-in{padding:20px 18px} }

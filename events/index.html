@@ -4,7 +4,8 @@ title: Sự kiện
 description: "Những buổi hẹn ở nhà Hàng xóm: tiệc, brunch, chiếu phim và những đêm hơi điên một chút."
 image: /events/backtowonderlands2026/assets/og.jpg
 body_class: events
-css: [events]
+css: [events, bao-minh]
+js: [bao-minh]
 ---
 {% include events-split.html %}
 <div class="page-hero">
@@ -24,6 +25,8 @@ css: [events]
   </div>
   <p class="ev-empty" data-ev-empty{% if upcoming.size > 0 %} hidden{% endif %}>Sự kiện mới sẽ được treo lên đây. Hẹn bạn ở buổi tiếp theo.</p>
 </section>
+
+<section class="bao-minh bm-events wrap" data-bao-minh="Sự kiện"></section>
 
 <section class="wrap ev-section" aria-labelledby="da-dien-ra" data-ev-section{% if past.size == 0 %} hidden{% endif %}>
   <h2 class="ev-h" id="da-dien-ra">Đã diễn ra <small>Những đêm đáng nhớ</small></h2>

@@ -3,7 +3,7 @@
    - Không gửi tên, số điện thoại, email. Bỏ mã đơn, mã vé khỏi địa chỉ trang trước khi gửi.
    - Không gắn file này vào trang vé (ve.html) và trang quét vé (checkin.html).
    - Muốn mở lại bảng chọn: thêm thuộc tính data-do-luong vào một nút hoặc link.
-   Sự kiện: đặt vé xong (generate_lead / Lead), bấm nhắn tin hoặc gọi (contact / Contact), chỉ đường (get_directions), gửi đơn ứng tuyển (job_apply). */
+   Sự kiện: đặt vé xong (generate_lead / Lead), bấm nhắn tin hoặc gọi (contact / Contact), chỉ đường (get_directions), gửi đơn ứng tuyển (job_apply), để lại liên hệ ở ô "Báo mình khi có đêm mới" (sign_up / CompleteRegistration). */
 (function () {
   "use strict";
   var GA_ID = "G-45PEGP80M3", PIXEL_ID = "2737989836655882", KEY = "hnb_do_luong";
@@ -85,6 +85,7 @@
   }, true);
 
   document.addEventListener("hnb:job-apply", function () { track("job_apply"); });
+  document.addEventListener("hnb:bao-minh", function () { track("sign_up", "CompleteRegistration", { method: "bao_minh" }); });
 
   function ask() {
     if (document.getElementById("doLuong")) return;
