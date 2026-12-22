@@ -22,7 +22,7 @@
     {%- endif %}
   </div>
   <div class="ev-body">
-    <div class="ev-when" data-role="when">{% if include.past and e.start %}{{ e.start | date: "%d.%m.%Y" }}{% else %}{{ t.when }}{% endif %}</div>
+    <div class="ev-when" data-role="when">{% if include.past and e.start %}{% if lang == "en" %}{{ e.start | date: "%-d %b %Y" }}{% else %}{{ e.start | date: "%d.%m.%Y" }}{% endif %}{% else %}{{ t.when }}{% endif %}</div>
     <h{{ h }} class="ev-title">{{ e.title }}</h{{ h }}>
     <div class="ev-sub">{{ t.subtitle }}</div>
     {%- if variant == "row" %}
