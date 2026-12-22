@@ -8,7 +8,11 @@
 </script>
 {% endif %}{% if page.noindex %}<meta name="robots" content="noindex">
 {% endif %}{% seo %}
-<meta name="theme-color" content="#1A1A18">
+{%- if page.ban_kia %}{% if lang == "en" %}{% assign u_vi = page.ban_kia %}{% assign u_en = page.url %}{% else %}{% assign u_vi = page.url %}{% assign u_en = page.ban_kia %}{% endif %}
+<link rel="alternate" hreflang="vi" href="{{ u_vi | absolute_url }}">
+<link rel="alternate" hreflang="en" href="{{ u_en | absolute_url }}">
+<link rel="alternate" hreflang="x-default" href="{{ u_vi | absolute_url }}">
+{% endif %}<meta name="theme-color" content="#1A1A18">
 <link rel="icon" type="image/png" href="{{ '/images/logo-doc.png' | relative_url }}">
 <link rel="apple-touch-icon" href="{{ '/images/logo-doc.png' | relative_url }}">
 <link rel="preconnect" href="https://fonts.googleapis.com">

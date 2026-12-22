@@ -1,5 +1,6 @@
 # Các cơ sở Hanoi Neighbors. Trang chủ, chân trang và thẻ sự kiện đều đọc từ đây.
 # Giờ mở cửa, hotline, gửi xe lấy từ "Bảng trả lời chuẩn online" trên Drive (bản 08/12/2026). Bảng đó đổi thì sửa theo ở đây.
+# `en:` là bản tiếng Anh cho trang /en/, sửa bản tiếng Việt thì sửa cả ở đó.
 # Mở cơ sở mới = thêm một mục. `id` dùng để sự kiện trỏ tới (events.yml -> location).
 - id: warm-hands
   name: Hanoi Neighbors Warm Hands
@@ -16,6 +17,11 @@
   about: "Ba tầng nhỏ và ấm. Có chỗ ngồi ngay trước cửa, có cả tầng thượng."
   parking_bike: "Bãi đối diện 25 Nguyễn Đình Chiểu, bên trái cổng Công viên Thống Nhất. Mang hoá đơn của nhà, vé còn 5k."
   parking_car: "Trước 19h gửi ở Công viên Thống Nhất, sau 19h gửi ở phố Thể Giao."
+  en:
+    photo_alt: "Two friends stretched out on the sofa at Warm Hands"
+    about: "Three small, warm floors. There are seats right by the front door, and a rooftop too."
+    parking_bike: "The lot opposite 25 Nguyễn Đình Chiểu, left of the Thống Nhất Park gate. Bring our receipt and parking is 5k."
+    parking_car: "Before 7 pm, park at Thống Nhất Park. After 7 pm, on Thể Giao street."
 
 - id: big-hug
   name: Hanoi Neighbors Big Hug
@@ -32,6 +38,11 @@
   about: "Rộng, nhiều chỗ ngồi, có sân gạch bông. Bếp nấu món no: brunch, pasta, burger."
   parking_bike: "Miễn phí, ngay đối diện nhà. Bạn mang theo hoá đơn khi ra về."
   parking_car: "22 Nguyễn Trung Trực, cách nhà khoảng 100m."
+  en:
+    photo_alt: "Patterned-tile courtyard and a green sofa at Big Hug"
+    about: "Roomy, with plenty of seats and a patterned-tile courtyard. The kitchen cooks proper meals: brunch, pasta, burgers."
+    parking_bike: "Free, right across from the house. Keep your receipt for when you leave."
+    parking_car: "22 Nguyễn Trung Trực, about 100 m from the house."
 
 - id: sincerely
   name: Sincerely, Hanoi Neighbors
@@ -49,3 +60,9 @@
   about: "Nhà ba gian khung gỗ lim trên tầng 6, sân gạch đỏ nhìn ra hồ Hoàng Cầu. Thỉnh thoảng có tàu điện chạy qua."
   parking_bike: "Hầm gửi xe của toà nhà, rồi đi thang máy lên tầng 6."
   parking_car: "Theo hướng dẫn của bảo vệ toà nhà."
+  en:
+    floor: 6th floor
+    photo_alt: "Arched porch and red-brick yard at Sincerely"
+    about: "A traditional three-bay house with an ironwood frame, up on the 6th floor. The red-brick yard looks out over Hoàng Cầu lake, and now and then a metro train rolls by."
+    parking_bike: "The building's basement, then take the lift to the 6th floor."
+    parking_car: "Follow the building guard's directions."

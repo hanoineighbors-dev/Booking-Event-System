@@ -6,6 +6,7 @@
    ===================================================================== */
 (function () {
   "use strict";
+  var EN = document.documentElement.lang === "en";
 
   /* ---------- 1. Hiện dần khi cuộn ---------- */
   var rv = document.querySelectorAll(".rv");
@@ -34,9 +35,9 @@
     card.classList.add("is-past");
     card.removeAttribute("data-live");
     var tag = card.querySelector('[data-role="tag"]');
-    if (tag) { tag.className = "ev-tag done"; tag.textContent = "Đã diễn ra"; }
+    if (tag) { tag.className = "ev-tag done"; tag.textContent = EN ? "Past" : "Đã diễn ra"; }
     var cta = card.querySelector('[data-role="cta"]');
-    if (cta) cta.textContent = "Xem lại";
+    if (cta) cta.textContent = EN ? "Look back" : "Xem lại";
   }
 
   var now = Date.now();
@@ -70,11 +71,11 @@
           return { iso: m ? m[0] : "", open: st === "open", visible: st === "open" || st === "coming_soon" };
         }).filter(function (s) { return s.iso && s.visible; });
       },
-      emptyWhen: "Brunch cuối tuần · hẹn bạn mùa tới"
+      emptyWhen: EN ? "Weekend brunch · see you next season" : "Brunch cuối tuần · hẹn bạn mùa tới"
     }
   };
 
-  var DOW = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
+  var DOW = EN ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] : ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
   var todayHanoi = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
 
   function applyLive(card, sessions, src) {
@@ -83,17 +84,17 @@
     var next = sessions.filter(function (s) { return s.iso >= todayHanoi; })
       .sort(function (a, b) { return a.iso < b.iso ? -1 : 1; });
     if (!next.length) {
-      tag.className = "ev-tag"; tag.textContent = "Lịch mới sắp mở";
+      tag.className = "ev-tag"; tag.textContent = EN ? "New dates soon" : "Lịch mới sắp mở";
       when.textContent = src.emptyWhen;
-      if (cta) cta.textContent = "Xem chi tiết";
+      if (cta) cta.textContent = EN ? "See details" : "Xem chi tiết";
       return;
     }
     var n = next[0], p = n.iso.split("-").map(Number);
     var open = next.some(function (s) { return s.open; });
     tag.className = "ev-tag" + (open ? " live" : "");
-    tag.textContent = open ? "Đang mở đặt chỗ" : "Sắp mở đặt chỗ";
-    when.textContent = "Buổi gần nhất: " + DOW[new Date(p[0], p[1] - 1, p[2]).getDay()] + " " +
-      p[2] + "/" + p[1] + "/" + p[0] + (next.length > 1 ? " · còn " + next.length + " buổi" : "");
+    tag.textContent = open ? (EN ? "Booking open" : "Đang mở đặt chỗ") : (EN ? "Booking opens soon" : "Sắp mở đặt chỗ");
+    when.textContent = (EN ? "Next: " : "Buổi gần nhất: ") + DOW[new Date(p[0], p[1] - 1, p[2]).getDay()] + " " +
+      p[2] + "/" + p[1] + "/" + p[0] + (next.length > 1 ? (EN ? " · " + next.length + " dates left" : " · còn " + next.length + " buổi") : "");
   }
 
   var groups = {};

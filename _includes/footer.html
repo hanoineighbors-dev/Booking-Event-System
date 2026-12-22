@@ -1,8 +1,8 @@
 <footer class="site-footer">
   <div class="wrap">
     <div class="sf-brand">
-      <a href="{{ '/' | relative_url }}" aria-label="Hanoi Neighbors - Trang chủ"><img src="{{ '/images/logo-white-ngang.png' | relative_url }}" alt="Hanoi Neighbors" width="760" height="252" loading="lazy"></a>
-      <p class="sf-tag">{{ site.tagline }}.<small>Make yourself at home.</small></p>
+      <a href="{{ L.goc | append: '/' | relative_url }}" aria-label="Hanoi Neighbors - {{ L.trang_chu }}"><img src="{{ '/images/logo-white-ngang.png' | relative_url }}" alt="Hanoi Neighbors" width="760" height="252" loading="lazy"></a>
+      <p class="sf-tag">{{ L.tagline }}.<small>{{ L.tagline_2 }}</small></p>
       {%- assign has_social = false %}
       {%- for s in site.social %}{% if s[1] != "" %}{% assign has_social = true %}{% endif %}{% endfor %}
       {%- if has_social %}
@@ -14,23 +14,25 @@
       {%- endif %}
     </div>
     <div class="sf-col">
-      <h2 class="sf-h">Ba căn nhà</h2>
+      <h2 class="sf-h">{{ L.ba_can_nha }}</h2>
       <ul class="sf-list">
         {%- for loc in site.data.locations %}
-        <li><a href="{{ loc.map }}" target="_blank" rel="noopener"><b>{{ loc.short }}</b> · {% if loc.floor %}{{ loc.floor }}, {% endif %}{{ loc.street }}{% if loc.district != "" %}, {{ loc.district }}{% endif %}</a><a class="sf-tel" href="tel:{{ loc.phone | remove: ' ' }}">{{ loc.phone }}</a></li>
+        <li><a href="{{ loc.map }}" target="_blank" rel="noopener"><b>{{ loc.short }}</b> · {% if loc.floor %}{% if lang == 'en' %}{{ loc.en.floor }}{% else %}{{ loc.floor }}{% endif %}, {% endif %}{{ loc.street }}{% if loc.district != "" %}, {{ loc.district }}{% endif %}</a><a class="sf-tel" href="{% include tel.html %}">{% if lang == 'en' %}+84 {{ loc.phone | slice: 1, 20 }}{% else %}{{ loc.phone }}{% endif %}</a></li>
         {%- endfor %}
       </ul>
-      <p class="sf-hours">Mở cửa {{ site.hours }}, kể cả Lễ Tết.</p>
+      <p class="sf-hours">{{ L.gio }}.</p>
     </div>
-    <nav class="sf-col" aria-label="Liên kết cuối trang">
-      <h2 class="sf-h">Khám phá</h2>
+    <nav class="sf-col" aria-label="{{ L.kham_pha }}">
+      <h2 class="sf-h">{{ L.kham_pha }}</h2>
       <ul class="sf-list">
-        <li><a href="{{ '/' | relative_url }}">Trang chủ</a></li>
-        {%- for item in site.data.navigation %}
-        {% assign first4 = item.url | slice: 0, 4 %}<li><a href="{% if first4 == 'http' %}{{ item.url }}" target="_blank" rel="noopener{% else %}{{ item.url | relative_url }}{% endif %}">{{ item.title }}</a></li>
-        {%- endfor %}
+        <li><a href="{{ L.goc | append: '/' | relative_url }}">{{ L.trang_chu }}</a></li>
+        {%- for item in site.data.navigation %}{% if lang == 'vi' or item.en %}
+        {%- if lang == 'en' %}{% assign i_title = item.en %}{% assign i_url = item.url_en %}{% else %}{% assign i_title = item.title %}{% assign i_url = item.url %}{% endif %}
+        {% assign first4 = i_url | slice: 0, 4 %}<li><a href="{% if first4 == 'http' %}{{ i_url }}" target="_blank" rel="noopener{% else %}{{ i_url | relative_url }}{% endif %}">{{ i_title }}</a></li>
+        {%- endif %}{% endfor %}
+        <li><a href="{{ page.ban_kia | default: "/en/" | relative_url }}" lang="{% if lang == 'en' %}vi{% else %}en{% endif %}">{% if lang == 'en' %}Tiếng Việt{% else %}English{% endif %}</a></li>
       </ul>
     </nav>
-    <p class="sf-copy">© {{ site.time | date: '%Y' }} Hanoi Neighbors · Hà Nội · <a href="#" data-do-luong style="color:inherit;display:inline-block;padding:12px 0">Tuỳ chọn cookie</a></p>
+    <p class="sf-copy">© {{ site.time | date: '%Y' }} Hanoi Neighbors · Hà Nội · <a href="#" data-do-luong style="color:inherit;display:inline-block;padding:12px 0">{{ L.cookie }}</a></p>
   </div>
 </footer>

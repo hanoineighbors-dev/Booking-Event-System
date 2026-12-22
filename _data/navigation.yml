@@ -2,15 +2,24 @@
 # Thêm một mục mới = thêm một dòng.
 #   cta: true          hiện thành nút nổi bật (trên điện thoại thu lại thành nút tròn)
 #   footer_only: true  chỉ hiện ở chân trang
+#   en / url_en        chữ và link ở bản tiếng Anh. Không có `en` thì mục đó không hiện ở bản tiếng Anh.
 - title: Ba căn nhà
   url: /#ba-can-nha
+  en: Houses
+  url_en: /en/#ba-can-nha
 - title: Menu
   url: /menu/
+  en: Menu
+  url_en: /en/menu/
 - title: Sự kiện
   url: /events/
+  en: Events
+  url_en: /en/events/
 - title: Nhắn cho Xóm
   url: https://m.me/Hanoi.Neighbors
   cta: true
+  en: Message us
+  url_en: https://m.me/Hanoi.Neighbors
 - title: Tuyển dụng
   url: /tuyendung/
   footer_only: true

@@ -6,6 +6,7 @@
 # - kind: series   -> đặt chỗ theo buổi, không có ngày kết thúc cố định.
 #                     `live: dragbrunch` = đọc lịch thật từ Google Sheet để báo còn buổi hay không.
 # - location: id trong _data/locations.yml
+# - en: bản tiếng Anh, hiện ở /en/. Thiếu mục nào thì trang tiếng Anh dùng tạm chữ tiếng Việt.
 # - Giờ luôn ghi kèm +07:00 (giờ Hà Nội).
 
 - slug: jazzbenxom2026
@@ -24,6 +25,14 @@
   poster_alt: Poster Jazz Bên Xóm, đêm Giáng sinh 24.12 ở Sincerely, Hanoi Neighbors
   tag: 60 chỗ
   cta: Đặt vé
+  en:
+    subtitle: "Jazz next door on Christmas Eve · Linhbof, Đắc Trực, Quốc Huy"
+    summary: "A warm Christmas Eve with a live band and mulled wine. Entry is 100k with a small tasting glass of wine, 60 seats."
+    when: "Thu, 24 Dec 2026 · 8:30 to 10 pm"
+    venue_note: "6th floor"
+    poster_alt: "Jazz Bên Xóm poster, Christmas Eve 24 Dec at Sincerely, Hanoi Neighbors"
+    tag: "60 seats"
+    cta: "Get tickets"
 
 - slug: countdown2027
   kind: one-off
@@ -41,6 +50,14 @@
   poster_alt: Poster A Hug Through The Year, Countdown Party 2027 ở Sincerely, Hanoi Neighbors
   tag: Đặt trước tới 29.12
   cta: Đặt vé
+  en:
+    subtitle: "Countdown Party 2027 · DJ Half Life · Fireworks at midnight"
+    summary: "One big hug for the year behind us, then we count down to 2027 together. Cold cuts on the house, Notes for 2027, DJ Half Life, fireworks at midnight. Book ahead for 350k (80 seats, until the end of 29 Dec). Come as 4 and one ticket is on us."
+    when: "Thu, 31 Dec 2026 · Doors 8:30 pm"
+    venue_note: "6th floor"
+    poster_alt: "A Hug Through The Year poster, Countdown Party 2027 at Sincerely, Hanoi Neighbors"
+    tag: "Book by 29 Dec"
+    cta: "Get tickets"
 
 - slug: dragbrunch
   kind: series
@@ -56,6 +73,13 @@
   tag: Đặt chỗ theo buổi
   cta: Xem và đặt chỗ
   live: dragbrunch
+  en:
+    subtitle: "With Dập Dìu Drag Haus"
+    summary: "A lively brunch with drag performances, good food and laughter that runs well into the afternoon."
+    when: "Weekend brunch"
+    poster_alt: "Drag Brunch poster with Dập Dìu Drag Haus"
+    tag: "Book by session"
+    cta: "See and book"
 
 - slug: backtowonderlands2026
   kind: one-off
@@ -72,3 +96,11 @@
   poster_alt: Poster Back to the Rabbit Hole, Halloween House Party 2026
   tag: Đang nhận chìa khoá
   cta: Nhận chìa khoá
+  en:
+    subtitle: "Halloween House Party 2026 · with Lermalermer"
+    summary: "Wonderland is still split in two. Side with the Red Queen or the White Queen, play House Games, get lost in the music of DJ Ashley and fight for the crown at Aura Battle."
+    when: "Sat, 31 Oct 2026 · The rabbit hole opens 8:30 pm"
+    venue_note: "6th floor"
+    poster_alt: "Back to the Rabbit Hole poster, Halloween House Party 2026"
+    tag: "Keys available"
+    cta: "Get your key"

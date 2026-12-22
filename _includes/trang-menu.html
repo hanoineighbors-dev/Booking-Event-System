@@ -1,0 +1,108 @@
+{%- comment %} Trang menu, dùng chung cho /menu/ và /en/menu/. Bản tiếng Anh chỉ có danh sách, không có menu giấy. {% endcomment -%}
+{% assign lang = page.lang | default: "vi" %}{% assign L = site.data.chu[lang] -%}
+<script>
+  // Điện thoại đọc danh sách, màn hình rộng mở tờ gấp. Đặt trước khi vẽ trang để không bị nháy.
+  document.documentElement.setAttribute("data-xem", {% if lang == "en" %}true{% else %}matchMedia("(max-width: 760px)").matches{% endif %} ? "danh-sach" : "to-gap");
+</script>
+<div class="mhead">
+  <h1>{{ L.menu_h1 }}</h1>
+</div>
+
+<div class="mbar">
+  <div class="tabs" role="tablist" aria-label="{{ L.chon_nha }}">
+    {%- for h in site.data.menu %}{% assign loc = site.data.locations | where: "id", h.nha | first %}
+    <button class="tab" role="tab" type="button" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" aria-controls="m-{{ h.id }}" data-h="{{ h.id }}"><b>{{ loc.short }}</b><span>{{ loc.street }}</span></button>
+    {%- endfor %}
+  </div>
+  {%- for h in site.data.menu %}
+  <nav class="chips" data-for="{{ h.id }}" aria-label="{{ L.nhom_mon }}"{% unless forloop.first %} hidden{% endunless %}><div>
+    {%- for g in h.nhom %}{% unless g.chi_to_gap %}<a href="#{{ h.id }}-{{ g.id }}">{% if L.dich %}{{ L.dich[g.ten] | escape }}{% else %}{{ g.ten | escape }}{% endif %}</a>{% endunless %}{% endfor -%}
+  </div></nav>
+  {%- endfor %}
+</div>
+{% if lang == "vi" %}<button class="swap swap-top" type="button" data-to="danh-sach">Xem dạng danh sách</button>{% endif %}
+
+{% for h in site.data.menu %}{% assign loc = site.data.locations | where: "id", h.nha | first %}
+<article class="house{% if forloop.first %} on{% endif %}" id="m-{{ h.id }}" aria-labelledby="t-{{ h.id }}"{% unless forloop.first %} hidden{% endunless %}>
+  <h2 class="sr" id="t-{{ h.id }}">Menu {{ loc.short }}, {% if loc.floor %}{% if lang == "en" %}{{ loc.en.floor }}{% else %}{{ loc.floor }}{% endif %}, {% endif %}{{ loc.street }}</h2>
+
+  <div class="mlist">
+    {%- for g in h.nhom %}{% unless g.chi_to_gap %}
+    <section class="mg" id="{{ h.id }}-{{ g.id }}">
+      <h3>{% if L.dich %}{{ L.dich[g.ten] | escape }}{% else %}{{ g.ten | escape }}{% endif %}</h3>
+      {%- if g.ghi_chu %}
+      <p class="mg-note">{% if L.dich %}{{ L.dich[g.ghi_chu] }}{% else %}{{ g.ghi_chu }}{% endif %}</p>
+      {%- endif %}
+      <ul>
+        {%- for m in g.mon %}
+        <li class="mi">{% if m.anh %}<img src="{{ '/assets/menu/mon/' | append: m.anh | append: '.webp' | relative_url }}" alt="" width="84" height="84" loading="lazy">{% endif %}<div><b>{{ m.ten | escape }}</b><i>{{ m.gia }}K</i>
+          {%- if m.phu and lang == "vi" %}<span class="phu">{{ m.phu | escape }}</span>{% endif %}
+          {%- if m.ta %}<span>{{ m.ta | escape }}</span>{% endif %}
+          {%- if m.nong_da %}<span>{{ L.nong_da }}</span>{% endif %}
+          {%- if m.them %}<span>{% if L.dich %}{{ L.dich[m.them] | escape }}{% else %}{{ m.them | escape }}{% endif %}</span>{% endif %}
+          {%- if m.nhan %}<span class="nhan">{% if L.dich %}{{ L.dich[m.nhan] | escape }}{% else %}{{ m.nhan | escape }}{% endif %}</span>{% endif %}</div></li>
+        {%- endfor %}
+      </ul>
+    </section>
+    {%- endunless %}{% endfor %}
+    <div class="mrules">
+      <h3>{{ L.o_nha }}</h3>
+      <ul>
+        {%- for q in L.noi_quy %}
+        <li>{{ q }}</li>
+        {%- endfor %}
+      </ul>
+    </div>
+    <div class="mact">
+      <a class="btn dark" href="{{ loc.map }}" target="_blank" rel="noopener">{{ L.chi_duong }}</a>
+      <a class="btn line" href="{% include tel.html %}">{{ L.goi }} {{ loc.short }}</a>
+    </div>
+    {%- if lang == "vi" %}
+    <button class="swap" type="button" data-to="to-gap">Lật menu giấy như ở quán</button>
+    {%- endif %}
+  </div>
+
+  <div class="duo" role="group" aria-label="Chọn menu ở {{ loc.short }}">
+    <button class="pick" data-pick="drink" type="button"><span class="pick-cv cv-fold"><img src="/assets/menu/logo-menu.png" alt=""></span><b>{% if h.quyen_do_an %}Menu đồ uống{% else %}Menu nhà {{ loc.short }}{% endif %}</b><span>Tờ gấp ba</span></button>
+    {%- if h.quyen_do_an %}
+    <button class="pick" data-pick="food" type="button"><span class="pick-cv cv-book"><img src="/assets/menu/do-an/r1.jpg" alt="" loading="lazy"></span><b>Menu đồ ăn</b><span>Quyển bìa cứng</span></button>
+    {%- endif %}
+  </div>
+  <div class="table" data-obj="drink" hidden>
+    <div class="sheet" data-state="closed">
+      {%- assign cot = "a,b,c" | split: "," %}
+      {%- for c in cot %}
+      <div class="panel p{{ c }}">
+        <div class="face front {% if c == 'c' %}teal plain{% else %}cream{% endif %}">
+          {%- for g in h.nhom %}{% if g.mat == c %}
+          <section class="sec"><h3>{{ g.in | escape }}</h3><ul>
+            {%- for m in g.mon %}<li><b>{{ m.ten | escape }}</b>{% if m.nong_da %}<span class="hc" title="Có nóng và đá" aria-label="có nóng và đá">❄︎ ♨︎</span>{% endif %}<i>{{ m.gia }}K</i><span>{{ m.ta | escape }}</span></li>{% endfor -%}
+          </ul></section>
+          {%- endif %}{% endfor %}
+          {%- if h.hinh[c] %}<img class="art bottom" src="/assets/menu/{{ h.hinh[c] }}.png" alt="" aria-hidden="true" loading="lazy">{% endif %}
+        </div>
+        {%- if c == 'a' %}
+        <div class="face back teal cover"><img class="cover-logo" src="/assets/menu/logo-menu.png" alt="Hanoi Neighbors"><p class="cover-house">{{ loc.short }}</p></div>
+        {%- elsif c == 'b' %}
+        <div class="face back teal addr"><p class="addr-name">{{ loc.short }}</p><p class="addr-st">{% if loc.floor %}{{ loc.floor }}, {% endif %}{{ loc.street }}<br>{{ loc.district }}, Hà Nội</p><a href="{{ loc.map }}" target="_blank" rel="noopener">Chỉ đường tới nhà</a></div>
+        {%- else %}
+        <div class="face back teal flap"><img class="slogan" src="/assets/menu/slogan.png" alt="Tự nhiên như ở nhà" loading="lazy"><img class="art mid" src="/assets/menu/{{ h.hinh.gap }}.png" alt="" aria-hidden="true" loading="lazy"><div class="rules"><p class="rules-h">HOUSE RULE ✿</p><p>Nhà chào đón thú cưng<br>Nhà có đồ ăn, vui lòng không dùng đồ ăn ngoài<br>Nhà siêu chill, vui lòng không dùng chất kích thích<br>Cùng chill và thân thiện với những người hàng xóm khác nhé!</p></div></div>
+        {%- endif %}
+      </div>
+      {%- endfor %}
+    </div>
+  </div>
+  {%- if h.quyen_do_an %}
+{% include menu-quyen-do-an.html %}
+  {%- endif %}
+</article>
+{% endfor %}
+
+<button class="other" id="btn-other" type="button" hidden>Chọn quyển khác</button>
+<div class="ctl">
+  <button class="pri" id="btn-open" type="button">Mở menu</button>
+  <button id="btn-flip" type="button" hidden>Lật mặt sau</button>
+  <button id="btn-close" type="button" hidden>Gấp lại</button>
+</div>
+
+<dialog class="zoom" aria-label="Xem rõ trang"><button class="zoom-x" type="button">Đóng</button><div class="zoom-in"></div></dialog>

@@ -1,5 +1,6 @@
+{%- assign lang = page.lang | default: "vi" -%}{%- assign L = site.data.chu[lang] -%}
 <!doctype html>
-<html lang="vi">
+<html lang="{{ lang }}">
 <head>
 {% include head.html %}
 </head>

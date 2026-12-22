@@ -1,76 +1,10 @@
 ---
-# Trang chủ. Sự kiện đọc từ _data/events.yml, ba căn nhà đọc từ _data/locations.yml.
+# Trang chủ. Nội dung ở _includes/trang-chu.html, chữ ở _data/chu.yml. Sự kiện đọc từ _data/events.yml, ba căn nhà đọc từ _data/locations.yml.
 title: Hanoi Neighbors
 description: "Ba căn nhà nhỏ giữa lòng Hà Nội: Warm Hands ở 114 Tuệ Tĩnh, Big Hug ở 8 Nguyễn Thiếp, Sincerely ở 131 Hoàng Cầu. Mở cửa 8:30 đến 0:00 mỗi ngày."
+ban_kia: /en/
 body_class: home
 css: [home]
 legacy_code_redirect: true
 ---
-{% include events-split.html %}
-<section class="hero">
-  <img class="hero-pic" src="{{ '/assets/home/ngo.jpg' | relative_url }}" alt="Nhìn từ trong ngõ tối ra khoảng sân tường vàng có hai chiếc ghế mây" width="867" height="1300" fetchpriority="high">
-  <div class="wrap">
-    <h1>Hà Nội giấu cái ấm của mình <em>trong ngõ.</em></h1>
-    <p class="lead">Ba căn nhà nhỏ ở Tuệ Tĩnh, Nguyễn Thiếp và Hoàng Cầu. Người lạ đến, hàng xóm ra về.</p>
-    <div class="btns">
-      <a class="btn gold" href="#ba-can-nha">Tìm nhà gần bạn</a>
-      <a class="btn ghost" href="{{ '/menu/' | relative_url }}">Xem menu</a>
-    </div>
-    <p class="hours">Mở cửa {{ site.hours }}, kể cả Lễ Tết</p>
-  </div>
-</section>
-
-{% assign nights = upcoming | where: "kind", "one-off" %}
-<section class="soon wrap" aria-labelledby="sap-dien-ra" data-ev-section{% if nights.size == 0 %} hidden{% endif %}>
-  <div class="sec-head">
-    <h2 class="h2" id="sap-dien-ra">Sắp diễn ra</h2>
-    <a class="more-link" href="{{ '/events/' | relative_url }}">Tất cả sự kiện <span aria-hidden="true">→</span></a>
-  </div>
-  <div class="soon-list" data-ev-list="upcoming" data-on-past="hide">
-    {%- for e in nights limit:2 %}
-    {% include event-card.html event=e variant="tile" h=3 %}
-    {%- endfor %}
-  </div>
-</section>
-
-<section class="houses wrap" id="ba-can-nha" aria-labelledby="h-nha">
-  <span id="co-so"></span><span id="ghe-choi"></span>
-  <h2 class="h2" id="h-nha">Ba căn nhà, một khu phố</h2>
-  <div class="house-list">
-    {%- for loc in site.data.locations %}
-    <article class="house">
-      <img src="{{ loc.photo | relative_url }}" alt="{{ loc.photo_alt | escape }}" loading="lazy" style="object-position:{{ loc.photo_position }}">
-      <div class="house-body">
-        <h3>{{ loc.short }}</h3>
-        <p class="addr">{% if loc.floor %}{{ loc.floor }}, {% endif %}{{ loc.street }}, {{ loc.district }}</p>
-        <p class="about">{{ loc.about }}</p>
-        <div class="acts">
-          <a class="btn dark" href="{{ loc.map }}" target="_blank" rel="noopener" aria-label="Chỉ đường tới {{ loc.short }}">Chỉ đường</a>
-          <a class="btn line" href="{{ loc.menu | relative_url }}" aria-label="Xem menu {{ loc.short }}">Xem menu</a>
-        </div>
-        <a class="tel" href="tel:{{ loc.phone | remove: ' ' }}">Gọi {{ loc.phone }}</a>
-        <details>
-          <summary>Gửi xe ở đâu?</summary>
-          <p><b>Xe máy:</b> {{ loc.parking_bike }}</p>
-          <p><b>Ô tô:</b> {{ loc.parking_car }}</p>
-        </details>
-      </div>
-    </article>
-    {%- endfor %}
-  </div>
-  <dl class="ask">
-    <div><dt>Có cần đặt bàn không?</dt><dd>Uống cà phê thì bạn cứ ghé, gọi trước khoảng 30 phút để nhà xem bàn giúp. Nhà nhận đặt trước cho nhóm từ 8 người và bàn ăn ở Big Hug.</dd></div>
-    <div><dt>Có điều hoà không?</dt><dd>Có, trong nhà chỗ nào cũng có điều hoà, ở cả ba căn.</dd></div>
-    <div><dt>Mang thú cưng theo được không?</dt><dd>Được chứ. Bạn trông bé giúp nhà, để ai cũng thấy thoải mái.</dd></div>
-    <div><dt>Mang bánh sinh nhật vào được không?</dt><dd>Được. Đồ ăn và đồ uống khác thì nhà xin phép chưa nhận.</dd></div>
-  </dl>
-</section>
-
-<section class="story" aria-labelledby="h-chuyen">
-  <picture><source media="(max-width: 760px)" srcset="{{ '/assets/home/co-vua-doc.jpg' | relative_url }}"><img class="story-bg" src="{{ '/assets/home/co-vua.jpg' | relative_url }}" alt="Hai người chơi cờ vua dưới ánh đèn bàn" loading="lazy"></picture>
-  <div class="wrap">
-    <h2 id="h-chuyen">Ở đây không có khách quen hay khách lạ. <em>Chỉ có hàng xóm.</em></h2>
-    <p>Bạn cứ ngồi đâu cũng được, ở bao lâu cũng được.</p>
-  </div>
-</section>
-{% include schema-locations.html %}
+{% include trang-chu.html %}

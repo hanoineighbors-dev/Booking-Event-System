@@ -1,15 +1,19 @@
-<a class="skip-link" href="#main">Bỏ qua, tới nội dung chính</a>
+<a class="skip-link" href="#main">{{ L.bo_qua }}</a>
 <header class="site-header">
   <div class="wrap">
-    <a class="site-logo" href="{{ '/' | relative_url }}" aria-label="Hanoi Neighbors - Trang chủ"><img src="{{ '/images/logo-white-ngang.png' | relative_url }}" alt="Hanoi Neighbors" width="760" height="252"></a>
-    <nav aria-label="Menu chính">
+    <a class="site-logo" href="{{ L.goc | append: '/' | relative_url }}" aria-label="Hanoi Neighbors - {{ L.trang_chu }}"><img src="{{ '/images/logo-white-ngang.png' | relative_url }}" alt="Hanoi Neighbors" width="760" height="252"></a>
+    <nav aria-label="{{ L.menu_chinh }}">
       <ul>
-        {%- for item in site.data.navigation %}{% unless item.footer_only %}
-        {%- assign len = item.url | size %}
+        {%- for item in site.data.navigation %}{% unless item.footer_only %}{% if lang == "vi" or item.en %}
+        {%- if lang == "en" %}{% assign i_title = item.en %}{% assign i_url = item.url_en %}{% else %}{% assign i_title = item.title %}{% assign i_url = item.url %}{% endif %}
+        {%- if item.cta %}
+        <li><a class="nav-link lang" href="{{ page.ban_kia | default: "/en/" | relative_url }}" hreflang="{% if lang == 'en' %}vi{% else %}en{% endif %}" lang="{% if lang == 'en' %}vi{% else %}en{% endif %}" aria-label="{{ L.doi_tieng_day_du }}">{{ L.doi_tieng }}</a></li>
+        {%- endif %}
+        {%- assign len = i_url | size %}
         {%- assign head = page.url | slice: 0, len %}
-        {%- assign first4 = item.url | slice: 0, 4 %}
-        <li><a class="nav-link{% if item.cta %} cta{% endif %}" href="{% if first4 == 'http' %}{{ item.url }}" target="_blank" rel="noopener{% else %}{{ item.url | relative_url }}{% endif %}"{% if head == item.url %} aria-current="page"{% endif %}>{% if item.cta %}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5c-5 0-9 3.5-9 8 0 2.5 1.2 4.7 3.2 6.1V21l3.1-1.7c.9.2 1.8.3 2.7.3 5 0 9-3.5 9-8.1s-4-8-9-8z"/></svg><span>{{ item.title }}</span>{% else %}{{ item.title }}{% endif %}</a></li>
-        {%- endunless %}{% endfor %}
+        {%- assign first4 = i_url | slice: 0, 4 %}
+        <li><a class="nav-link{% if item.cta %} cta{% endif %}" href="{% if first4 == 'http' %}{{ i_url }}" target="_blank" rel="noopener{% else %}{{ i_url | relative_url }}{% endif %}"{% if head == i_url %} aria-current="page"{% endif %}>{% if item.cta %}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5c-5 0-9 3.5-9 8 0 2.5 1.2 4.7 3.2 6.1V21l3.1-1.7c.9.2 1.8.3 2.7.3 5 0 9-3.5 9-8.1s-4-8-9-8z"/></svg><span>{{ i_title }}</span>{% else %}{{ i_title }}{% endif %}</a></li>
+        {%- endif %}{% endunless %}{% endfor %}
       </ul>
     </nav>
   </div>

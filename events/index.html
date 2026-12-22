@@ -3,36 +3,9 @@
 title: Sự kiện
 description: "Những buổi hẹn ở nhà Hàng xóm: tiệc, brunch, chiếu phim và những đêm hơi điên một chút."
 image: /events/backtowonderlands2026/assets/og.jpg
+ban_kia: /en/events/
 body_class: events
 css: [events, bao-minh]
 js: [bao-minh]
 ---
-{% include events-split.html %}
-<div class="page-hero">
-  <div class="wrap">
-    <p class="eyebrow">Sự kiện</p>
-    <h1>Những buổi hẹn<br>ở nhà <em>Hàng xóm</em></h1>
-    <p class="lead">Có đêm thì ồn ào, có buổi thì chậm rãi. Chọn một cánh cửa, rồi bước vào như về nhà.</p>
-  </div>
-</div>
-
-<section class="wrap ev-section" aria-labelledby="sap-dien-ra">
-  <h2 class="ev-h" id="sap-dien-ra">Sắp diễn ra <small>Chọn một cánh cửa</small></h2>
-  <div class="ev-list" data-ev-list="upcoming" data-on-past="move">
-    {%- for e in upcoming %}
-    {% include event-card.html event=e variant="row" h=3 %}
-    {%- endfor %}
-  </div>
-  <p class="ev-empty" data-ev-empty{% if upcoming.size > 0 %} hidden{% endif %}>Sự kiện mới sẽ được treo lên đây. Hẹn bạn ở buổi tiếp theo.</p>
-</section>
-
-<section class="bao-minh bm-events wrap" data-bao-minh="Sự kiện"></section>
-
-<section class="wrap ev-section" aria-labelledby="da-dien-ra" data-ev-section{% if past.size == 0 %} hidden{% endif %}>
-  <h2 class="ev-h" id="da-dien-ra">Đã diễn ra <small>Những đêm đáng nhớ</small></h2>
-  <div class="ev-list" data-ev-list="past">
-    {%- for e in past %}
-    {% include event-card.html event=e past=true variant="row" h=3 %}
-    {%- endfor %}
-  </div>
-</section>
+{% include trang-su-kien.html %}

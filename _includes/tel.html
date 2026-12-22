@@ -1,0 +1,1 @@
+tel:{% if lang == 'en' %}+84{{ loc.phone | remove: ' ' | slice: 1, 20 }}{% else %}{{ loc.phone | remove: ' ' }}{% endif %}

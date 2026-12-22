@@ -1,0 +1,143 @@
+# Chữ trên giao diện, tiếng Việt (vi) và tiếng Anh (en). Trang chủ, Sự kiện, Menu, thanh trên cùng và chân trang đọc từ đây.
+# Trang tiếng Anh nằm ở /en/. Nội dung riêng của từng nhà, từng sự kiện: mục `en:` trong locations.yml và events.yml.
+# Sửa câu nào ở bản tiếng Việt thì sửa luôn câu cùng tên ở bản tiếng Anh.
+vi:
+  goc: ""
+  bo_qua: Bỏ qua, tới nội dung chính
+  trang_chu: Trang chủ
+  menu_chinh: Menu chính
+  doi_tieng: EN
+  doi_tieng_day_du: English version
+  hero_h1: Hà Nội giấu cái ấm của mình <em>trong ngõ.</em>
+  hero_lead: Ba căn nhà nhỏ ở Tuệ Tĩnh, Nguyễn Thiếp và Hoàng Cầu. Người lạ đến, hàng xóm ra về.
+  hero_alt: Nhìn từ trong ngõ tối ra khoảng sân tường vàng có hai chiếc ghế mây
+  tim_nha: Tìm nhà gần bạn
+  xem_menu: Xem menu
+  gio: Mở cửa 8:30 đến 0:00 mỗi ngày, kể cả Lễ Tết
+  sap_dien_ra: Sắp diễn ra
+  tat_ca_su_kien: Tất cả sự kiện
+  ba_nha: Ba căn nhà, một khu phố
+  chi_duong: Chỉ đường
+  goi: Gọi
+  gui_xe: Gửi xe ở đâu?
+  xe_may: "Xe máy:"
+  o_to: "Ô tô:"
+  hoi:
+    - q: Có cần đặt bàn không?
+      a: Uống cà phê thì bạn cứ ghé, gọi trước khoảng 30 phút để nhà xem bàn giúp. Nhà nhận đặt trước cho nhóm từ 8 người và bàn ăn ở Big Hug.
+    - q: Có điều hoà không?
+      a: Có, trong nhà chỗ nào cũng có điều hoà, ở cả ba căn.
+    - q: Mang thú cưng theo được không?
+      a: Được chứ. Bạn trông bé giúp nhà, để ai cũng thấy thoải mái.
+    - q: Mang bánh sinh nhật vào được không?
+      a: Được. Đồ ăn và đồ uống khác thì nhà xin phép chưa nhận.
+  chuyen_h: Ở đây không có khách quen hay khách lạ. <em>Chỉ có hàng xóm.</em>
+  chuyen_p: Bạn cứ ngồi đâu cũng được, ở bao lâu cũng được.
+  chuyen_alt: Hai người chơi cờ vua dưới ánh đèn bàn
+  sk_eyebrow: Sự kiện
+  sk_h1: Những buổi hẹn<br>ở nhà <em>Hàng xóm</em>
+  sk_lead: Có đêm thì ồn ào, có buổi thì chậm rãi. Chọn một cánh cửa, rồi bước vào như về nhà.
+  sk_sap: Chọn một cánh cửa
+  sk_trong: Sự kiện mới sẽ được treo lên đây. Hẹn bạn ở buổi tiếp theo.
+  da_dien_ra: Đã diễn ra
+  sk_da: Những đêm đáng nhớ
+  xem_lai: Xem lại
+  menu_h1: Menu <em>ba căn nhà</em>
+  chon_nha: Chọn nhà
+  nhom_mon: Nhóm món
+  nong_da: Có nóng và đá
+  o_nha: Ở nhà mình
+  noi_quy:
+    - Nhà chào đón thú cưng
+    - Nhà có đồ ăn, vui lòng không dùng đồ ăn ngoài
+    - Nhà siêu chill, vui lòng không dùng chất kích thích
+    - Cùng chill và thân thiện với những người hàng xóm khác nhé!
+  tagline: Tự nhiên như ở nhà
+  tagline_2: Make yourself at home.
+  ba_can_nha: Ba căn nhà
+  kham_pha: Khám phá
+  cookie: Tuỳ chọn cookie
+
+en:
+  goc: /en
+  bo_qua: Skip to main content
+  trang_chu: Home
+  menu_chinh: Main menu
+  doi_tieng: VI
+  doi_tieng_day_du: Bản tiếng Việt
+  hero_h1: Hanoi keeps its warmth <em>down the alley.</em>
+  hero_lead: Three small houses on Tuệ Tĩnh, Nguyễn Thiếp and Hoàng Cầu. Come in a stranger, leave a neighbor.
+  hero_alt: Looking out from a dark alley to a yellow-walled courtyard with two rattan chairs
+  tim_nha: Find a house near you
+  xem_menu: See the menu
+  gio: Open 8:30 to midnight every day, holidays included
+  sap_dien_ra: Coming up
+  tat_ca_su_kien: All events
+  ba_nha: Three houses, one neighborhood
+  chi_duong: Directions
+  goi: Call
+  gui_xe: Where can I park?
+  xe_may: "Motorbike:"
+  o_to: "Car:"
+  hoi:
+    - q: Do I need to book a table?
+      a: For coffee, just drop by. Call about 30 minutes ahead and we will check for a free table. We take bookings for groups of 8 or more, and for meals at Big Hug.
+    - q: Is there air conditioning?
+      a: Yes, in every indoor space, at all three houses.
+    - q: Can I bring my pet?
+      a: Of course. Please keep an eye on them so everyone feels at ease.
+    - q: Can I bring a birthday cake?
+      a: Yes. We just ask that you leave other outside food and drinks at home.
+  chuyen_h: No regulars here, no strangers. <em>Only neighbors.</em>
+  chuyen_p: Sit wherever you like, stay as long as you like.
+  chuyen_alt: Two people playing chess under a table lamp
+  sk_eyebrow: Events
+  sk_h1: Nights in<br>at <em>the neighbors'</em>
+  sk_lead: Some nights are loud, some afternoons are slow. Pick a door and come in like you live here.
+  sk_sap: Pick a door
+  sk_trong: New events will be posted here. See you at the next one.
+  sk_tieng: Booking pages are in Vietnamese for now. Need a hand? Message us and we will book with you.
+  da_dien_ra: Past events
+  sk_da: Nights to remember
+  xem_lai: Look back
+  menu_h1: The menu, <em>house by house</em>
+  chon_nha: Choose a house
+  nhom_mon: Sections
+  nong_da: Hot or iced
+  o_nha: House rules
+  noi_quy:
+    - Pets are welcome
+    - We have a kitchen, so please no outside food
+    - The house is chill enough already, so no drugs please
+    - Be kind to the other neighbors
+  tagline: Make yourself at home
+  tagline_2: Tự nhiên như ở nhà.
+  ba_can_nha: Three houses
+  kham_pha: Explore
+  cookie: Cookie settings
+  # Dịch tên nhóm, nhãn và ghi chú trong menu.yml. Tên món giữ nguyên như trên menu ở quán.
+  dich:
+    Cà phê: Coffee
+    Matcha: Matcha
+    Trà & nước quả: Tea & juice
+    Cocktail: Cocktails
+    Đồ ăn: Food
+    Salad & brunch: Salad & brunch
+    Món no: Mains
+    Ăn nhẹ: Small bites
+    Bánh ngọt: Sweets
+    Bia chay: Alcohol-free beer
+    Phê phin: Phin coffee
+    Cold brew: Cold brew
+    Theo mùa: Seasonal
+    Cacao: Cacao
+    Trà cold brew: Cold brew tea
+    Matcha & houjicha: Matcha & houjicha
+    Ấm chén: Teapot wine
+    Nên thử: Must try
+    Bếp trưởng chọn: Chef's pick
+    Hàng xóm thích: Neighbors' favorite
+    Chỉ có ở Nhà: Only at HNB
+    Có cồn, dành cho bạn từ 18 tuổi.: Contains alcohol, 18 and over.
+    Thêm gà 50K: Add chicken 50K
+    Thêm bacon, cheese hoặc nấm 25K, trứng 15K: Add bacon, cheese or mushrooms 25K, egg 15K

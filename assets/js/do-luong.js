@@ -89,16 +89,17 @@
 
   function ask() {
     if (document.getElementById("doLuong")) return;
+    var en = document.documentElement.lang === "en";
     var box = document.createElement("div");
-    box.id = "doLuong"; box.setAttribute("role", "region"); box.setAttribute("aria-label", "Tuỳ chọn cookie");
+    box.id = "doLuong"; box.setAttribute("role", "region"); box.setAttribute("aria-label", en ? "Cookie settings" : "Tuỳ chọn cookie");
     box.innerHTML =
       '<style>#doLuong{position:fixed;z-index:' + (window.JZ_API || window.CD_API ? 19 : 900) + ';left:12px;bottom:calc(12px + env(safe-area-inset-bottom));width:min(380px,calc(100vw - 24px));box-sizing:border-box;' +
       'background:#F7F1E7;color:#3a2c1f;border-radius:14px;padding:14px 16px;box-shadow:0 10px 36px rgba(0,0,0,.32);font:500 13.5px/1.5 Montserrat,"Be Vietnam Pro","Segoe UI",Arial,sans-serif;text-align:left}' +
       '#doLuong p{margin:0 0 10px;color:inherit;font:inherit}#doLuong div{display:flex;gap:8px}' +
       '#doLuong button{flex:1;min-height:44px;border-radius:999px;border:1.5px solid #4A3826;background:transparent;color:#4A3826;font-family:inherit;font-size:14px;font-weight:600;line-height:1;cursor:pointer;padding:0 12px;margin:0}' +
       '#doLuong button[data-v="yes"]{background:#4A3826;color:#F7F1E7}#doLuong button:focus-visible{outline:3px solid #A3855D;outline-offset:2px}</style>' +
-      '<p>Cho Nhà dùng cookie của Google và Meta để biết khách tìm tới từ đâu và quảng cáo nào có ích nhé? Tên, số điện thoại, email của bạn không bị gửi đi.</p>' +
-      '<div><button type="button" data-v="no">Không</button><button type="button" data-v="yes">Đồng ý</button></div>';
+      '<p>' + (en ? 'May we use Google and Meta cookies to see how people find us and which ads help? Your name, phone number and email are never sent.' : 'Cho Nhà dùng cookie của Google và Meta để biết khách tìm tới từ đâu và quảng cáo nào có ích nhé? Tên, số điện thoại, email của bạn không bị gửi đi.') + '</p>' +
+      '<div><button type="button" data-v="no">' + (en ? "No" : "Không") + '</button><button type="button" data-v="yes">' + (en ? "Agree" : "Đồng ý") + '</button></div>';
     box.addEventListener("click", function (e) {
       var v = e.target.getAttribute && e.target.getAttribute("data-v");
       if (!v) return;

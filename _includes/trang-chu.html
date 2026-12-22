@@ -1,0 +1,69 @@
+{%- comment %} Trang chủ, dùng chung cho / (tiếng Việt) và /en/ (tiếng Anh). Chữ nằm ở _data/chu.yml. {% endcomment -%}
+{% assign lang = page.lang | default: "vi" %}{% assign L = site.data.chu[lang] -%}
+{% include events-split.html %}
+<section class="hero">
+  <img class="hero-pic" src="{{ '/assets/home/ngo.jpg' | relative_url }}" alt="{{ L.hero_alt }}" width="867" height="1300" fetchpriority="high">
+  <div class="wrap">
+    <h1>{{ L.hero_h1 }}</h1>
+    <p class="lead">{{ L.hero_lead }}</p>
+    <div class="btns">
+      <a class="btn gold" href="#ba-can-nha">{{ L.tim_nha }}</a>
+      <a class="btn ghost" href="{{ L.goc | append: '/menu/' | relative_url }}">{{ L.xem_menu }}</a>
+    </div>
+    <p class="hours">{{ L.gio }}</p>
+  </div>
+</section>
+
+{% assign nights = upcoming | where: "kind", "one-off" %}
+<section class="soon wrap" aria-labelledby="sap-dien-ra" data-ev-section{% if nights.size == 0 %} hidden{% endif %}>
+  <div class="sec-head">
+    <h2 class="h2" id="sap-dien-ra">{{ L.sap_dien_ra }}</h2>
+    <a class="more-link" href="{{ L.goc | append: '/events/' | relative_url }}">{{ L.tat_ca_su_kien }} <span aria-hidden="true">→</span></a>
+  </div>
+  <div class="soon-list" data-ev-list="upcoming" data-on-past="hide">
+    {%- for e in nights limit:2 %}
+    {% include event-card.html event=e variant="tile" h=3 %}
+    {%- endfor %}
+  </div>
+</section>
+
+<section class="houses wrap" id="ba-can-nha" aria-labelledby="h-nha">
+  <span id="co-so"></span><span id="ghe-choi"></span>
+  <h2 class="h2" id="h-nha">{{ L.ba_nha }}</h2>
+  <div class="house-list">
+    {%- for loc in site.data.locations %}{% assign t = loc %}{% if lang == "en" %}{% assign t = loc.en %}{% endif %}
+    <article class="house">
+      <img src="{{ loc.photo | relative_url }}" alt="{{ t.photo_alt | escape }}" loading="lazy" style="object-position:{{ loc.photo_position }}">
+      <div class="house-body">
+        <h3>{{ loc.short }}</h3>
+        <p class="addr">{% if loc.floor %}{{ t.floor }}, {% endif %}{{ loc.street }}, {{ loc.district }}</p>
+        <p class="about">{{ t.about }}</p>
+        <div class="acts">
+          <a class="btn dark" href="{{ loc.map }}" target="_blank" rel="noopener" aria-label="{{ L.chi_duong }}: {{ loc.short }}">{{ L.chi_duong }}</a>
+          <a class="btn line" href="{{ L.goc | append: loc.menu | relative_url }}" aria-label="{{ L.xem_menu }}: {{ loc.short }}">{{ L.xem_menu }}</a>
+        </div>
+        <a class="tel" href="{% include tel.html %}">{{ L.goi }} {% if lang == 'en' %}+84 {{ loc.phone | slice: 1, 20 }}{% else %}{{ loc.phone }}{% endif %}</a>
+        <details>
+          <summary>{{ L.gui_xe }}</summary>
+          <p><b>{{ L.xe_may }}</b> {{ t.parking_bike }}</p>
+          <p><b>{{ L.o_to }}</b> {{ t.parking_car }}</p>
+        </details>
+      </div>
+    </article>
+    {%- endfor %}
+  </div>
+  <dl class="ask">
+    {%- for h in L.hoi %}
+    <div><dt>{{ h.q }}</dt><dd>{{ h.a }}</dd></div>
+    {%- endfor %}
+  </dl>
+</section>
+
+<section class="story" aria-labelledby="h-chuyen">
+  <picture><source media="(max-width: 760px)" srcset="{{ '/assets/home/co-vua-doc.jpg' | relative_url }}"><img class="story-bg" src="{{ '/assets/home/co-vua.jpg' | relative_url }}" alt="{{ L.chuyen_alt }}" loading="lazy"></picture>
+  <div class="wrap">
+    <h2 id="h-chuyen">{{ L.chuyen_h }}</h2>
+    <p>{{ L.chuyen_p }}</p>
+  </div>
+</section>
+{% include schema-locations.html %}

@@ -1,0 +1,34 @@
+{%- comment %} Trang sự kiện, dùng chung cho /events/ và /en/events/. Chữ nằm ở _data/chu.yml. {% endcomment -%}
+{% assign lang = page.lang | default: "vi" %}{% assign L = site.data.chu[lang] -%}
+{% include events-split.html %}
+<div class="page-hero">
+  <div class="wrap">
+    <p class="eyebrow">{{ L.sk_eyebrow }}</p>
+    <h1>{{ L.sk_h1 }}</h1>
+    <p class="lead">{{ L.sk_lead }}</p>
+  </div>
+</div>
+
+<section class="wrap ev-section" aria-labelledby="sap-dien-ra">
+  <h2 class="ev-h" id="sap-dien-ra">{{ L.sap_dien_ra }} <small>{{ L.sk_sap }}</small></h2>
+  <div class="ev-list" data-ev-list="upcoming" data-on-past="move">
+    {%- for e in upcoming %}
+    {% include event-card.html event=e variant="row" h=3 %}
+    {%- endfor %}
+  </div>
+  <p class="ev-empty" data-ev-empty{% if upcoming.size > 0 %} hidden{% endif %}>{{ L.sk_trong }}</p>
+  {%- if L.sk_tieng %}
+  <p class="note">{{ L.sk_tieng }} <a href="https://m.me/Hanoi.Neighbors" target="_blank" rel="noopener">Messenger</a></p>
+  {%- endif %}
+</section>
+
+<section class="bao-minh bm-events wrap" data-bao-minh="Sự kiện{% if lang == 'en' %} (tiếng Anh){% endif %}"></section>
+
+<section class="wrap ev-section" aria-labelledby="da-dien-ra" data-ev-section{% if past.size == 0 %} hidden{% endif %}>
+  <h2 class="ev-h" id="da-dien-ra">{{ L.da_dien_ra }} <small>{{ L.sk_da }}</small></h2>
+  <div class="ev-list" data-ev-list="past">
+    {%- for e in past %}
+    {% include event-card.html event=e past=true variant="row" h=3 %}
+    {%- endfor %}
+  </div>
+</section>
