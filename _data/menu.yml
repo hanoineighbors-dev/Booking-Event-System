@@ -1,0 +1,531 @@
+# Menu ba căn nhà. Trang /menu/ đọc từ đây cho CẢ danh sách món lẫn tờ gấp ba, nên đổi giá, thêm hay bớt món chỉ sửa ở file này.
+# Riêng quyển đồ ăn Big Hug (assets/menu/do-an/*.jpg) là ảnh chụp trang in: đổi giá món trong quyển thì phải sửa cả ảnh.
+#
+# Mỗi nhà:   nha: id trong locations.yml · hinh: hình vẽ cuối từng cột và ở mặt gấp của tờ gấp (assets/menu/*.png)
+# Mỗi nhóm:  in: tên nhóm trên tờ gấp · ten: tên nhóm trong danh sách · mat: cột trên tờ gấp (a, b, c; bỏ trống = không in trên tờ gấp)
+#            ghi_chu: dòng nhỏ dưới tên nhóm (chỉ hiện trong danh sách)
+# Mỗi món:   ten, gia (nghìn đồng), ta (thành phần)
+#            nong_da: true   món có cả nóng và đá
+#            phu: tên tiếng Việt · anh: ảnh trong assets/menu/mon/ · nhan: nhãn nhỏ · them: món gọi thêm
+#            chi_to_gap: true (ở nhóm)   nhóm chỉ in trên tờ gấp, vì các món đã nằm trong nhóm khác của danh sách.
+#                                        Đổi giá món trong nhóm này thì sửa ở cả hai chỗ.
+
+- id: tt
+  nha: warm-hands
+  hinh: { a: om, c: nhay-mua, gap: nam-nghi }
+  nhom:
+    - in: "Coffee Special"
+      ten: "Cà phê"
+      id: ca-phe
+      mat: a
+      mon:
+      - ten: "Êm Êm"
+        gia: 65
+        ta: "Coffee, cream, condensed milk"
+      - ten: "Dịu Dàng"
+        gia: 75
+        ta: "Espresso, housemade caramel, cream cheese"
+      - ten: "Coldbrew Mơ Muối"
+        gia: 65
+        ta: "Coldbrew coffee, salted apricot"
+      - ten: "Coldbrew Bưởi Hồng"
+        gia: 65
+        ta: "Coldbrew Coffee, Pink pomelo syrup"
+      - ten: "Coldbrew Tằm Mâm Xôi"
+        gia: 65
+        ta: "Coldbrew Coffee, Raspberry syrup, Mulberry syrup"
+      - ten: "Hoàng Hôn"
+        gia: 65
+        ta: "Espresso, housemade orange syrup, tonic"
+    - in: "Matcha"
+      ten: "Matcha"
+      id: matcha
+      mat: a
+      mon:
+      - ten: "Matcha cha cha"
+        gia: 75
+        ta: "Matcha almond latte"
+        nong_da: true
+      - ten: "Matcha bồng bềnh"
+        gia: 80
+        ta: "Matcha, milk, earlgrey syrup, cream cheese"
+      - ten: "Matcha Cốm Rang"
+        gia: 80
+        ta: "Matcha, milk, pandan syrup, Cốm rang, Coconut Cream"
+      - ten: "Trà rang sữa mây bay"
+        gia: 75
+        ta: "Hojicha Latte"
+    - in: "Tea & Juice"
+      ten: "Trà & nước quả"
+      id: tra-nuoc-qua
+      mat: b
+      mon:
+      - ten: "Ngọt Ngọt cùng caramel"
+        gia: 70
+        ta: "Earlgrey tea, caramel, salty cream"
+        nong_da: true
+      - ten: "Thư Thả cùng Dâm Bụt"
+        gia: 65
+        ta: "Earlgrey tea, Hibiscus & Lemon syrup"
+      - ten: "Thanh thanh cùng Ô Mai"
+        gia: 65
+        ta: "Earlgrey tea, Pink Pomelo syrup, Apricot salted"
+      - ten: "Đậm Đà cùng Mơ Vải"
+        gia: 70
+        ta: "Oolong tea, Lychee, Apricot"
+      - ten: "Đo Đỏ cùng Tằm Mâm Xôi"
+        gia: 65
+        ta: "Hibiscus Tea, Raspberry Syrup, Mulberry Syrup, Hibiscus Jelly"
+        nong_da: true
+      - ten: "Hồng Hào cùng Xoài Đào"
+        gia: 65
+        ta: "Mango peach juice"
+    - in: "Cocktail"
+      ten: "Cocktail"
+      id: cocktail
+      mat: b
+      ghi_chu: "Có cồn, dành cho bạn từ 18 tuổi."
+      mon:
+      - ten: "Honey, I'm Home"
+        gia: 135
+        ta: "Whisky, cinnamon, honey"
+      - ten: "Sakura Whisper"
+        gia: 135
+        ta: "Gin, lemon twist, sakura"
+      - ten: "Don't Tell Mom"
+        gia: 145
+        ta: "Absinthe and shhh..."
+      - ten: "Green Flag"
+        gia: 135
+        ta: "Gin infusion Jasmine Tea, Lime & Tonic"
+      - ten: "Ấm Chén"
+        gia: 180
+        ta: "Rice infused with H'mong apple, pink pomelo, hibiscus, honey"
+    - in: "Warm Hand"
+      ten: "Đồ ăn"
+      id: do-an
+      mat: c
+      mon:
+      - ten: "Bánh Sừng Bò nhồi Thịt Phô Mai"
+        gia: 79
+        ta: "Toasted croissant, cream cheese, slow-cooked caramelized onion, jambon"
+      - ten: "Nachos"
+        gia: 75
+        ta: "Nachos with housemade sour cream"
+      - ten: "Bánh Brownies cùng Kem Vanilla"
+        gia: 75
+        ta: "Brownies Cake, Vanilla Ice Cream"
+      - ten: "Khoai Tây Chiên"
+        gia: 70
+        ta: "French fries with salty rosemary"
+      - ten: "Cây gậy nóng bỏng"
+        gia: 68
+        ta: "Hot Sticks"
+      - ten: "Bánh Matcha Cheese Cháy"
+        gia: 55
+        ta: "Basque burnt matcha cheese cake"
+      - ten: "Bánh Sừng Bò Sốt Caramel"
+        gia: 45
+        ta: "Croissant with homemade caramel sauce"
+      - ten: "Bánh Cheese Chanh"
+        gia: 55
+        ta: "Lime cheese cake"
+
+- id: nt
+  nha: big-hug
+  quyen_do_an: true
+  hinh: { a: om, c: nhay-mua, gap: nam-nghi }
+  nhom:
+    - in: "Brunch"
+      ten: "Salad & brunch"
+      id: salad-brunch
+      mon:
+      - ten: "One Summer Day"
+        gia: 105
+        ta: "Lightly crushed cherry tomatoes, olive oil, cream cheese, apple cider vinegar, thyme, basil, garlic"
+        phu: "Cà chua bi cùng sốt mùa hạ"
+        anh: one-summer-day
+        nhan: "Theo mùa"
+      - ten: "Hanoi Bittersweet"
+        gia: 125
+        ta: "Walnut toast, mugwort mayonnaise, caramelized onions, pan-fried chicken thigh, sun-dried cherry tomatoes"
+        phu: "Toast gà ngải cứu cùng hành caramel"
+        anh: hanoi-bittersweet
+        nhan: "Nên thử"
+      - ten: "The Goose & The Plum"
+        gia: 115
+        ta: "Walnut toast, avocado spread, rocket leaves, smoked goose breast, plum jam"
+        phu: "Toast lườn ngỗng cùng mứt mận"
+        anh: goose-plum
+      - ten: "Spring Bite"
+        gia: 135
+        ta: "Walnut toast, shrimp, carrot, rice paddy herb, mayo sauce"
+        phu: "Toast tôm ngò"
+        anh: spring-bite
+    - in: "Big Hug"
+      ten: "Món no"
+      id: mon-no
+      mon:
+      - ten: "Midnight Tide Pasta"
+        gia: 175
+        ta: "Squid ink pasta, chicken, shrimp, tomato, basil, chives"
+        phu: "Mỳ gà tôm cay cùng sốt húng quế"
+        anh: midnight-tide
+        nhan: "Bếp trưởng chọn"
+      - ten: "Sunny Forest Pasta"
+        gia: 155
+        ta: "Conchiglie pasta, mushroom selections, porcini mushroom, truffle oil"
+        phu: "Mỳ nấm trứng chảy cùng sốt rừng thông"
+        anh: sunny-forest
+        them: "Thêm gà 50K"
+      - ten: "Bowl of Love"
+        gia: 165
+        ta: "Penne pasta, fresh tomatoes, minced beef, onion, oregano, thyme, rosemary, mozzarella cheese"
+        phu: "Mỳ Ý bỏ lò phô mai"
+        anh: bowl-of-love
+      - ten: "The Hanoi Neighbors Burger"
+        gia: 155
+        ta: "Beef patty, Vietnamese herbs, caramelized onion, cheddar, pickled green chili, crispy perilla"
+        phu: "Burger bò cùng tía tô hàng xóm"
+        anh: hanoi-neighbors-burger
+        nhan: "Bếp trưởng chọn"
+        them: "Thêm bacon, cheese hoặc nấm 25K, trứng 15K"
+      - ten: "Hot Chick Burger"
+        gia: 145
+        ta: "Crispy chicken thighs, gochujang chili sauce, green chili peppers, purple cabbage"
+        phu: "Burger gà cay hàng xóm"
+        anh: hot-chick
+        them: "Thêm bacon, cheese hoặc nấm 25K, trứng 15K"
+      - ten: "Shrimps on the Beach"
+        gia: 165
+        ta: "Bell pepper, onion, whipping cream, parmesan cheese, mozzarella cheese, shrimp, walnut bread"
+        phu: "Tô tôm tắm nắng"
+        anh: shrimps-beach
+    - in: "Warm Hand"
+      ten: "Ăn nhẹ"
+      id: an-nhe
+      mon:
+      - ten: "Big Hug Beefy Tacos"
+        gia: 165
+        ta: "Corn tortilla, ground beef, sweet corn, bell peppers, onions, mozzarella cheese"
+        phu: "Tacos bò hàng xóm"
+        anh: beefy-tacos
+        nhan: "Hàng xóm thích"
+      - ten: "Sunkissed Shrimp Tacos"
+        gia: 125
+        ta: "Shrimp, crispy taco shells, avocado mango salsa"
+        phu: "Tôm cuộn bừng nắng hạ"
+        anh: shrimp-tacos
+      - ten: "Dip Me Twice Nachos"
+        gia: 105
+        ta: "Nachos with housemade sour cream, tomato salsa"
+        phu: "Nachos hai sốt"
+        anh: nachos
+      - ten: "Mala French Fries"
+        gia: 95
+        ta: "French fries, crispy bacon, mala chilli powder"
+        phu: "Khoai giòn xuyên tiêu"
+        anh: mala-fries
+      - ten: "Hot Sticks"
+        gia: 68
+        ta: "Fried spring roll wrapper stuffed with pâté"
+        phu: "Cây gậy nóng bỏng"
+        anh: hot-sticks
+        nhan: "Chỉ có ở Nhà"
+      - ten: "Khoai Tây Chiên"
+        gia: 70
+        ta: "French fries with salty rosemary"
+      - ten: "Bánh Sừng Bò nhồi Thịt Phô Mai"
+        gia: 79
+        ta: "Toasted croissant, cream cheese, slow-cooked caramelized onion, jambon"
+    - in: "Cake"
+      ten: "Bánh ngọt"
+      id: banh-ngot
+      mon:
+      - ten: "Friend's Toast"
+        gia: 105
+        ta: "Walnut toast, butter, maple syrup, ice cream, Vietnamese plum jam, strawberries, almonds"
+        anh: friends-toast
+      - ten: "Lemon Pancake"
+        gia: 95
+        ta: "Pancake, lemon cream, strawberry, banana, maple syrup"
+        anh: lemon-pancake
+      - ten: "Bacon Pancake"
+        gia: 95
+        ta: "Pancake, bacon, egg, maple syrup"
+        anh: bacon-pancake
+      - ten: "Creamy Cốm Brulee"
+        gia: 55
+        anh: com-brulee
+        nhan: "Chỉ có ở Nhà"
+      - ten: "Brownie Cake"
+        gia: 75
+        phu: "Bánh Brownies cùng Kem Vanilla"
+        anh: brownie
+      - ten: "Matcha Cheese Cake"
+        gia: 55
+        phu: "Bánh Matcha Cheese Cháy"
+        anh: matcha-cheese
+      - ten: "Lemon Cheese Cake"
+        gia: 55
+        phu: "Bánh Cheese Chanh"
+        anh: lemon-cheese
+      - ten: "Croissant with Carameo Meo"
+        gia: 45
+        phu: "Bánh Sừng Bò Sốt Caramel"
+        anh: croissant-caramel
+    - in: "Coffee Special"
+      ten: "Cà phê"
+      id: ca-phe
+      mat: a
+      mon:
+      - ten: "Êm Êm"
+        gia: 65
+        ta: "Coffee, cream, condensed milk"
+      - ten: "Dịu Dàng"
+        gia: 75
+        ta: "Espresso, housemade caramel, cream cheese"
+      - ten: "Coldbrew Mơ Muối"
+        gia: 65
+        ta: "Coldbrew coffee, salted apricot"
+      - ten: "Coldbrew Bưởi Hồng"
+        gia: 65
+        ta: "Coldbrew Coffee, Pink pomelo syrup"
+      - ten: "Coldbrew Tằm Mâm Xôi"
+        gia: 65
+        ta: "Coldbrew Coffee, Raspberry syrup, Mulberry syrup"
+      - ten: "Cà phê Trứng"
+        gia: 65
+        ta: "Vietnamese Coffee, Cream, Free range Egg"
+    - in: "Matcha"
+      ten: "Matcha"
+      id: matcha
+      mat: a
+      mon:
+      - ten: "Matcha cha cha"
+        gia: 75
+        ta: "Matcha almond latte"
+        nong_da: true
+      - ten: "Matcha bồng bềnh"
+        gia: 80
+        ta: "Matcha, milk, earlgrey syrup, cream cheese"
+      - ten: "Matcha Cốm Rang"
+        gia: 80
+        ta: "Matcha, milk, pandan syrup, Cốm rang, Coconut Cream"
+      - ten: "Trà rang sữa mây bay"
+        gia: 75
+        ta: "Hojicha Latte"
+    - in: "Tea & Juice"
+      ten: "Trà & nước quả"
+      id: tra-nuoc-qua
+      mat: b
+      mon:
+      - ten: "Ngọt Ngọt cùng caramel"
+        gia: 70
+        ta: "Earlgrey tea, caramel, salty cream"
+        nong_da: true
+      - ten: "Thanh thanh cùng Ô Mai"
+        gia: 65
+        ta: "Earlgrey tea, Pink Pomelo syrup, Apricot salted"
+      - ten: "Thảnh thơi cùng Xoài tươi"
+        gia: 65
+        ta: "Oolong tea, Mango Spice"
+      - ten: "Đậm Đà cùng Mơ Vải"
+        gia: 70
+        ta: "Oolong tea, Lychee, Apricot"
+      - ten: "Đo Đỏ cùng Tằm Mâm Xôi"
+        gia: 65
+        ta: "Hibiscus Tea, Raspberry Syrup, Mulberry Syrup, Hibiscus Jelly"
+        nong_da: true
+      - ten: "Hồng Hào cùng Xoài Đào"
+        gia: 65
+        ta: "Mango peach juice"
+    - in: "Cocktail"
+      ten: "Cocktail"
+      id: cocktail
+      mat: b
+      ghi_chu: "Có cồn, dành cho bạn từ 18 tuổi."
+      mon:
+      - ten: "Honey, I'm Home"
+        gia: 135
+        ta: "Whisky, cinnamon, honey"
+      - ten: "Sakura Whisper"
+        gia: 135
+        ta: "Gin, lemon twist, sakura"
+      - ten: "Don't Tell Mom"
+        gia: 145
+        ta: "Absinthe and shhh..."
+      - ten: "Green Flag"
+        gia: 135
+        ta: "Gin infusion Jasmine Tea, Lime & Tonic"
+      - ten: "Ấm Chén"
+        gia: 180
+        ta: "Rice infused with H'mong apple, pink pomelo, hibiscus, honey"
+    - in: "Bia Chay"
+      ten: "Bia chay"
+      id: bia-chay
+      mat: c
+      mon:
+      - ten: "Bia Đào / Dâu / Nam Việt Quất"
+        gia: 75
+        ta: "Non Alcoholic Beer (Peach / Strawberries / Cranberry)"
+    - in: "Warm Hand"
+      ten: "Đồ ăn trên tờ gấp"
+      id: do-an-tren-to-gap
+      mat: c
+      chi_to_gap: true
+      mon:
+      - ten: "Bánh Sừng Bò nhồi Thịt Phô Mai"
+        gia: 79
+        ta: "Toasted croissant, cream cheese, slow-cooked caramelized onion, jambon"
+      - ten: "Bánh Brownies cùng Kem Vanilla"
+        gia: 75
+        ta: "Brownies Cake, Vanilla Ice Cream"
+      - ten: "Khoai Tây Chiên"
+        gia: 70
+        ta: "French fries with salty rosemary"
+      - ten: "Cây gậy nóng bỏng"
+        gia: 68
+        ta: "Hot Sticks"
+      - ten: "Bánh Matcha Cheese Cháy"
+        gia: 55
+        ta: "Basque burnt matcha cheese cake"
+      - ten: "Bánh Sừng Bò Sốt Caramel"
+        gia: 45
+        ta: "Croissant with homemade caramel sauce"
+      - ten: "Bánh Cheese Chanh"
+        gia: 55
+        ta: "Lime cheese cake"
+
+- id: hc
+  nha: sincerely
+  hinh: { c: om, gap: nhay-mua }
+  nhom:
+    - in: "Phê Phin"
+      ten: "Phê phin"
+      id: phe-phin
+      mat: a
+      mon:
+      - ten: "Phê Phin Dẻ Dừa"
+        gia: 70
+        ta: "Buon-me-thuot Robusta, Pistachio, Coconut Ice Cream"
+      - ten: "Phê Phin Hạnh nhân"
+        gia: 68
+        ta: "Buon-me-thuot Robusta, Almond, Almond Tuile Cookies"
+    - in: "Cold Brew"
+      ten: "Cold brew"
+      id: cold-brew
+      mat: a
+      mon:
+      - ten: "Coldbrew Khế Vải"
+        gia: 70
+        ta: "Catimor Son La, Ethiopia Sidamo, Star Fruit, Lychee"
+      - ten: "Coldbrew Kem chanh vàng"
+        gia: 70
+        ta: "Catimor Son La, Ethiopia Sidamo, Lemon Creamy"
+      - ten: "Coldbrew Bưởi Hồng"
+        gia: 68
+        ta: "Catimor Son La, Ethiopia Sidamo, Pink Pomelo"
+      - ten: "Coldbrew Chanh Muối"
+        gia: 68
+        ta: "Catimor Son La, Ethiopia Sidamo, Salted Lime Seltzer"
+    - in: "Seasonal Special"
+      ten: "Theo mùa"
+      id: theo-mua
+      mat: a
+      mon:
+      - ten: "Đại Ngàn"
+        gia: 85
+        ta: "Pear, Pineapple, Lemon, Ginger, Rocket, Kale, Coconut Water"
+    - in: "Cacao Origin"
+      ten: "Cacao"
+      id: cacao
+      mat: a
+      mon:
+      - ten: "Rừng Thông"
+        gia: 75
+        ta: "Tay Nguyen Cacao, Mint, Milk"
+      - ten: "Bazan"
+        gia: 75
+        ta: "Tay Nguyen Cacao, Milk, Creamy"
+    - in: "Cold Brew Tea"
+      ten: "Trà cold brew"
+      id: tra-cold-brew
+      mat: b
+      mon:
+      - ten: "Thoang Thoảng cùng Quế Hoa"
+        gia: 70
+        ta: "Osmanthus Cold Brew Tea, Lemon, Lychee"
+      - ten: "Chua Thơm cùng Khế Cóc"
+        gia: 70
+        ta: "Jasmine Cold Brew Tea, Golden Ambarella, Star Fruit"
+      - ten: "Thanh Thanh cùng Ô Mai"
+        gia: 68
+        ta: "Earlgrey Cold Brew Tea, Pink Pomelo Puree, Salted Dried Apricot"
+      - ten: "Mơ Màng cùng Đào tươi"
+        gia: 68
+        ta: "Osmanthus Coldbrew Tea, Apricot, Peach"
+      - ten: "Đo Đỏ cùng Tằm Mâm Xôi"
+        gia: 68
+        ta: "Earlgrey Cold Brew Tea, Mulberry Syrup, Raspberry syrup"
+    - in: "Matcha & Houjicha"
+      ten: "Matcha & houjicha"
+      id: matcha-houjicha
+      mat: b
+      mon:
+      - ten: "Matcha Dưa Dịu Dàng"
+        gia: 80
+        ta: "Fuji Matcha, Cantaloupe, Lemon Creamy"
+      - ten: "Matcha Dừa Deo Dẻo"
+        gia: 75
+        ta: "Fuji Matcha Foam, Coconut Water, Jasmine Cold Brew Tea"
+      - ten: "Matcha Hạnh Nhân"
+        gia: 75
+        ta: "Fuji Matcha, Almond, Milk"
+      - ten: "Trà Rang Chuối Nướng"
+        gia: 75
+        ta: "Houjicha, Banana Puree, Milk"
+      - ten: "Trà Rang Sữa CaCao"
+        gia: 75
+        ta: "Houjicha, Cacao, Creamy"
+      - ten: "Trà Rang Sữa Latte"
+        gia: 70
+        ta: "Houjicha, Milk"
+    - in: "Heartwarming"
+      ten: "Ấm chén"
+      id: am-chen
+      mat: c
+      ghi_chu: "Có cồn, dành cho bạn từ 18 tuổi."
+      mon:
+      - ten: "Ấm Chén Mơ Màng"
+        gia: 230
+        ta: "Fermented Wine, Coldbrew Tea, Apricot, Peach"
+      - ten: "Ấm Chén Chanh Chảnh"
+        gia: 230
+        ta: "Fermented Wine, Coldbrew Tea, Star Fruit"
+      - ten: "Ấm Chén Mâm Mê"
+        gia: 230
+        ta: "Fermented Wine, Coldbrew Tea, Pink Pomelo, Raspberry"
+    - in: "Warm Hand"
+      ten: "Đồ ăn"
+      id: do-an
+      mat: c
+      mon:
+      - ten: "Bánh Sừng Bò nhồi Thịt Phô Mai"
+        gia: 79
+        ta: "Toasted Croissant, Cream Cheese, Slow-cooked Caramelized Onion, Jambon"
+      - ten: "Bánh Sừng Bò Sốt Chanh Vàng"
+        gia: 50
+        ta: "Croissant with Homemade Lemon Creamy Sauce"
+      - ten: "Cây Gậy Nóng Bỏng"
+        gia: 70
+        ta: "Hotstick with Chilli Sauce"
+      - ten: "Bánh Cheese Dâu Tằm"
+        gia: 60
+        ta: "Mulberry Cheese Cake"
+      - ten: "Bánh Cheese Chanh"
+        gia: 55
+        ta: "Lime Cheese Cake"
+      - ten: "Brownie Kem Dừa"
+        gia: 75
+        ta: "Brownie Cake, Coconut Ice Cream"

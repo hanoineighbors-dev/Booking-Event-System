@@ -1,0 +1,231 @@
+/* =====================================================================
+   menu.css: trang /menu/. Hai cách xem cùng một dữ liệu (_data/menu.yml):
+   - danh sách (.mlist): mặc định trên điện thoại
+   - bản giấy: tờ gấp ba và quyển đồ ăn, mặc định trên máy tính
+   html[data-xem="danh-sach" | "to-gap"] quyết định đang xem bản nào.
+   ===================================================================== */
+@font-face{ font-family:"Float"; src:url("/assets/menu/dfvn-float.ttf") format("truetype"); font-display:swap }
+.page-menu{
+  --charcoal:#1A1A18; --ink:#FAF7F2; --ink-soft:#C8BFAF; --gold:#D4B282;
+  --paper:#FFEBD7; --teal:#61C2A8; --red:#A51E24;
+  --gutter:clamp(16px, 4vw, 56px);
+  --p:clamp(250px, 28.5vw, 360px);   /* một cột của tờ gấp ba */
+  --h:calc(var(--p) * 2.12);          /* tỉ lệ bản in, JS nới ra khi menu dài hơn */
+  --ease:cubic-bezier(.62,.04,.24,1);
+  background:#1d1713; color:var(--ink);
+}
+.page-menu .site-footer{ margin-top:0 }
+
+/* ---------- đầu trang ---------- */
+.mhead{ text-align:center; padding:calc(var(--header-h) + 26px) var(--gutter) 24px }
+.mhead h1{ font:500 clamp(36px, 5.4vw, 68px)/1.05 var(--serif); margin:0; letter-spacing:-.015em }
+.mhead h1 em{ color:var(--gold) }
+
+/* ---------- chọn nhà, chọn nhóm món: dính trên cùng khi đọc danh sách ---------- */
+.mbar{ position:relative; z-index:20 }
+html[data-xem="danh-sach"] .mbar{ position:sticky; top:0; background:#1d1713 }
+.tabs{ display:flex; justify-content:center; gap:clamp(8px, 2.5vw, 34px); padding:0 var(--gutter) }
+.tab{ appearance:none; background:none; border:0; color:var(--ink-soft); cursor:pointer; padding:10px 4px; text-align:center; border-bottom:2px solid transparent; transition:color .3s, border-color .3s; font-family:var(--sans) }
+.tab b{ display:block; font:500 21px/1.15 var(--serif); color:var(--ink) }
+.tab span{ font-size:13px }
+.tab[aria-selected="true"]{ border-color:var(--gold) }
+.tab[aria-selected="true"] b{ font-style:italic; color:var(--gold) }
+.tab:focus-visible, .chips a:focus-visible, .swap:focus-visible, .ctl button:focus-visible{ outline:2px solid var(--gold); outline-offset:-3px }
+.chips{ background:#F7F1E7; border-bottom:1px solid #E6DDCF }
+.chips[hidden]{ display:none }
+.chips div{ position:relative; display:flex; gap:2px; overflow-x:auto; scrollbar-width:none; max-width:1000px; margin:0 auto; padding:0 30px 0 calc(var(--gutter) - 10px); -webkit-mask-image:linear-gradient(to left, transparent, #000 34px); mask-image:linear-gradient(to left, transparent, #000 34px) }
+.chips div::-webkit-scrollbar{ display:none }
+.chips a{ flex:none; color:#57524A; text-decoration:none; font-size:14.5px; font-weight:600; line-height:20px; padding:13px 10px 11px; border-bottom:2px solid transparent; white-space:nowrap }
+.chips a[aria-current]{ color:#1A1A18; border-color:#B85C38 }
+.swap{ display:block; margin:0 auto; appearance:none; background:none; border:0; color:var(--ink-soft); font:500 14px/20px var(--sans); cursor:pointer; text-decoration:underline; text-underline-offset:4px; padding:12px 16px }
+
+/* ---------- danh sách món ---------- */
+.mlist{ background:#F7F1E7; color:#1A1A18; padding:6px var(--gutter) 56px }
+.mlist > *{ max-width:680px; margin-left:auto; margin-right:auto }
+.mg{ padding-top:34px; scroll-margin-top:var(--bar, 108px) }
+.mg h3{ font:700 27px/1.15 var(--serif); margin:0 0 4px }
+.mg-note{ margin:0 0 4px; font-size:14px; color:#57524A }
+.mg ul{ list-style:none; margin:0; padding:0 }
+.mi{ display:flex; gap:14px; align-items:flex-start; padding:15px 0; border-bottom:1px solid #E3D8C6 }
+.mg li:last-child{ border-bottom:0 }
+.mi img{ flex:none; width:84px; height:84px; border-radius:12px; object-fit:cover; background:#FFFDF9 }
+.mi div{ flex:1; min-width:0; display:grid; grid-template-columns:1fr auto; column-gap:14px }
+.mi b{ display:block; font-weight:600; font-size:16.5px; line-height:1.35 }
+.mi span{ grid-column:1 / -1; font-size:14px; line-height:1.45; color:#57524A; margin-top:2px }
+.mi .phu{ color:#1A1A18; font-size:15px }
+.mi .nhan{ color:#A34D2C; font-weight:600; font-size:13px }
+.mi i{ grid-column:2; grid-row:1; font-style:normal; font-weight:600; font-size:16.5px; line-height:1.35; font-variant-numeric:tabular-nums }
+.mrules{ border-top:1px solid #E3D8C6; margin-top:22px; padding-top:26px; font-size:15px; color:#57524A }
+.mrules h3{ font:700 20px/1.2 var(--serif); color:#1A1A18; margin:0 0 8px }
+.mrules ul{ margin:0; padding-left:18px }
+.mrules li{ margin-bottom:4px }
+.mact{ display:flex; gap:10px; margin-top:26px }
+.mact .btn{ flex:1; justify-content:center; padding:15px 12px; width:auto }
+.mact .line{ border:1.5px solid #1A1A18; color:#1A1A18 }
+.mlist .swap{ color:#57524A; margin-top:16px }
+
+html[data-xem="danh-sach"] :is(.duo, .table, .btable, .bctl, .ctl, .other){ display:none !important }
+html[data-xem="to-gap"] :is(.mlist, .chips){ display:none }
+html[data-xem="danh-sach"] .swap-top{ display:none }
+
+@media (max-width:760px){
+  .mhead{ padding-top:calc(var(--header-h) + 14px); padding-bottom:14px }
+  .mhead h1{ font-size:34px }
+  .tabs{ gap:0; padding:0 8px }
+  .tab{ flex:1; padding:9px 2px 8px }
+  .tab b{ font-size:17.5px } .tab span{ font-size:12px }
+}
+@media (max-width:350px){ .tab b{ font-size:15px } .tab span{ font-size:11px } }
+@media (min-width:761px){
+  .mlist > *{ max-width:1000px }
+  .mg ul{ display:grid; grid-template-columns:1fr 1fr; column-gap:56px }
+  .mg li:nth-last-child(2):nth-child(odd){ border-bottom:0 }
+  .mact{ max-width:1000px } .mact .btn{ flex:none; padding:15px 26px }
+}
+
+.sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap }
+
+/* ---------- the table and the folded sheet ---------- */
+.table{ perspective:2600px; perspective-origin:50% 40%; display:flex; justify-content:center; padding:44px 0 28px }
+.sheet{ position:relative; flex:none; width:calc(var(--p) * 3); height:var(--h); transform-style:preserve-3d; transition:transform 1.1s var(--ease); cursor:pointer }
+.sheet[data-state="open"], .sheet[data-state="flip"]{ cursor:default }
+.sheet[data-state="flip"]{ transform:rotateY(180deg) }
+.sheet::before{ content:""; position:absolute; left:var(--p); width:var(--p); top:3%; bottom:-3%; background:rgba(0,0,0,.55); filter:blur(28px); transform:translateZ(-40px); transition:left 1s var(--ease), width 1s var(--ease) }
+.sheet[data-state="open"]::before, .sheet[data-state="flip"]::before{ left:0; width:calc(var(--p) * 3) }
+.sheet[data-state="flip"]::before{ transform:translateZ(40px) }
+.panel{ position:absolute; top:0; width:var(--p); height:100%; transform-style:preserve-3d; transition:transform 1s var(--ease) }
+.pa{ left:0; transform-origin:100% 50% }
+.pb{ left:var(--p) }
+.pc{ left:calc(var(--p) * 2); transform-origin:0 50% }
+/* roll fold: the right flap tucks in first, the left panel closes over it as the cover */
+.sheet[data-state="closed"] .pa{ transform:rotateY(180deg) translateZ(-2px) }
+.sheet[data-state="closed"] .pc, .sheet[data-state="half"] .pc{ transform:rotateY(-180deg) translateZ(-1px) }
+.face{ position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; display:flex; flex-direction:column; padding:calc(var(--p) * .085) calc(var(--p) * .075) calc(var(--p) * .07); overflow:hidden }
+.back{ transform:rotateY(180deg) }
+.cream{ background:var(--paper); color:var(--charcoal) }
+.teal{ background:var(--teal); color:var(--charcoal) }
+.cover, .addr, .flap{ background:var(--teal) url("/assets/menu/hoa-van.jpg") center / cover }
+/* paper: a soft crease where the folds were */
+.face::after{ content:""; position:absolute; inset:0; pointer-events:none }
+.pa .front::after{ background:linear-gradient(to left, rgba(60,30,10,.12), transparent 7%) }
+.pb .front::after{ background:linear-gradient(to right, rgba(60,30,10,.1), transparent 6%), linear-gradient(to left, rgba(60,30,10,.1), transparent 6%) }
+.pc .front::after{ background:linear-gradient(to right, rgba(0,40,30,.16), transparent 7%) }
+
+/* menu type, scaled with the panel like the print */
+.sec + .sec{ margin-top:calc(var(--p) * .05) }
+.sec h3{ font:400 calc(var(--p) * .108)/1 "Float", var(--sans); color:var(--red); text-align:center; margin:0 0 calc(var(--p) * .05) }
+.teal .sec h3{ color:var(--paper) }
+.sec ul{ list-style:none; margin:0; padding:0 }
+.sec li{ display:grid; grid-template-columns:1fr auto; align-items:baseline; column-gap:10px; margin-bottom:calc(var(--p) * .036) }
+.sec li b{ font:600 max(15px, calc(var(--p) * .05))/1.2 var(--sans) }
+.sec li i{ grid-column:2; grid-row:1; font:600 max(14px, calc(var(--p) * .046))/1.2 var(--sans); font-style:normal }
+.sec li span{ grid-column:1 / -1; font-size:max(12px, calc(var(--p) * .037)); line-height:1.35; color:rgba(26,26,24,.74); margin-top:2px }
+.sec .hc{ grid-column:1; justify-self:end; font-size:max(12px, calc(var(--p) * .036)); color:rgba(26,26,24,.7); letter-spacing:.1em; margin-left:auto; white-space:nowrap }
+.sec li:has(.hc){ grid-template-columns:auto 1fr auto }
+.sec li:has(.hc) b{ grid-column:1 } .sec li:has(.hc) .hc{ grid-column:2; grid-row:1 } .sec li:has(.hc) i{ grid-column:3 }
+.art{ display:block; margin:auto auto 0; padding-top:calc(var(--p) * .06); max-width:100%; height:auto }
+.art.bottom{ width:92% }
+.pc .art.bottom{ width:72% }
+
+/* outside faces */
+.cover{ align-items:center; justify-content:center; text-align:center }
+.cover-logo{ width:58%; height:auto }
+.cover-house{ margin:calc(var(--p) * .09) 0 0; font:400 calc(var(--p) * .075)/1 "Float", sans-serif; color:var(--paper) }
+.addr{ align-items:center; justify-content:center; text-align:center; color:var(--paper) }
+.addr-name{ font:400 calc(var(--p) * .11)/1 "Float", sans-serif; margin:0 0 14px }
+.addr-st{ font:600 15px/1.5 var(--sans); margin:0 0 18px }
+.addr a{ font:600 14px/1 var(--sans); text-decoration:none; border-bottom:1.5px solid currentColor; padding-bottom:3px; color:var(--paper) }
+.flap{ color:var(--paper) }
+.slogan{ width:86%; height:auto }
+.art.mid{ width:84%; margin:auto 0 }
+.rules{ font:600 max(11.5px, calc(var(--p) * .036))/1.55 var(--sans) }
+.rules-h{ font-weight:700; letter-spacing:.06em; margin:0 0 6px; font-size:max(13px, calc(var(--p) * .045)) }
+.rules p{ margin:0 }
+
+/* ---------- Big Hug: choose a book ---------- */
+.duo{ display:flex; justify-content:center; align-items:flex-end; gap:clamp(28px, 7vw, 110px); padding:52px var(--gutter) 40px }
+.duo[hidden]{ display:none }
+.pick{ appearance:none; background:none; border:0; padding:0; color:var(--ink); cursor:pointer; display:grid; justify-items:center; gap:4px; font:inherit; text-align:center }
+.pick-cv{ display:block; height:min(54svh, 440px); margin-bottom:20px; box-shadow:0 26px 50px rgba(0,0,0,.55), 0 3px 8px rgba(0,0,0,.4); transition:transform .45s var(--ease), box-shadow .45s }
+.pick:hover .pick-cv, .pick:focus-visible .pick-cv{ transform:translateY(-8px) rotate(0deg); box-shadow:0 34px 60px rgba(0,0,0,.6), 0 3px 8px rgba(0,0,0,.4) }
+.pick:focus-visible{ outline:none } .pick:focus-visible b{ text-decoration:underline; text-underline-offset:6px; text-decoration-color:var(--gold) }
+.cv-fold{ aspect-ratio:.471; background:var(--teal) url("/assets/menu/hoa-van.jpg") center / cover; display:grid; place-items:center; transform:rotate(-2.5deg) }
+.cv-fold img{ width:58%; height:auto }
+.cv-book{ aspect-ratio:.708; position:relative; border-radius:2px 5px 5px 2px; overflow:hidden; transform:rotate(2deg);
+  box-shadow:1px 1px 0 #6d161a, 2px 2px 0 #6d161a, 3px 3px 0 #5a1215, 4px 4px 0 #4a0e11, 0 26px 50px rgba(0,0,0,.55) }
+.cv-book img{ width:100%; height:100%; object-fit:cover; display:block; filter:saturate(.9) contrast(.97) }
+.cv-book::after, .cover-face::after{ content:""; position:absolute; inset:0; pointer-events:none; mix-blend-mode:multiply; opacity:.22;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .4 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(to right, rgba(0,0,0,.35), rgba(0,0,0,0) 5%, rgba(255,255,255,.06) 6.5%, rgba(0,0,0,0) 9%) }
+.pick b{ font:400 25px/1.1 "Playfair Display", serif }
+.pick > span:last-child{ color:var(--ink-soft); font-size:14px }
+.other{ display:block; margin:0 auto 22px; appearance:none; background:none; border:0; color:var(--ink-soft); font:500 14px var(--sans); cursor:pointer; text-decoration:underline; text-underline-offset:4px }
+.other[hidden]{ display:none }
+
+/* ---------- Big Hug: the hardcover food book ---------- */
+.page-menu{ --bw:clamp(240px, min(29vw, calc((100svh - 260px) * .708)), 430px) }
+.btable{ perspective:2600px; perspective-origin:50% 45%; display:flex; justify-content:center; padding:40px 0 26px }
+.btable[hidden], .bctl[hidden], [data-obj][hidden]{ display:none }
+.book{ position:relative; flex:none; width:calc(var(--bw) * 2); height:calc(var(--bw) / .708); transform-style:preserve-3d; transform-origin:75% 50%; transition:transform 1s var(--ease); cursor:pointer }
+.book[data-n="0"]{ transform:translateX(calc(var(--bw) * -.5)) }
+.book[data-n="0"].backside{ transform:translateX(calc(var(--bw) * -.5)) rotateY(180deg) }
+.book::before{ content:""; position:absolute; left:50%; width:var(--bw); top:4%; bottom:-3%; background:rgba(0,0,0,.6); filter:blur(30px); transform:translateZ(-60px); transition:left 1s var(--ease), width 1s var(--ease) }
+.book:not([data-n="0"])::before{ left:0; width:calc(var(--bw) * 2) }
+.book.backside::before{ transform:translateZ(60px) }
+.leaf, .base{ position:absolute; left:50%; transform-style:preserve-3d }
+.leaf{ top:1.3%; bottom:1.3%; width:calc(var(--bw) * .975); transform-origin:0 50%;
+  transform:rotateY(calc(var(--f, 0) * -180deg)) translateZ(var(--z, 0px)); transition:transform .95s var(--ease) }
+.leaf.board, .base{ top:0; bottom:0; width:var(--bw) }
+.base{ transform:translateZ(0) }
+.pg{ position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; background:#f3eee4 center / cover no-repeat }
+.pg.back{ transform:rotateY(180deg) }
+/* page curvature toward the spine */
+.pg::before{ content:""; position:absolute; inset:0; pointer-events:none }
+.leaf .front::before, .base .front::before{ background:linear-gradient(to right, rgba(40,20,5,.28), rgba(40,20,5,.06) 6%, transparent 14%) }
+.leaf .back::before{ background:linear-gradient(to left, rgba(40,20,5,.28), rgba(40,20,5,.06) 6%, transparent 14%) }
+/* boards: matte book cloth, no gloss; the inside carries the endpaper with the board showing round it */
+.cover-face{ border-radius:2px 5px 5px 2px; filter:saturate(.92) contrast(.97) }
+.leaf.board .cover-face{ box-shadow:1px 1px 0 #6d161a, 2px 2px 0 #6d161a, 3px 3px 0 #5a1215, 4px 4px 0 #4a0e11 }
+.inside{ background-color:#7c1a1e; background-size:97.5% 97.4%; background-position:left center }
+.leaf.board .inside{ background-position:right center }   /* this face is turned over: its right edge sits on the spine */
+.base .back.cover-face{ border-radius:5px 2px 2px 5px }
+
+.bctl{ display:flex; justify-content:center; gap:10px; padding:0 var(--gutter) 22px; flex-wrap:wrap }
+.bctl button{ appearance:none; cursor:pointer; font:600 15px/1 var(--sans); padding:13px 18px; border-radius:999px; border:1.5px solid rgba(212,178,130,.55); background:transparent; color:var(--ink) }
+.bctl button.pri{ background:var(--gold); color:var(--charcoal); border-color:var(--gold) }
+.bctl button:focus-visible{ outline:2px solid var(--gold); outline-offset:3px }
+.bctl button[hidden]{ display:none }
+/* reading a page up close */
+.zoom{ border:0; padding:0; max-width:none; max-height:none; width:100vw; height:100svh; background:rgba(14,11,9,.94); color:var(--ink) }
+.zoom::backdrop{ background:rgba(14,11,9,.8) }
+.zoom-in{ height:100%; overflow:auto; display:flex; gap:6px; justify-content:center; align-items:flex-start; padding:64px 16px 32px }
+.zoom-in img{ height:auto; width:min(46vw, 900px); display:block; box-shadow:0 10px 40px rgba(0,0,0,.6) }
+.zoom-x{ position:fixed; top:14px; right:16px; appearance:none; cursor:pointer; font:600 15px var(--sans); padding:11px 18px; border-radius:999px; border:1.5px solid rgba(212,178,130,.6); background:#1a1714; color:var(--ink) }
+
+/* ---------- controls ---------- */
+.ctl{ display:flex; justify-content:center; gap:12px; padding:0 var(--gutter) 46px; flex-wrap:wrap }
+.ctl button{ appearance:none; cursor:pointer; font:600 15px/1 var(--sans); padding:13px 20px; border-radius:999px; border:1.5px solid rgba(212,178,130,.55); background:transparent; color:var(--ink) }
+.ctl button.pri{ background:var(--gold); color:var(--charcoal); border-color:var(--gold) }
+.ctl button[hidden]{ display:none }
+.ctl[hidden]{ display:none }
+
+/* ---------- phones: the open menu is held close, one panel at a time ---------- */
+@media (max-width: 760px){
+  .page-menu{ --bw:min(84vw, 400px) }
+  .duo{ gap:22px; padding-top:40px }
+  .pick-cv{ height:min(40svh, 64vw) }
+  .pick b{ font-size:19px } .pick > span:last-child{ font-size:12px }
+  .btable{ justify-content:flex-start; overflow-x:hidden; padding:30px calc((100vw - var(--bw)) / 2) 22px; scrollbar-width:none }
+  .btable::-webkit-scrollbar{ display:none }
+  .btable.can-scroll{ overflow-x:auto }
+  .zoom-in{ flex-direction:column; align-items:center }
+  .zoom-in img{ width:100% }
+  .page-menu{ --p:min(84vw, 380px) }
+  .table{ justify-content:flex-start; overflow-x:hidden; scroll-snap-type:x mandatory; padding:36px calc((100vw - var(--p)) / 2) 24px; scrollbar-width:none; overscroll-behavior-x:contain }
+  .table::-webkit-scrollbar{ display:none }
+  .table.can-scroll{ overflow-x:auto }
+  .panel{ scroll-snap-align:center }
+}
+@media (prefers-reduced-motion: reduce){
+  .sheet, .panel, .sheet::before, .book, .leaf, .book::before{ transition-duration:.01s !important }
+}
