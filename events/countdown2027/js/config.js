@@ -15,7 +15,7 @@ window.CD_CONFIG = {
     where: 'Sincerely, Hanoi Neighbors',
     address: 'Tầng 6, 131 Hoàng Cầu, Hà Nội',
     mapUrl: 'https://www.google.com/maps/search/?api=1&query=Hanoi+Neighbors+131+Ho%C3%A0ng+C%E1%BA%A7u+H%C3%A0+N%E1%BB%99i',
-    fanpage: '' // link fanpage/Messenger để khách nhắn khi cần, để trống thì ẩn
+    fanpage: 'https://m.me/Hanoi.Neighbors' // link fanpage/Messenger để khách nhắn khi cần, để trống thì ẩn
   },
   // Chế độ thử dùng các số này. Bản thật đọc từ sheet "Cấu hình".
   // Mỗi gói có `seats` người; `pay` = số vé phải trả (còn lại nhà mời). Giá gói = pay × giá vé.

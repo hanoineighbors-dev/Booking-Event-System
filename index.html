@@ -1,4 +1,8 @@
-<!doctype html>
+---
+# Trang này tự mang khung riêng (không dùng _layouts/default.html), nhưng mục "Cuối tuần" đọc sự kiện từ _data/events.yml.
+layout: null
+---
+{% include events-split.html %}<!doctype html>
 <html lang="vi">
 <head>
 <meta charset="utf-8">
@@ -177,6 +181,7 @@ a{ color:inherit }
 
 /* event card (leg 6) */
 .evt{ display:grid; grid-template-columns:auto 1fr; gap:16px; align-items:center; margin-top:26px; padding:14px; border-radius:12px; background:rgba(26,26,24,.62); border:1px solid rgba(212,178,130,.28); max-width:440px }
+.evt[hidden]{ display:none } .evts{ display:grid; gap:12px; margin-top:26px } .evts .evt{ margin-top:0; text-decoration:none }
 .evt img{ width:74px; height:96px; object-fit:cover; border-radius:6px }
 .evt .tag{ font:500 11px/1 var(--sc-font-text); letter-spacing:.2em; text-transform:uppercase; color:var(--gold) }
 .evt b{ display:block; font:400 21px/1.2 var(--sc-font-display); margin:6px 0 4px }
@@ -202,7 +207,9 @@ a{ color:inherit }
   .bar{ padding:14px 16px }
   .bar__logo img{ height:26px }
   .bar__go{ font-size:13px; padding:9px 13px }
-  .bar__r{ gap:14px } .bar__menu{ font-size:13px }
+  .bar__r{ gap:12px } .bar__menu{ font-size:13px }
+  .evts{ gap:10px; margin-top:16px } .evts .evt{ padding:10px } .evts .evt img{ width:52px; height:66px } .evts .evt b{ font-size:18px } .evts .evt .tag{ letter-spacing:.06em; font-size:10.5px }
+  .s-dem .pin:nth-of-type(n+4){ display:none }
   .map{ top:auto; bottom:14px; right:16px; left:16px; transform:none; width:auto }
   .map svg{ display:none }
   .map ol{ display:flex; justify-content:space-between; gap:0 }
@@ -242,7 +249,7 @@ a{ color:inherit }
   .plate .st{ margin:0 } .plate .who{ margin:0 }
   .plate .go{ grid-column:3; grid-row:1 / span 2; border:0; margin:0; padding:0 }
   .plate .go span:first-child{ display:none }
-  .foot{ display:none }
+  .foot{ margin-top:16px; gap:8px 18px } .foot span{ display:none }
   .note{ font-size:18px }
 }
 
@@ -261,7 +268,7 @@ a{ color:inherit }
 
 <header class="bar">
   <a class="bar__logo" href="/" aria-label="Hanoi Neighbors, trang chủ"><img src="/assets/home/logo-trang.png" alt="Hanoi Neighbors" width="900" height="298"></a>
-  <nav class="bar__r" aria-label="Chính"><a class="bar__menu" href="/menu/">Menu</a><a class="bar__go" href="#ghe-choi" data-go="12.4">Ghé nhà hàng xóm</a></nav>
+  <nav class="bar__r" aria-label="Chính"><a class="bar__menu" href="/events/">Sự kiện</a><a class="bar__menu" href="/menu/">Menu</a><a class="bar__go" href="#ghe-choi" data-go="12.4">Ghé nhà hàng xóm</a></nav>
 </header>
 
 <nav class="map" aria-label="Bản đồ con ngõ">
@@ -344,10 +351,10 @@ a{ color:inherit }
       <div class="pl night"></div>
       <div class="pl pulse"></div>
       <figure class="pin photo" style="--w:19vw;--x:44vw;--y:7vh;--r:-5deg;--d:1"><img src="/assets/home/ev-tiec-do.jpg" alt="Đám đông nhảy dưới ánh đèn đỏ trong một đêm tiệc" loading="lazy" width="1000" height="750"></figure>
-      <figure class="pin" style="--w:12vw;--x:65vw;--y:17vh;--r:4deg;--d:1.3"><img src="/assets/home/poster-drag.webp" alt="Poster Dập Dìu Drag Brunch" loading="lazy"></figure>
+      <figure class="pin" style="--w:12vw;--x:65vw;--y:17vh;--r:4deg;--d:1.3"><img src="/events/jazzbenxom2026/assets/poster.webp" alt="Poster Jazz Bên Xóm, 24.12" loading="lazy"></figure>
       <figure class="pin photo" style="--w:17vw;--x:79vw;--y:5vh;--r:-2deg;--d:.8"><img src="/assets/home/ev-dong-vui.jpg" alt="Rất đông hàng xóm chụp chung một tấm ảnh dưới đèn hồng và lá cờ cầu vồng" loading="lazy" width="1100" height="825"></figure>
       <figure class="pin photo" style="--w:17vw;--x:45vw;--y:45vh;--r:3deg;--d:1.5"><img src="/assets/home/ev-acoustic.jpg" alt="Một ban nhạc acoustic chơi giữa vườn cây" loading="lazy" width="1000" height="666"></figure>
-      <figure class="pin" style="--w:11vw;--x:64vw;--y:50vh;--r:-3deg;--d:1.7"><img src="/assets/home/poster-halloween.webp" alt="Poster Back to the Rabbit Hole, Halloween House Party 2026" loading="lazy"></figure>
+      <figure class="pin" style="--w:11vw;--x:64vw;--y:50vh;--r:-3deg;--d:1.7"><img src="/events/countdown2027/assets/poster.webp" alt="Poster A Hug Through The Year, Countdown Party 2027" loading="lazy"></figure>
       <figure class="pin photo" style="--w:9vw;--x:67vw;--y:75vh;--r:5deg;--d:1.1"><img src="/assets/home/ev-chieu-phim.jpg" alt="Một buổi chiếu phim hoạt hình trên gác, khách ngồi tối trong phòng" loading="lazy" width="750" height="1000"></figure>
       <figure class="pin photo" style="--w:14vw;--x:78vw;--y:70vh;--r:-4deg;--d:1.9"><img src="/assets/home/ev-ban-dai.jpg" alt="Hàng xóm đứng quanh một chiếc bàn dài bày đồ ăn" loading="lazy" width="1000" height="667"></figure>
       <figure class="pin photo" style="--w:9vw;--x:56vw;--y:72vh;--r:2deg;--d:2.1"><img src="/assets/home/hx-cam-hoa.jpg" alt="Một bạn ngồi cắm hoa bên sofa trong buổi workshop" loading="lazy" width="750" height="1000"></figure>
@@ -433,10 +440,15 @@ a{ color:inherit }
     <section id="cuoi-tuan" class="blk lead mid" data-sc-copy data-sc-window="0.762 0.889 0.18 0.2">
       <h2 class="h2">Cuối tuần, nhà hàng xóm <em>không bao giờ buồn.</em></h2>
       <p class="p">Brunch, tiệc, và những đêm hơi điên một chút. Chọn một cánh cửa, rồi bước vào như về nhà.</p>
-      <a class="evt" href="/events/dragbrunch/">
-        <img src="/assets/home/poster-drag.webp" alt="" loading="lazy">
-        <div><span class="tag">Đặt chỗ theo buổi</span><b>Dập Dìu Drag Brunch</b><span>Big Hug, 8 Nguyễn Thiếp</span></div>
+      {%- comment %} Hai sự kiện sắp tới gần nhất; hết sự kiện một đêm thì còn lại loại theo buổi. Qua giờ `end`, thẻ tự ẩn (script cuối trang). {% endcomment %}
+      <div class="evts">
+      {%- for e in upcoming limit:2 %}{% assign loc = site.data.locations | where: "id", e.location | first %}
+      <a class="evt" href="{{ e.url }}"{% if e.end %} data-ends="{{ e.end | date_to_xmlschema }}"{% endif %}>
+        <img src="{{ e.poster }}" alt="" loading="lazy">
+        <div><span class="tag">{{ e.when }}</span><b>{{ e.title }}</b><span>{{ loc.short }}, {{ loc.street }} · {{ e.cta }}</span></div>
       </a>
+      {%- endfor %}
+      </div>
       <div class="row"><a class="lnk" href="/events/">Tất cả sự kiện</a></div>
     </section>
 
@@ -528,6 +540,9 @@ a{ color:inherit }
   function loop() { frame(); requestAnimationFrame(loop); }
   requestAnimationFrame(loop);
 
+
+  // sự kiện đã qua giờ kết thúc: ẩn thẻ
+  document.querySelectorAll('.evt[data-ends]').forEach(function (a) { if (Date.parse(a.getAttribute('data-ends')) < Date.now()) a.hidden = true; });
 
   // /#co-so (menu các trang khác) và /#ghe-choi: tới ba biển số nhà ở cuối trang
   function landOnHash() {

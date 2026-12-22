@@ -33,6 +33,7 @@ exclude:
   - Gemfile
   - Gemfile.lock
   - events/countdown2027/backend
+  - events/jazzbenxom2026/backend
 
 twitter:
   card: summary_large_image
@@ -51,6 +52,10 @@ defaults:
   - scope: { path: "events/countdown2027/ve.html" }
     values: { sitemap: false }
   - scope: { path: "events/countdown2027/checkin.html" }
+    values: { sitemap: false }
+  - scope: { path: "events/jazzbenxom2026/ve.html" }
+    values: { sitemap: false }
+  - scope: { path: "events/jazzbenxom2026/checkin.html" }
     values: { sitemap: false }
   - scope: { path: "event" }
     values: { sitemap: false }

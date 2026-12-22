@@ -123,16 +123,18 @@ img{max-width:100%;height:auto;display:block}
   :root{--header-h:76px}
   .wrap{padding:0 16px}
   .site-header .wrap{padding-top:16px;padding-bottom:16px;gap:8px}
-  .site-logo img{width:104px}
+  .site-logo img{width:92px}
   .site-header ul{gap:0}
-  .nav-link{padding:8px 10px;font-size:13.5px}
+  .nav-link{padding:8px 8px;font-size:13px}
+  .nav-link.cta{padding:8px 11px}
   .btn{width:100%;justify-content:center}
   .site-footer{margin-top:80px;padding-top:48px}
   .site-footer .wrap{grid-template-columns:1fr;gap:32px}
 }
-@media (max-width:360px){
-  .site-logo img{width:92px}
-  .nav-link{padding:7px 8px;font-size:13px}
+@media (max-width:374px){
+  .site-logo img{width:78px}
+  .nav-link{padding:7px 6px;font-size:12px}
+  .nav-link.cta{padding:7px 9px}
 }
 @media (prefers-reduced-motion:reduce){
   *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
