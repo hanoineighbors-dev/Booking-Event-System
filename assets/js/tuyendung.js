@@ -23,7 +23,7 @@ function imgAlt(key){ return IMAGES[key]; }
    NỘI DUNG 6 VỊ TRÍ (giữ nguyên văn từ các trang Gamma)
    t = tiêu đề mục, d = nội dung (cho phép <b> để in đậm)
    ===================================================================== */
-var PLACES = ["114 Tuệ Tĩnh, Hai Bà Trưng, Hà Nội", "8 Nguyễn Thiếp, Ba Đình, Hà Nội"];
+var PLACES = ["114 Tuệ Tĩnh, Hai Bà Trưng, Hà Nội", "8 Nguyễn Thiếp, Ba Đình, Hà Nội", "Tầng 6, 131 Hoàng Cầu, Đống Đa, Hà Nội"];
 var WHY_PHOTOS = ["bar_crowd", "serving_sofa"];
 
 var JOBS = [
