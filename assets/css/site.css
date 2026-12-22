@@ -143,8 +143,7 @@ img{max-width:100%;height:auto;display:block}
   .nav-link.cta{margin-left:0}
 }
 @media (max-width:349px){
-  .site-header .wrap{gap:6px}
-  .site-logo img{width:64px}
+  .nav-link.lang{display:none} /* hết chỗ, đổi tiếng ở chân trang */
 }
 @media (prefers-reduced-motion:reduce){
   *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
