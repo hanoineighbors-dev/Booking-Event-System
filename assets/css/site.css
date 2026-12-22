@@ -9,7 +9,7 @@
   --moss:#5C6B4A; --stone:#C8BFAF; --paper:#FFFDF9; --ink-soft:#57524A; --line:#E6DDCF;
   --tint-gold:#F4EADB; --tint-moss:#E7EADF; --tint-terra:#F5E3DA;
   --serif:"Playfair Display", Georgia, "Times New Roman", serif;
-  --sans:"Be Vietnam Pro", "Segoe UI", Roboto, Arial, sans-serif;
+  --sans:"Montserrat", "Segoe UI", Roboto, Arial, sans-serif;
   --header-h:92px;
 }
 *{box-sizing:border-box}
@@ -34,6 +34,7 @@ img{max-width:100%;height:auto;display:block}
 .nav-link.cta{background:var(--cream);color:var(--charcoal);font-weight:600}
 .nav-link.cta:hover{background:var(--gold)}
 .nav-link.cta[aria-current="page"]{background:var(--gold);box-shadow:none}
+.nav-link.cta svg{display:none}
 
 /* ---------- Tiêu đề mục ---------- */
 .kicker{display:flex;align-items:baseline;gap:14px;margin:0 0 10px}
@@ -101,6 +102,8 @@ img{max-width:100%;height:auto;display:block}
 .sf-social{display:flex;gap:16px;margin:18px 0 0;font-size:14.5px;font-weight:600}
 .sf-h{font-size:12.5px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin:6px 0 14px}
 .sf-list{list-style:none;margin:0;padding:0;display:grid;gap:9px;font-size:15px}
+.sf-tel{display:block;color:var(--gold)!important;font-weight:600}
+.sf-hours{margin:16px 0 0;font-size:14.5px}
 .sf-list b{color:var(--cream);font-weight:600}
 .sf-copy{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.1);padding-top:22px;margin:6px 0 0;font-size:13px;color:#9C958A}
 
@@ -125,16 +128,17 @@ img{max-width:100%;height:auto;display:block}
   .site-header .wrap{padding-top:16px;padding-bottom:16px;gap:8px}
   .site-logo img{width:92px}
   .site-header ul{gap:0}
-  .nav-link{padding:8px 8px;font-size:13px}
-  .nav-link.cta{padding:8px 11px}
+  .nav-link{padding:12px 7px;font-size:13px}
+  .nav-link.cta{padding:0;width:44px;height:44px;display:grid;place-items:center;margin-left:4px}
+  .nav-link.cta svg{display:block}
+  .nav-link.cta span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   .btn{width:100%;justify-content:center}
   .site-footer{margin-top:80px;padding-top:48px}
   .site-footer .wrap{grid-template-columns:1fr;gap:32px}
 }
 @media (max-width:374px){
   .site-logo img{width:78px}
-  .nav-link{padding:7px 6px;font-size:12px}
-  .nav-link.cta{padding:7px 9px}
+  .nav-link{padding:12px 5px;font-size:12px}
 }
 @media (prefers-reduced-motion:reduce){
   *{transition:none!important;animation:none!important;scroll-behavior:auto!important}

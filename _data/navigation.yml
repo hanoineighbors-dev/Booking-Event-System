@@ -1,11 +1,16 @@
 # Menu trên cùng (và chân trang) của mọi trang chính.
-# Thêm một mục mới = thêm một dòng. `cta: true` hiện thành nút nổi bật.
-- title: Sự kiện
-  url: /events/
-- title: Cơ sở
-  url: /#co-so
+# Thêm một mục mới = thêm một dòng.
+#   cta: true          hiện thành nút nổi bật (trên điện thoại thu lại thành nút tròn)
+#   footer_only: true  chỉ hiện ở chân trang
+- title: Ba căn nhà
+  url: /#ba-can-nha
 - title: Menu
   url: /menu/
+- title: Sự kiện
+  url: /events/
+- title: Nhắn cho Xóm
+  url: https://m.me/Hanoi.Neighbors
+  cta: true
 - title: Tuyển dụng
   url: /tuyendung/
-  cta: true
+  footer_only: true

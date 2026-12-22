@@ -4,11 +4,12 @@
     <a class="site-logo" href="{{ '/' | relative_url }}" aria-label="Hanoi Neighbors - Trang chủ"><img src="{{ '/images/logo-white-ngang.png' | relative_url }}" alt="Hanoi Neighbors" width="760" height="252"></a>
     <nav aria-label="Menu chính">
       <ul>
-        {%- for item in site.data.navigation %}
+        {%- for item in site.data.navigation %}{% unless item.footer_only %}
         {%- assign len = item.url | size %}
         {%- assign head = page.url | slice: 0, len %}
-        <li><a class="nav-link{% if item.cta %} cta{% endif %}" href="{{ item.url | relative_url }}"{% if head == item.url %} aria-current="page"{% endif %}>{{ item.title }}</a></li>
-        {%- endfor %}
+        {%- assign first4 = item.url | slice: 0, 4 %}
+        <li><a class="nav-link{% if item.cta %} cta{% endif %}" href="{% if first4 == 'http' %}{{ item.url }}" target="_blank" rel="noopener{% else %}{{ item.url | relative_url }}{% endif %}"{% if head == item.url %} aria-current="page"{% endif %}>{% if item.cta %}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5c-5 0-9 3.5-9 8 0 2.5 1.2 4.7 3.2 6.1V21l3.1-1.7c.9.2 1.8.3 2.7.3 5 0 9-3.5 9-8.1s-4-8-9-8z"/></svg><span>{{ item.title }}</span>{% else %}{{ item.title }}{% endif %}</a></li>
+        {%- endunless %}{% endfor %}
       </ul>
     </nav>
   </div>

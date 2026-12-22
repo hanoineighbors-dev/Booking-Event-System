@@ -26,8 +26,8 @@
   /* ---------- 2. Sự kiện đã qua ----------
      Trang được build lúc có thay đổi, nên sự kiện kết thúc sau lần build cuối
      vẫn nằm ở "Sắp diễn ra". Đoạn này sửa lại theo giờ thật của khách.
-     <div data-ev-list="upcoming" data-on-past="move|mark">  danh sách sắp diễn ra
-                                     (move: chuyển sang danh sách đã diễn ra; mark: đánh dấu, để nguyên chỗ)
+     <div data-ev-list="upcoming" data-on-past="move|mark|hide">  danh sách sắp diễn ra
+                                     (hide: bỏ thẻ đi, dùng ở trang chủ; move: chuyển sang danh sách đã diễn ra; mark: đánh dấu, để nguyên chỗ)
      <div data-ev-list="past">                               danh sách đã diễn ra
      <p data-ev-empty>                                        hiện khi hết sự kiện sắp diễn ra */
   function markPast(card) {
@@ -47,6 +47,7 @@
       var end = Date.parse(card.getAttribute("data-ends"));
       if (isNaN(end) || end > now) return;
       markPast(card);
+      if (mode === "hide") { card.remove(); return; }
       if (mode === "move" && pastList) pastList.insertBefore(card, pastList.firstChild);
     });
     var empty = list.parentNode.querySelector("[data-ev-empty]");

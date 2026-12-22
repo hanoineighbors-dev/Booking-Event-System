@@ -14,19 +14,20 @@
       {%- endif %}
     </div>
     <div class="sf-col">
-      <h2 class="sf-h">Cơ sở</h2>
+      <h2 class="sf-h">Ba căn nhà</h2>
       <ul class="sf-list">
         {%- for loc in site.data.locations %}
-        <li><a href="{{ loc.map }}" target="_blank" rel="noopener"><b>{{ loc.short }}</b> · {{ loc.street }}{% if loc.district != "" %}, {{ loc.district }}{% endif %}</a></li>
+        <li><a href="{{ loc.map }}" target="_blank" rel="noopener"><b>{{ loc.short }}</b> · {% if loc.floor %}{{ loc.floor }}, {% endif %}{{ loc.street }}{% if loc.district != "" %}, {{ loc.district }}{% endif %}</a><a class="sf-tel" href="tel:{{ loc.phone | remove: ' ' }}">{{ loc.phone }}</a></li>
         {%- endfor %}
       </ul>
+      <p class="sf-hours">Mở cửa {{ site.hours }}, kể cả Lễ Tết.</p>
     </div>
     <nav class="sf-col" aria-label="Liên kết cuối trang">
       <h2 class="sf-h">Khám phá</h2>
       <ul class="sf-list">
         <li><a href="{{ '/' | relative_url }}">Trang chủ</a></li>
         {%- for item in site.data.navigation %}
-        <li><a href="{{ item.url | relative_url }}">{{ item.title }}</a></li>
+        {% assign first4 = item.url | slice: 0, 4 %}<li><a href="{% if first4 == 'http' %}{{ item.url }}" target="_blank" rel="noopener{% else %}{{ item.url | relative_url }}{% endif %}">{{ item.title }}</a></li>
         {%- endfor %}
       </ul>
     </nav>

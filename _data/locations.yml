@@ -1,4 +1,5 @@
 # Các cơ sở Hanoi Neighbors. Trang chủ, chân trang và thẻ sự kiện đều đọc từ đây.
+# Giờ mở cửa, hotline, gửi xe lấy từ "Bảng trả lời chuẩn online" trên Drive (bản 08/12/2026). Bảng đó đổi thì sửa theo ở đây.
 # Mở cơ sở mới = thêm một mục. `id` dùng để sự kiện trỏ tới (events.yml -> location).
 - id: warm-hands
   name: Hanoi Neighbors Warm Hands
@@ -7,6 +8,14 @@
   street: 114 Tuệ Tĩnh
   district: Hai Bà Trưng
   map: https://www.google.com/maps/search/?api=1&query=Hanoi+Neighbors+114+Tu%E1%BB%87+T%C4%A9nh+Hai+B%C3%A0+Tr%C6%B0ng+H%C3%A0+N%E1%BB%99i
+  phone: "024 3822 5575"
+  menu: /menu/#tt
+  photo: /assets/home/wh.jpg
+  photo_position: 50% 60%
+  photo_alt: Hai bạn ngồi thả lỏng trên sofa ở Warm Hands
+  about: "Ba tầng nhỏ và ấm. Có chỗ ngồi ngay trước cửa, có cả tầng thượng."
+  parking_bike: "Bãi đối diện 25 Nguyễn Đình Chiểu, bên trái cổng Công viên Thống Nhất. Mang hoá đơn của nhà, vé còn 5k."
+  parking_car: "Trước 19h gửi ở Công viên Thống Nhất, sau 19h gửi ở phố Thể Giao."
 
 - id: big-hug
   name: Hanoi Neighbors Big Hug
@@ -15,11 +24,28 @@
   street: 8 Nguyễn Thiếp
   district: Ba Đình
   map: https://www.google.com/maps/search/?api=1&query=Hanoi+Neighbors+8+Nguy%E1%BB%85n+Thi%E1%BA%BFp+Ba+%C4%90%C3%ACnh+H%C3%A0+N%E1%BB%99i
+  phone: "039 808 8234"
+  menu: /menu/#nt
+  photo: /assets/home/bh.jpg
+  photo_position: 50% 40%
+  photo_alt: Sân lát gạch bông và sofa xanh ở Big Hug
+  about: "Rộng, nhiều chỗ ngồi, có sân gạch bông. Bếp nấu món no: brunch, pasta, burger."
+  parking_bike: "Miễn phí, ngay đối diện nhà. Bạn mang theo hoá đơn khi ra về."
+  parking_car: "22 Nguyễn Trung Trực, cách nhà khoảng 100m."
 
 - id: sincerely
   name: Sincerely, Hanoi Neighbors
   title_html: Sincerely,<br>Hanoi Neighbors
   short: Sincerely
+  floor: Tầng 6
   street: 131 Hoàng Cầu
-  district: ""
+  district: Đống Đa
   map: https://www.google.com/maps/search/?api=1&query=Hanoi+Neighbors+131+Ho%C3%A0ng+C%E1%BA%A7u+H%C3%A0+N%E1%BB%99i
+  phone: "094 861 8228"
+  menu: /menu/#hc
+  photo: /assets/home/sc.jpg
+  photo_position: 50% 50%
+  photo_alt: Hiên nhà mái vòm và sân gạch đỏ ở Sincerely
+  about: "Nhà ba gian khung gỗ lim trên tầng 6, sân gạch đỏ nhìn ra hồ Hoàng Cầu. Thỉnh thoảng có tàu điện chạy qua."
+  parking_bike: "Hầm gửi xe của toà nhà, rồi đi thang máy lên tầng 6."
+  parking_car: "Theo hướng dẫn của bảo vệ toà nhà."

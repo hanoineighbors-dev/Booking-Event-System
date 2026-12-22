@@ -4,6 +4,7 @@
 
 title: Hanoi Neighbors
 tagline: Tự nhiên như ở nhà
+tagline: Tự nhiên như ở nhà
 description: >-
   Hanoi Neighbors không chỉ là quán cà phê - đó là những "hood" nhỏ giữa lòng Hà Nội,
   nơi tụi mình tin vào sự tử tế, chân thành và những cuộc gặp gỡ đáng nhớ.
@@ -18,13 +19,16 @@ logo: /images/logo-doc.png
 
 # Mạng xã hội: điền link vào là tự hiện ở chân trang (để trống thì ẩn)
 social:
-  facebook: ""
-  instagram: ""
+  facebook: https://www.facebook.com/Hanoi.Neighbors
+  instagram: https://www.instagram.com/hanoi.neighbors/
   tiktok: ""
 
 plugins:
   - jekyll-sitemap
   - jekyll-seo-tag
+
+# Giờ mở cửa chung của ba nhà
+hours: 8:30 đến 0:00 mỗi ngày
 
 # Không đưa lên site
 exclude:
