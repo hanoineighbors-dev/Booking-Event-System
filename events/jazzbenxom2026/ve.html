@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vé · Jazz Bên Xóm · Hanoi Neighbors</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1a110c">
+<link rel="icon" type="image/png" href="/images/logo-doc.png">
+<link rel="stylesheet" href="css/jazz.css?v=20261222c">
+<style>
+body{min-height:100svh;padding:28px 16px 48px;background:linear-gradient(rgba(26,17,12,.55),var(--dark)),url(assets/phong-khach.jpg) 60% 0/cover}
+.ve{max-width:420px;margin:0 auto;text-align:center}
+.card{background:#fff;color:var(--ink);padding:0 22px 24px}
+.card .hd{background:var(--dark2);margin:0 -22px;padding:26px 30px 22px}
+.nm{font:400 30px/1.15 var(--disp);margin-top:22px;overflow-wrap:anywhere}
+canvas{width:min(250px,80%);height:auto;display:block;margin:8px auto 0;image-rendering:pixelated}
+.inc{margin-top:10px;font-size:15px}
+.off canvas{opacity:.15}
+.st{margin-top:12px;padding:10px;font-weight:700;background:var(--green)}
+.off .st{background:#e4dbcf}
+.info{margin:20px 0;color:#fff;font-weight:600}
+.info p+p{margin-top:8px}
+.ve .btn{margin-top:10px}.ve .btn.ghost{color:#fff;box-shadow:inset 0 0 0 2px #fff}
+.ve>.txt{margin-top:60px}
+</style>
+</head>
+<body>
+<main class="ve" id="out"><p class="txt">Đang tìm vé của bạn…</p></main>
+<script src="js/config.js?v=20261222c"></script>
+<script src="js/api.js?v=20261222c"></script>
+<script src="js/vendor/qrcode.js"></script>
+<script>
+(function(){
+'use strict';
+var out=document.getElementById('out'),t=new URLSearchParams(location.search).get('t')||'',E=JZ_CONFIG.EVENT;
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function msg(m){out.innerHTML='<p class="txt">'+esc(m)+'</p>'}
+function drawQr(cv,text,size){
+  var qr=qrcode(0,'M');qr.addData(text);qr.make();var n=qr.getModuleCount(),q=2,cell=Math.floor(size/(n+q*2)),c=cv.getContext('2d');
+  cv.width=cv.height=cell*(n+q*2);c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.fillStyle='#1a110c';
+  for(var r=0;r<n;r++)for(var k=0;k<n;k++)if(qr.isDark(r,k))c.fillRect((k+q)*cell,(r+q)*cell,cell,cell);
+  return cv;
+}
+if(!t)return msg('Đường link vé chưa đúng. Bạn mở lại từ email hoặc trang đặt vé giúp nhé.');
+JZ_API.get({action:'ticket',t:t}).then(function(r){
+  if(!r||!r.ok)return msg((r&&r.error)||'Không tìm thấy vé');
+  var k=r.ticket,ok=k.status==='Hợp lệ';
+  out.innerHTML='<div class="card'+(ok?'':' off')+'"><div class="hd"><img src="assets/jazz-ben-xom.svg" alt="Jazz Bên Xóm" width="262" height="102"></div>'+
+    '<p class="nm">'+esc(k.name)+'</p><canvas id="qr" role="img" aria-label="Mã QR vé '+esc(k.id)+'"></canvas><p>'+esc(k.id)+'</p><p class="inc">Gồm 1 ly vang nhỏ nếm thử'+(k.wine?'<br><b>Đã đặt trước '+k.wine+' ly vang nóng đầy</b>':'')+'</p>'+
+    '<p class="st">'+(ok?'Đưa mã này cho hàng xóm ở cửa':k.status==='Đã dùng'?'Vé đã vào cửa lúc '+esc(k.checkinAt):'Vé đã bị huỷ')+'</p></div>'+
+    '<div class="info"><p>'+esc(E.whenText)+'</p><p><a href="'+esc(E.mapUrl)+'" target="_blank" rel="noopener">'+esc(E.where+' · '+E.address)+'</a></p></div>'+
+    (ok?'<button class="btn wide" id="save" type="button">Lưu ảnh vé</button>'+(navigator.share?'<button class="btn ghost wide" id="share" type="button">Gửi vé cho người đi cùng</button>':''):'');
+  drawQr(document.getElementById('qr'),'JZ24:'+k.token,480);
+  if(!ok)return;
+  document.getElementById('save').addEventListener('click',function(){saveImg(k)});
+  var sh=document.getElementById('share');
+  if(sh)sh.addEventListener('click',function(){navigator.share({title:'Vé Jazz Bên Xóm',text:'Vé đêm jazz 24.12 ở Hanoi Neighbors của bạn đây',url:location.href}).catch(function(){})});
+}).catch(function(){msg('Mạng chập chờn, bạn tải lại trang giúp nhé.')});
+
+function saveImg(k){
+  var W=1080,H=1500,c=document.createElement('canvas'),x=c.getContext('2d'),im=new Image();c.width=W;c.height=H;
+  im.onload=function(){document.fonts.ready.then(function(){
+    x.fillStyle='#2a1b12';x.fillRect(0,0,W,H);x.drawImage(im,190,80,700,700*im.height/im.width);
+    x.fillStyle='#fff';x.fillRect(120,410,840,800);x.textAlign='center';
+    x.fillStyle='#1a110c';x.font='60px Float, sans-serif';x.fillText(k.name,W/2,510,780);
+    x.drawImage(drawQr(document.createElement('canvas'),'JZ24:'+k.token,580),W/2-280,540,560,560);
+    x.font='600 34px Montserrat, sans-serif';x.fillText(k.id,W/2,1136);x.font='500 30px Montserrat, sans-serif';x.fillText(k.wine?'Gồm 1 ly nếm thử + '+k.wine+' ly vang nóng đầy':'Gồm 1 ly vang nhỏ nếm thử',W/2,1182);
+    x.fillStyle='#fff';x.font='600 36px Montserrat, sans-serif';x.fillText(E.whenText,W/2,1310,960);x.font='500 30px Montserrat, sans-serif';x.fillText(E.where,W/2,1370);x.fillText(E.address,W/2,1416);
+    c.toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=k.id+'.png';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)},'image/png');
+  })};
+  im.src='assets/jazz-ben-xom.webp';
+}
+})();
+</script>
+</body>
+</html>
