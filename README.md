@@ -33,6 +33,7 @@ assets/js/tuyendung.js  Dữ liệu vị trí và form tuyển dụng
 images/               Ảnh dùng chung
 events/<slug>/        Trang riêng của từng sự kiện (tự mang giao diện của mình)
 event/                Chuyển hướng link cũ /event → /events/dragbrunch/
+jazzbenxom2026/       Link ngắn, chuyển hướng → /events/jazzbenxom2026/
 ```
 
 File **có** phần `---` ở đầu (front matter) sẽ được Jekyll ghép vào khung chung. File **không có** phần đó (như các trang trong `events/<slug>/`) được giữ nguyên, không bị đụng tới.
