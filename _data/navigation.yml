@@ -20,6 +20,11 @@
   cta: true
   en: Message us
   url_en: https://m.me/Hanoi.Neighbors
+- title: Viết thư cho Nhà
+  url: /thu/
+  footer_only: true
+  en: Write us a letter
+  url_en: /en/letter/
 - title: Tuyển dụng
   url: /tuyendung/
   footer_only: true

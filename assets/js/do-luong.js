@@ -85,6 +85,7 @@
   }, true);
 
   document.addEventListener("hnb:job-apply", function () { track("job_apply"); });
+  document.addEventListener("hnb:thu", function () { track("letter_sent"); });
   document.addEventListener("hnb:bao-minh", function () { track("sign_up", "CompleteRegistration", { method: "bao_minh" }); });
 
   function ask() {

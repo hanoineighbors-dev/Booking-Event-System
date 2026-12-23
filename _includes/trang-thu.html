@@ -1,0 +1,78 @@
+{%- assign lang = page.lang | default: "vi" -%}{%- assign L = site.data.chu[lang] -%}{%- assign T = L.thu -%}
+<section class="thu" data-thu data-trang="{% if lang == 'en' %}Tiếng Anh{% else %}Tiếng Việt{% endif %}">
+  <div class="thu-canh">{% include canh-cua-nha.html %}</div>
+
+  <div class="wrap thu-viet" data-buoc="viet">
+    <div class="thu-dau">
+      <h1>{{ T.h1 }}</h1>
+      <p>{{ T.lead }}</p>
+    </div>
+    <!-- Không có JavaScript thì form vẫn gửi thẳng được vào Google Form của Nhà. Tên các ô (entry.*) là mã câu hỏi trong form đó, đừng đổi. -->
+    <form class="giay" action="https://docs.google.com/forms/d/e/1FAIpQLSeCI9PirBzQA7S8gxZE5VndyoLl1Y4ieuQp_5WTVepK76n0mg/formResponse" method="post" target="_blank" novalidate>
+      <p class="giay-ngay"><span data-ngay>{{ T.ha_noi }}</span></p>
+      <fieldset class="tem-chon" aria-describedby="loiTem">
+        <legend>{{ T.chon_tem }}</legend>
+        <div class="tem-hang">
+          {%- for loc in site.data.locations %}
+          <label class="tem-o"><input type="radio" name="entry.27783590" value="{{ loc.short }} - {{ loc.street }}" data-nha="{{ loc.id }}" data-ten="{{ loc.short }}" data-pho="{{ loc.street }}" required>
+            <span class="tem"><img src="{{ '/assets/thu/tem-' | append: loc.id | append: '.webp' | relative_url }}" alt="" width="240" height="300"><b>{{ loc.street | split: ' ' | first }}</b></span>
+            <span class="tem-ten"><strong>{{ loc.short }}</strong><small>{{ loc.street }}</small></span></label>
+          {%- endfor %}
+        </div>
+        <p class="loi" id="loiTem" role="alert"></p>
+      </fieldset>
+      <p class="giay-chao"><label for="thuNoiDung">{{ T.chao }}</label></p>
+      <textarea id="thuNoiDung" name="entry.1763750186" rows="7" maxlength="4000" placeholder="{{ T.goi_y }}" aria-describedby="loiThu" required></textarea>
+      <p class="loi" id="loiThu" role="alert"></p>
+      <fieldset class="hom-ay">
+        <legend>{{ T.hom_ay }}</legend>
+        {%- for c in T.cam_giac %}
+        <label><input type="radio" name="entry.69624864" value="{{ c.gui }}"><span>{{ c.chu }}<svg viewBox="0 0 120 44" preserveAspectRatio="none" aria-hidden="true"><path d="M70 5C34 1 5 9 4 23S38 42 68 40 117 32 116 20 82 3 46 7" pathLength="100"/></svg></span></label>
+        {%- endfor %}
+      </fieldset>
+      <div class="ky"><label for="thuTen">{{ T.ky }}</label><input id="thuTen" name="entry.509406807" maxlength="80" autocomplete="name" placeholder="{{ T.ky_goi_y }}"></div>
+      <div class="tb"><label for="thuLienHe">{{ T.tb }}</label><input id="thuLienHe" name="entry.460200828" maxlength="120" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="{{ T.tb_goi_y }}" aria-describedby="loiLh"><p class="loi" id="loiLh" role="alert"></p></div>
+      <input type="hidden" name="entry.1081530468" value="{% if lang == 'en' %}Tiếng Anh{% else %}Tiếng Việt{% endif %}">
+      <input type="hidden" name="entry.1856124593" value="{{ T.dong_y | escape }}">
+      <input class="bay" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn primary" type="submit">{{ T.gap }}</button>
+      <noscript><p class="dong-y">{{ T.dong_y }}</p></noscript>
+    </form>
+  </div>
+
+  <div class="thu-gui" data-buoc="gui" hidden>
+    <div class="thu-tay">
+      <h2 tabindex="-1">{{ T.gui_h }}</h2>
+      <div class="cho-thu"></div>
+      <div class="thu-nut">
+        <button class="btn gold" type="button" data-bo>{{ T.bo }}</button>
+        <button class="btn ghost" type="button" data-viet-tiep>{{ T.viet_tiep }}</button>
+      </div>
+      <p class="loi" id="loiGui" role="alert"></p>
+      <p class="dong-y">{{ T.dong_y }}</p>
+    </div>
+  </div>
+
+  <div class="thu-gui" data-buoc="xong" hidden>
+    <div class="thu-tay">
+      <h2 tabindex="-1" role="status">{{ T.xong_h }}</h2>
+      <p class="xong-p" data-xong></p>
+      <div class="thu-nut">
+        <a class="btn gold" href="{{ L.goc | append: '/' | relative_url }}">{{ T.ve_nha }}</a>
+        <button class="btn ghost" type="button" data-la-khac>{{ T.la_khac }}</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- phong bì: nằm trên cùng để bay từ tay khách vào hòm -->
+  <div class="phong-bi" hidden>
+    <div class="pb-sau"></div><div class="pb-truoc"></div><div class="pb-nap"></div>
+    <div class="pb-mat">
+      <p class="pb-tu"><small>{{ T.nguoi_gui }}</small><span data-pb-tu></span></p>
+      <p class="pb-den"><small>{{ T.kinh_gui }}</small><span data-pb-den></span><i data-pb-pho></i></p>
+      <span class="tem pb-tem"><img alt="" width="240" height="300"><b></b></span>
+    </div>
+  </div>
+
+  <script type="application/json" data-chu>{{ T.js | jsonify }}</script>
+</section>

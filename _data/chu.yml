@@ -60,6 +60,46 @@ vi:
   ba_can_nha: Ba căn nhà
   kham_pha: Khám phá
   cookie: Tuỳ chọn cookie
+  thu:
+    h1: Viết cho Nhà <em>một lá thư</em>
+    lead: Hôm ấy bạn ngồi góc nào, uống gì, có gì vui hay còn thiếu điều chi? Bạn cứ kể, chúng mình đọc từng lá.
+    ha_noi: Hà Nội
+    chon_tem: Bạn vừa ghé nhà nào? Dán giúp một con tem.
+    chao: Thân gửi Nhà,
+    goi_y: Hôm ấy mình ghé...
+    hom_ay: "Hôm ấy với mình là một ngày:"
+    # `gui` là chữ ghi vào Sheet, giữ giống nhau ở hai bản
+    cam_giac:
+      - { chu: ấm lòng, gui: Ấm lòng }
+      - { chu: bình thường, gui: Bình thường }
+      - { chu: chưa vui, gui: Chưa vui }
+    ky: Ký tên,
+    ky_goi_y: một người hàng xóm
+    tb: "T.B. Nếu muốn Nhà hồi âm, bạn để lại số Zalo hoặc email:"
+    tb_goi_y: không bắt buộc
+    gap: Gấp thư lại
+    gui_h: Hòm thư ở ngay trước cửa
+    bo: Bỏ vào hòm thư
+    viet_tiep: Mở ra viết tiếp
+    dong_y: Bỏ thư vào hòm là bạn đồng ý cho Hanoi Neighbors giữ lá thư cùng tên và liên hệ bạn để lại (nếu có), chỉ để đọc góp ý và hồi âm.
+    xong_h: Thư đã nằm trong hòm
+    ve_nha: Về trang chủ
+    la_khac: Viết lá khác
+    nguoi_gui: Người gửi
+    kinh_gui: Gửi tới
+    hom: THƯ
+    js:
+      ngay: "Hà Nội, ngày {d} tháng {m} năm {y}"
+      hang_xom: Một người hàng xóm
+      nha: Nhà
+      loi_tem: Bạn chọn giúp một con tem, để thư về đúng nhà.
+      loi_thu: Lá thư còn trống. Bạn viết vài chữ cho Nhà nhé.
+      loi_lh: Bạn xem lại số điện thoại hoặc email giúp mình nhé.
+      loi_gui: Chưa bỏ được thư vào hòm. Bạn thử lại, hoặc nhắn cho Xóm qua Messenger nhé.
+      dang_gui: Đang bỏ thư...
+      xong_co: Cảm ơn {ten}. Nhà đọc thư rồi sẽ hồi âm bạn qua {lh}.
+      xong_khong: Cảm ơn {ten}. Hôm nào rảnh, bạn lại ghé Nhà nhé.
+      ban: bạn
 
 en:
   goc: /en
@@ -147,3 +187,42 @@ en:
     Có cồn, dành cho bạn từ 18 tuổi.: Contains alcohol, 18 and over.
     Thêm gà 50K: Add chicken 50K
     Thêm bacon, cheese hoặc nấm 25K, trứng 15K: Add bacon, cheese or mushrooms 25K, egg 15K
+  thu:
+    h1: Write us <em>a letter</em>
+    lead: Where did you sit, what did you drink, what made you smile, what did we miss? Tell us anything. We read every letter.
+    ha_noi: Hanoi
+    chon_tem: Which house did you visit? Pick its stamp.
+    chao: Dear neighbors,
+    goi_y: The other day I dropped by...
+    hom_ay: "For me, that day was:"
+    cam_giac:
+      - { chu: heartwarming, gui: Ấm lòng }
+      - { chu: just okay, gui: Bình thường }
+      - { chu: not so great, gui: Chưa vui }
+    ky: Yours,
+    ky_goi_y: a neighbor
+    tb: "P.S. If you would like a reply, leave your email or Zalo number:"
+    tb_goi_y: optional
+    gap: Fold the letter
+    gui_h: The mailbox is right by the door
+    bo: Drop it in the mailbox
+    viet_tiep: Open it and keep writing
+    dong_y: By dropping this letter in, you agree that Hanoi Neighbors keeps it, with any name and contact you left, only to read your feedback and write back.
+    xong_h: Your letter is in the box
+    ve_nha: Back to home
+    la_khac: Write another
+    nguoi_gui: From
+    kinh_gui: To
+    hom: MAIL
+    js:
+      ngay: "Hanoi, {t}"
+      hang_xom: A neighbor
+      nha: ""
+      loi_tem: Please pick a stamp so your letter reaches the right house.
+      loi_thu: The letter is still blank. Leave us a few words.
+      loi_lh: Please check your email or phone number.
+      loi_gui: The letter did not go through. Please try again, or message us on Messenger.
+      dang_gui: Dropping it in...
+      xong_co: Thank you, {ten}. Once we have read it, we will write back to {lh}.
+      xong_khong: Thank you, {ten}. Come by again when you have a free afternoon.
+      ban: neighbor
