@@ -32,7 +32,7 @@
   <h2 class="h2" id="h-nha">{{ L.ba_nha }}</h2>
   <div class="house-list">
     {%- for loc in site.data.locations %}{% assign t = loc %}{% if lang == "en" %}{% assign t = loc.en %}{% endif %}
-    <article class="house">
+    <article class="house" data-nha="{{ loc.id }}">
       {%- assign tong = loc.photos | size | plus: 1 %}
       <div class="shots" data-shots>
         <ul class="shots-row" tabindex="0" aria-label="{{ L.anh_nha }}: {{ loc.short }}">

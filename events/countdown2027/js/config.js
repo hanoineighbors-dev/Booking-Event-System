@@ -18,7 +18,7 @@ window.CD_CONFIG = {
     address: 'Tầng 6, 131 Hoàng Cầu, Hà Nội',
     mapUrl: 'https://www.google.com/maps/search/?api=1&query=Hanoi+Neighbors+131+Ho%C3%A0ng+C%E1%BA%A7u+H%C3%A0+N%E1%BB%99i',
     inbox: 'https://m.me/Hanoi.Neighbors', // Messenger để khách nhắn khi cần
-    ics: 'lich.ics', // file "Lưu vào lịch", giờ phải khớp start và end
+    ics: 'lich.ics', // file "Lưu vào lịch", giờ phải khớp start và end (giờ quốc tế, trừ 7 tiếng)
     // bao lâu Nhà xác nhận chuyển khoản. Hiện ở màn hình thanh toán, phải khớp với câu trả lời trong phần Hỏi nhanh.
     confirm: { vi: 'trong ngày, thường chỉ vài tiếng', en: 'transfers on the same day, usually within a few hours' }
   },

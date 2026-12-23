@@ -44,7 +44,8 @@ vi:
   sk_trong: Sự kiện mới sẽ được treo lên đây. Hẹn bạn ở buổi tiếp theo.
   da_dien_ra: Đã diễn ra
   sk_da: Những đêm đáng nhớ
-  xem_lai: Xem lại
+  xem_lai: Xem lại sự kiện
+  tim_ve: Đã đặt vé? Tìm lại vé của mình
   menu_h1: Menu <em>ba căn nhà</em>
   chon_nha: Chọn nhà
   nhom_mon: Nhóm món
@@ -142,10 +143,10 @@ en:
   sk_lead: Some nights are loud, some afternoons are slow. Pick a door and come in like you live here.
   sk_sap: Pick a door
   sk_trong: New events will be posted here. See you at the next one.
-  sk_tieng: Booking pages are in Vietnamese for now. Need a hand? Message us and we will book with you.
   da_dien_ra: Past events
   sk_da: Nights to remember
   xem_lai: Look back
+  tim_ve: Already booked? Find my tickets
   menu_h1: The menu, <em>house by house</em>
   chon_nha: Choose a house
   nhom_mon: Sections

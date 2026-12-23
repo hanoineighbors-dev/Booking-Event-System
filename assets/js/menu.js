@@ -217,6 +217,7 @@
     try { sessionStorage.setItem('hnb_xem', b.getAttribute('data-to')); } catch (e) {}
   }); });
 
+  function track(name) { if (window.hnbDo) window.hnbDo(name, { house_id: cur.getAttribute('data-nha') }); } // đo lường, xem do-luong.js
   function pick(t, push) {
       if (t.getAttribute('aria-selected') === 'true') return;
       clearTimeout(timer);
@@ -232,6 +233,7 @@
       if (cur.querySelector('.duo')) choose('none');
       fit(); ui();
       if (push) try { history.pushState(null, '', '#' + t.getAttribute('data-h')); } catch (e) {}
+      if (push) { track('change_house'); track('view_menu'); }
   }
   tabs.forEach(function (t) { t.addEventListener('click', function () { pick(t, true); }); });
   // /menu/#tt, #nt, #hc mở đúng nhà; #nt-mon-no mở đúng nhà và cuộn tới nhóm món.
@@ -256,6 +258,7 @@
   bOther.addEventListener('click', function () { choose('none'); });
   // /menu/#nt-do-an mở quyển đồ ăn Big Hug (danh sách của Big Hug vốn bắt đầu bằng đồ ăn)
   if (location.hash === '#nt-do-an') { var ntTab = document.querySelector('.tab[data-h="nt"]'); if (ntTab) { pick(ntTab, false); choose('food'); } }
+  track('view_menu');
   addEventListener('resize', fit);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   addEventListener('load', fit);

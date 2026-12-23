@@ -11,7 +11,7 @@ window.JZ_CONFIG = {
     title: 'Jazz Bên Xóm',
     start: '2026-12-24T20:30:00+07:00',
     end: '2026-12-24T22:00:00+07:00',
-    ics: 'lich.ics', // file "Lưu vào lịch", giờ phải khớp start và end
+    ics: 'lich.ics', // file "Lưu vào lịch", giờ phải khớp start và end (giờ quốc tế, trừ 7 tiếng)
     // bao lâu Nhà xác nhận chuyển khoản, ví dụ { vi: 'trong ngày', en: 'transfers on the same day' }. Trống thì trang không hứa giờ nào.
     confirm: null,
     whenText: 'Thứ Năm 24.12.2026 · 20:30 tới 22:00',

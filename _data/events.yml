@@ -5,6 +5,12 @@
 #                     Qua giờ `end`, sự kiện tự chuyển sang mục "Đã diễn ra".
 # - kind: series   -> đặt chỗ theo buổi, không có ngày kết thúc cố định.
 #                     `live: dragbrunch` = đọc lịch thật từ Google Sheet để báo còn buổi hay không.
+# - close: hết giờ này thì nút thành "Đã đóng bán trước". open: trước giờ này thì "Sắp mở bán". Bỏ trống cũng được.
+# - tai_cua: true   -> đóng bán trước rồi vẫn bán vé ở cửa.
+# - dat_ve: cho trang đặt vé chạy bằng Apps Script (thẻ báo còn bao nhiêu chỗ, và "Tìm lại vé")
+#     api: link /exec, giống API_URL trong js/config.js · luu: storeKey trong js của trang · thu: chữ đầu tiêu đề email vé
+# - song_ngu: true  -> trang sự kiện có bản tiếng Anh (?lang=en)
+#   Test kiểm tra các mục này khớp với trang sự kiện: node test/chu.test.js
 # - location: id trong _data/locations.yml
 # - en: bản tiếng Anh, hiện ở /en/. Thiếu mục nào thì trang tiếng Anh dùng tạm chữ tiếng Việt.
 # - Giờ luôn ghi kèm +07:00 (giờ Hà Nội).
@@ -16,6 +22,12 @@
   summary: Một đêm Giáng sinh ấm áp cùng ban nhạc và vang nóng. 100k vé vào cửa, gồm 1 ly vang nhỏ để nếm thử, 60 chỗ.
   start: 2026-12-24T20:30:00+07:00
   end: 2026-12-24T22:00:00+07:00
+  close: 2026-12-24T18:00:00+07:00
+  song_ngu: true
+  dat_ve:
+    api: https://script.google.com/macros/s/AKfycbwK9DZAUCwFwpydFp0tuAkzYDtNlvZ1Qc0J1-85_HKKiDlKVZ0wJrlzkpvzM7WXd8PyfQ/exec
+    luu: jz24_order
+    thu: Vé Jazz Bên Xóm
   when: Thứ Năm 24.12.2026 · 20:30 tới 22:00
   location: sincerely
   venue_note: Tầng 6
@@ -41,6 +53,13 @@
   summary: Ôm nhau một cái cho cả năm đã qua rồi cùng đếm ngược sang 2027. Cold cut nhà mời, Notes for 2027, DJ Half Life, pháo hoa lúc 00:00. Đặt trước 350k (80 chỗ, tới hết 29.12), đi 4 người nhà mời 1 vé.
   start: 2026-12-31T20:30:00+07:00
   end: 2027-01-01T02:00:00+07:00
+  close: 2026-12-30T00:00:00+07:00
+  tai_cua: true
+  song_ngu: true
+  dat_ve:
+    api: https://script.google.com/macros/s/AKfycbwOO3REABtnwvFQ9DyFWAFgpHYtCOpOJmqB4dqDwDVI8DVFmqGQdiaPUjn4F9-UnXJP0Q/exec
+    luu: cd27_order
+    thu: Vé Countdown Party 2027
   when: Thứ Năm 31.12.2026 · Mở cửa 20:30
   location: sincerely
   venue_note: Tầng 6
@@ -71,15 +90,16 @@
   poster_position: 50% 18%
   poster_alt: Poster Những Bà Nội Trợ Kiểu Áaa, Drag Brunch cùng Dập Dìu Drag Haus
   tag: Đặt chỗ theo buổi
-  cta: Xem và đặt chỗ
+  cta: Xem lịch
   live: dragbrunch
+  song_ngu: true
   en:
     subtitle: "With Dập Dìu Drag Haus"
     summary: "A lively brunch with drag performances, good food and laughter that runs well into the afternoon."
     when: "Weekend brunch"
     poster_alt: "Drag Brunch poster with Dập Dìu Drag Haus"
     tag: "Book by session"
-    cta: "See and book"
+    cta: "See the dates"
 
 - slug: backtowonderlands2026
   kind: one-off

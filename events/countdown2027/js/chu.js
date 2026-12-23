@@ -27,7 +27,7 @@ window.EV_CHU = {
     timVe: 'Already booked? Find my tickets',
     nguoiDat: 'Your details', ten: 'Full name', sdt: 'Phone number <small>(any country, with the country code)</small>', email: 'Email <small>(we send your tickets here)</small>',
     loiNhan: 'A note for us <small>(optional)</small>', loiNhanP: 'Who you would like to sit near, any allergies, or just a hello',
-    tong: 'Total', giuCho: 'Hold my seats &amp; pay by transfer',
+    tong: 'Total',
     fine: 'We hold your seats for <b id="holdH">12</b> hours while you make the transfer. After that they go back to other neighbors.',
     hoiNhanh: 'Quick questions', truocKhi: 'Before you come up',
     q1: 'How long after paying do I get my ticket?', a1: 'We check our account and confirm on the same day, usually within a few hours. Your tickets then show up on this page and in your email. You can come back here any time to see your booking.',

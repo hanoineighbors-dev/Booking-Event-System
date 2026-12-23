@@ -7,7 +7,8 @@
      3. Ảnh Hero được in ra từ khe máy, hiện màu dần như phim thật
      4. Máy nhấc lên, ảnh rơi xuống tấm thảm có sẵn các ảnh khác
      5. Camera lùi và lướt chậm nhìn từ trên xuống cả tấm thảm
-     6. Hiện tên chương trình và nút "Đặt chỗ ngay"
+     6. Hiện tên chương trình và nút đi tiếp: "Đặt chỗ ngay" khi có buổi đang nhận khách,
+        "Báo mình khi có lịch" khi chưa có buổi nào, "Xem lịch" khi chưa tải xong lịch
 
    Không chạy khi: khách mở link tra cứu mã (?code=...), đã xem trong phiên này,
    hoặc máy bật chế độ giảm chuyển động. Thêm ?intro=1 vào địa chỉ để xem lại.
@@ -44,8 +45,8 @@
   var LANG = "vi";
   try { LANG = localStorage.getItem("dd_lang") === "en" ? "en" : "vi"; } catch (e) { }
   var T = LANG === "en"
-    ? { skip: "Skip ›", cta: "Book a table", sub: "Drag Brunch · 8 Nguyễn Thiếp, Hanoi", aria: "Drag Brunch intro" }
-    : { skip: "Bỏ qua ›", cta: "Đặt chỗ ngay", sub: "Drag Brunch · 8 Nguyễn Thiếp, Hà Nội", aria: "Intro Drag Brunch" };
+    ? { skip: "Skip ›", cta: "Book a table", ctaNone: "Tell me when dates open", ctaWait: "See the dates", sub: "Drag Brunch · 8 Nguyễn Thiếp, Hanoi", aria: "Drag Brunch intro" }
+    : { skip: "Bỏ qua ›", cta: "Đặt chỗ ngay", ctaNone: "Báo mình khi có lịch", ctaWait: "Xem lịch", sub: "Drag Brunch · 8 Nguyễn Thiếp, Hà Nội", aria: "Intro Drag Brunch" };
 
   /* ---------- tiện ích ---------- */
   function el(tag, cls, parent, htmlStr) {
@@ -111,7 +112,8 @@
     '<h2>Những bà nội trợ kiểu</h2><span class="dbi-script">Áaa</span><p></p>');
   end.querySelector("p").textContent = T.sub;
   var cta = el("button", "dbi-cta", end); cta.type = "button";
-  cta.innerHTML = T.cta + ' <span aria-hidden="true">→</span>';
+  function ctaText() { cta.innerHTML = (window.ddMoBan === true ? T.cta : window.ddMoBan === false ? T.ctaNone : T.ctaWait) + ' <span aria-hidden="true">→</span>'; }
+  ctaText(); document.addEventListener("dd:lich", ctaText);
 
   /* ---------- bố cục thảm ---------- */
   var vw, vh, W, H, rugBox, slots = [], heroSlot, heroBox;
@@ -183,7 +185,9 @@
     setTimeout(function () { root.remove(); }, 850);
   }
   skip.addEventListener("click", close);
-  cta.addEventListener("click", close);
+  cta.addEventListener("click", function () {
+    if (window.ddMoBan === false) location.href = (LANG === "en" ? "/en" : "") + "/events/?quan-tam=dragbrunch#bao-minh"; else close();
+  });
   document.addEventListener("keydown", function onKey(e) {
     if (closed) { document.removeEventListener("keydown", onKey); return; }
     if (e.key === "Escape") close();

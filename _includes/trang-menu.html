@@ -30,7 +30,7 @@
 {% if lang == "vi" %}<button class="swap swap-top" type="button" data-to="danh-sach">Xem dạng danh sách</button>{% endif %}
 
 {% for h in site.data.menu %}{% assign loc = site.data.locations | where: "id", h.nha | first %}
-<article class="house{% if forloop.first %} on{% endif %}" id="m-{{ h.id }}" aria-labelledby="t-{{ h.id }}"{% unless forloop.first %} hidden{% endunless %}>
+<article class="house{% if forloop.first %} on{% endif %}" id="m-{{ h.id }}" data-nha="{{ loc.id }}" aria-labelledby="t-{{ h.id }}"{% unless forloop.first %} hidden{% endunless %}>
   <h2 class="sr" id="t-{{ h.id }}">Menu {{ loc.short }}, {% if loc.floor %}{% if lang == "en" %}{{ loc.en.floor }}{% else %}{{ loc.floor }}{% endif %}, {% endif %}{{ loc.street }}</h2>
 
   <div class="mlist">
