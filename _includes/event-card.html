@@ -2,17 +2,21 @@
   Thẻ một sự kiện. Dùng:
   {% include event-card.html event=e past=false variant="row" h=2 %}
   variant: "row" (trang /events/, ảnh trái chữ phải) hoặc "tile" (trang chủ, ảnh trên).
-  site.js đọc data-ends để tự chuyển thẻ sang "Đã diễn ra" khi qua giờ kết thúc,
-  và data-live để đọc lịch thật (vd Drag Brunch lấy từ Google Sheet).
+  su-kien.js đọc các data-* để đổi nhãn và nút theo giờ thật, số chỗ thật.
 {%- endcomment -%}
 {%- assign e = include.event -%}
 {%- assign loc = site.data.locations | where: "id", e.location | first -%}
 {%- assign t = e -%}{%- if lang == "en" and e.en -%}{%- assign t = e.en -%}{%- endif -%}
 {%- assign variant = include.variant | default: "row" -%}
 {%- assign h = include.h | default: 3 -%}
-<a class="ev ev--{{ variant }}{% if include.past %} is-past{% endif %}" href="{{ e.url | relative_url }}"
+{%- capture link %}{{ e.url | relative_url }}{% if lang == "en" and e.song_ngu %}?lang=en{% endif %}{% endcapture -%}
+<article class="ev ev--{{ variant }}{% if include.past %} is-past{% endif %}" data-slug="{{ e.slug }}" data-url="{{ link }}" data-tag="{{ t.tag | escape }}" data-cta="{{ t.cta | escape }}"
    {%- if e.end %} data-ends="{{ e.end | date_to_xmlschema }}"{% endif %}
-   {%- if e.live and include.past != true %} data-live="{{ e.live }}"{% endif %}>
+   {%- if e.open %} data-opens="{{ e.open | date_to_xmlschema }}"{% endif %}
+   {%- if e.close %} data-closes="{{ e.close | date_to_xmlschema }}"{% endif %}
+   {%- if e.tai_cua %} data-cua="1"{% endif %}
+   {%- if e.dat_ve %} data-api="{{ e.dat_ve.api }}" data-luu="{{ e.dat_ve.luu }}" data-thu="{{ e.dat_ve.thu | escape }}"{% endif %}
+   {%- if e.live %} data-live="{{ e.live }}" data-api="{{ site.data.lich[e.live] }}"{% endif %}>
   <div class="ev-pic">
     <img src="{{ e.poster | relative_url }}" alt="{{ t.poster_alt | escape }}" loading="lazy"{% if e.poster_position %} style="object-position:{{ e.poster_position }}"{% endif %}>
     {%- if include.past %}
@@ -23,7 +27,7 @@
   </div>
   <div class="ev-body">
     <div class="ev-when" data-role="when">{% if include.past and e.start %}{% if lang == "en" %}{{ e.start | date: "%-d %b %Y" }}{% else %}{{ e.start | date: "%d.%m.%Y" }}{% endif %}{% else %}{{ t.when }}{% endif %}</div>
-    <h{{ h }} class="ev-title">{{ e.title }}</h{{ h }}>
+    <h{{ h }} class="ev-title"><a href="{{ link }}">{{ e.title }}</a></h{{ h }}>
     <div class="ev-sub">{{ t.subtitle }}</div>
     {%- if variant == "row" %}
     <p class="ev-sum">{{ t.summary }}</p>
@@ -31,6 +35,6 @@
     {%- if loc %}
     <div class="ev-where"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>{{ loc.name }}{% if t.venue_note %} · {{ t.venue_note }}{% endif %}, {{ loc.street }}</div>
     {%- endif %}
-    <span class="ev-cta"><b data-role="cta">{% if include.past %}{{ L.xem_lai }}{% else %}{{ t.cta }}{% endif %}</b> <span aria-hidden="true">→</span></span>
+    <a class="ev-cta" href="{{ link }}"><b data-role="cta">{% if include.past %}{{ L.xem_lai }}{% else %}{{ t.cta }}{% endif %}</b><span class="an">: {{ e.title }}</span> <span aria-hidden="true">→</span></a>
   </div>
-</a>
+</article>

@@ -9,6 +9,7 @@
 .bao-minh h2{font:700 clamp(26px,3.6vw,36px)/1.2 var(--bm-head);color:inherit;margin:0 0 10px;letter-spacing:0;text-transform:none;text-wrap:balance}
 .bao-minh p{margin:0}
 .bm-text p{font-size:16px;line-height:1.6;color:var(--bm-soft);max-width:56ch;text-wrap:pretty}
+.bao-minh .bm-qt{margin-top:12px;font-weight:600;color:var(--bm-ink)}
 .bao-minh form{margin-top:20px}
 .bm-row{display:grid;gap:14px}
 .bm-f label{display:block;font-size:14px;font-weight:600;line-height:1.4;margin-bottom:6px;color:inherit}

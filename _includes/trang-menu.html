@@ -2,7 +2,14 @@
 {% assign lang = page.lang | default: "vi" %}{% assign L = site.data.chu[lang] -%}
 <script>
   // Điện thoại đọc danh sách, màn hình rộng mở tờ gấp. Đặt trước khi vẽ trang để không bị nháy.
-  document.documentElement.setAttribute("data-xem", {% if lang == "en" %}true{% else %}matchMedia("(max-width: 760px)").matches{% endif %} ? "danh-sach" : "to-gap");
+  // Khách đã tự chọn cách xem trong lượt này thì giữ cách đó; link chỉ tới một nhóm món (#hc-am-chen) thì mở danh sách.
+  (function () {
+    var ds = {% if lang == "en" %}true{% else %}matchMedia("(max-width: 760px)").matches, chon = null;
+    try { chon = sessionStorage.getItem("hnb_xem"); } catch (e) { }
+    if (chon) ds = chon === "danh-sach";
+    if (/^#(tt|nt|hc)-/.test(location.hash) && location.hash !== "#nt-do-an") ds = true{% endif %};
+    document.documentElement.setAttribute("data-xem", ds ? "danh-sach" : "to-gap");
+  })();
 </script>
 <div class="mhead">
   <h1>{{ L.menu_h1 }}</h1>
@@ -23,7 +30,7 @@
 {% if lang == "vi" %}<button class="swap swap-top" type="button" data-to="danh-sach">Xem dạng danh sách</button>{% endif %}
 
 {% for h in site.data.menu %}{% assign loc = site.data.locations | where: "id", h.nha | first %}
-<article class="house{% if forloop.first %} on{% endif %}" id="m-{{ h.id }}" aria-labelledby="t-{{ h.id }}"{% unless forloop.first %} hidden{% endunless %}>
+<article class="house{% if forloop.first %} on{% endif %}" id="m-{{ h.id }}" data-nha="{{ loc.id }}" aria-labelledby="t-{{ h.id }}"{% unless forloop.first %} hidden{% endunless %}>
   <h2 class="sr" id="t-{{ h.id }}">Menu {{ loc.short }}, {% if loc.floor %}{% if lang == "en" %}{{ loc.en.floor }}{% else %}{{ loc.floor }}{% endif %}, {% endif %}{{ loc.street }}</h2>
 
   <div class="mlist">

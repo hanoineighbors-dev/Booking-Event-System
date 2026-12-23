@@ -1,27 +1,15 @@
 (function () {
 'use strict';
-var C = window.CD_CONFIG, E = C.EVENT, API = window.CD_API;
+var C = window.CD_CONFIG, E = C.EVENT, API = window.CD_API, t = HNB.t, money = HNB.money, esc = HNB.esc, pad = HNB.pad, dich = window.EV_CHU.dich;
 var $ = function (s, r) { return (r || document).querySelector(s); };
-var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
-var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-var ORDER_KEY = 'cd27_order';
-var state = { info: null, qty: {}, order: null, poll: null, tick: null };
-
-function money(n) { return Number(n || 0).toLocaleString('vi-VN').replace(/,/g, '.') + 'đ'; }
-function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-function pad(n) { return (n < 10 ? '0' : '') + n; }
-var store = {
-  get: function () { try { return JSON.parse(localStorage.getItem(ORDER_KEY)); } catch (e) { return null; } },
-  set: function (v) { try { localStorage.setItem(ORDER_KEY, JSON.stringify(v)); } catch (e) { } },
-  del: function () { try { localStorage.removeItem(ORDER_KEY); } catch (e) { } }
-};
+var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+var state = { info: null, qty: {}, touched: '', sending: false, begun: false };
+function en() { return HNB.lang === 'en'; }
 
 /* ───── thông tin sự kiện ───── */
-$('#fWhen').textContent = E.whenText;
-$('#fMap').textContent = E.where + ' · ' + E.address;
 $('#fMap').href = E.mapUrl;
-if (E.fanpage) $('#fanLink').innerHTML = '· <a href="' + esc(E.fanpage) + '" target="_blank" rel="noopener">Nhắn cho chúng mình</a>';
-if (API.demo) { var dm = document.createElement('div'); dm.className = 'demo'; dm.textContent = 'BẢN THỬ · dữ liệu giả'; document.body.appendChild(dm); }
+$('#fanLink').href = E.inbox;
+if (API.demo) { var dm = document.createElement('div'); dm.className = 'demo'; dm.id = 'demoTag'; document.body.appendChild(dm); }
 
 /* ───── đồng hồ đếm ngược ───── */
 var target = new Date(E.midnight).getTime(), ended = new Date(E.end).getTime();
@@ -31,13 +19,10 @@ function clock() {
   $('#cH').textContent = pad(Math.floor(s % 86400 / 3600));
   $('#cM').textContent = pad(Math.floor(s % 3600 / 60));
   $('#cS').textContent = pad(s % 60);
-  if (d === 0) {
-    $('#clock').classList.add('zero');
-    $('#clockNote').textContent = now < ended ? 'Chúc mừng năm mới, hàng xóm!' : 'Hẹn bạn ở lần đếm ngược sau.';
-    burst = true;
-  }
+  if (d === 0) { $('#clock').classList.add('zero'); burst = now < ended; }
 }
-clock(); setInterval(clock, 1000);
+function clockNote() { var now = Date.now(); $('#clockNote').textContent = t(now < target ? 'toiKhoanh' : now < ended ? 'namMoi' : 'henSau'); }
+clock(); setInterval(function () { clock(); if (Date.now() >= target) clockNote(); }, 1000);
 
 /* ───── bầu trời: sao lấp lánh + pháo hoa nhỏ, mảnh ─────
    Mỗi quả: một vệt sáng bay lên, nổ thành các tia mảnh có đuôi mờ, cuối cùng lấp lánh rồi tắt.
@@ -106,292 +91,250 @@ var burst = false, skyBurst = function () { };
 })();
 
 /* ───── vé ───── */
+// hiện ngay khi mở trang, trong lúc chờ số thật từ Google Sheet
 function demoInfo() {
   var D = C.DEMO, T = D.TICKETS, out = {};
   Object.keys(T).forEach(function (k) { var x = T[k]; out[k] = { name: x.name, seats: x.seats, pay: x.pay, tag: x.tag, perk: x.perk, desc: x.desc, price: x.pay * D.PRICE, door: x.pay * D.DOOR, full: x.seats * D.PRICE, left: Math.floor(D.CAP_SEATS / x.seats) }; });
-  return { tickets: out, seats: { cap: D.CAP_SEATS, left: D.CAP_SEATS }, online: true, maxPerOrder: C.DEMO.MAX_PER_ORDER, holdHours: C.DEMO.HOLD_HOURS, bank: C.DEMO.BANK, placeholder: true };
+  return { tickets: out, seats: { cap: D.CAP_SEATS, left: D.CAP_SEATS }, online: true, maxPerOrder: D.MAX_PER_ORDER, holdHours: D.HOLD_HOURS, bank: D.BANK, placeholder: true };
 }
 function types() { return Object.keys(state.info.tickets); }
-function seatsLeftNow() {
-  // chỗ còn lại sau khi trừ những gói bạn đang chọn
-  var used = 0; types().forEach(function (k) { used += (state.qty[k] || 0) * state.info.tickets[k].seats; });
-  return Math.max(0, (state.info.seats ? state.info.seats.left : 999) - used);
-}
-function renderTickets() {
-  var inf = state.info, g = $('#tgrid'), h = '', free = seatsLeftNow(), cap = inf.seats ? inf.seats.cap : 0, totalLeft = inf.seats ? inf.seats.left : 0;
-  var low = !inf.placeholder && totalLeft > 0 && totalLeft <= Math.max(10, Math.ceil(cap * .15));
-  types().forEach(function (k) {
-    var t = inf.tickets[k], q = state.qty[k] || 0, sold = t.seats > totalLeft;
-    var max = Math.min(inf.maxPerOrder[k] || 0, q + Math.floor(free / t.seats));
-    var leftTxt = inf.placeholder ? '&nbsp;' : sold ? 'Không còn đủ chỗ cho ' + (t.seats > 1 ? 'nhóm ' + t.seats : 'vé lẻ') : low ? 'Nhà chỉ còn ' + totalLeft + ' chỗ' : '&nbsp;';
-    h += '<article class="tk' + (q ? ' on' : '') + (sold ? ' soldout' : '') + (t.seats > 1 ? ' grp' : '') + '" data-k="' + k + '">' +
-      (t.tag ? '<span class="tag">' + esc(t.tag) + '</span>' : '') +
-      '<div class="nm">' + esc(t.name) + '</div>' +
-      '<div class="pr">' + money(t.price) + (t.seats > 1 ? ' <small>/ ' + t.seats + ' người</small>' : ' <small>/ người</small>') + '</div>' +
-      (t.full > t.price ? '<div class="was"><s>' + money(t.full) + '</s> · ' + (t.seats - t.pay) + ' vé nhà mời' + (t.perk ? ' + ' + esc(t.perk) : '') + '</div>' : '') +
-      '<p class="ds">' + esc(t.desc) + '</p>' +
-      (t.door && t.door !== t.price ? '<div class="door">Mua ở cửa (nếu còn): ' + money(t.door) + '</div>' : '') +
-      '<div class="left' + (low || sold ? ' low' : '') + '">' + leftTxt + '</div>' +
-      '<div class="step" role="group" aria-label="Số lượng ' + esc(t.name) + '">' +
-        '<button type="button" data-d="-1" aria-label="Bớt"' + (q <= 0 || !inf.online ? ' disabled' : '') + '>−</button>' +
-        '<output aria-live="polite">' + q + '</output>' +
-        '<button type="button" data-d="1" aria-label="Thêm"' + (q >= max || !inf.online ? ' disabled' : '') + '>+</button></div>' +
-      '</article>';
+function name(k) { var x = state.info.tickets[k]; return !en() ? x.name : x.seats > 1 ? t('nhom', { n: x.seats }) : t('veLe'); }
+function perk(p) { return en() ? dich.perk(p) : p; }
+function tag(x) { return !en() ? x.tag : x.seats > 1 ? t('tag', { n: x.seats, moi: x.seats - x.pay }) : t('tag1'); }
+function desc(x) { return !en() ? x.desc : x.seats > 1 ? t('desc', { n: x.seats, tra: x.pay }) + (x.perk ? t('descPerk', { qua: perk(x.perk) }) : '') : t('desc1'); }
+function seatsLeft() { return state.info.seats ? state.info.seats.left : 999; }
+function sum() { return HNB.summary(state.info, state.qty); }
+function maxOf(k) { return Math.min(state.info.maxPerOrder[k] || 0, (state.qty[k] || 0) + Math.floor(Math.max(0, seatsLeft() - sum().people) / state.info.tickets[k].seats)); }
+function evState() { return HNB.eventState({ end: E.end }, { online: state.info.online, left: seatsLeft(), cap: state.info.seats && state.info.seats.cap }); }
+function selling() { return /^(open|low)$/.test(evState()); }
+
+// dựng thẻ vé một lần, sau đó chỉ sửa số để nút đang bấm không mất tiêu điểm
+function buildTickets() {
+  var g = $('#tgrid'), offer = $('#offer');
+  g.querySelectorAll('.tk').forEach(function (e) { e.remove(); });
+  types().forEach(function (k, i) {
+    var x = state.info.tickets[k], a = document.createElement('article');
+    a.className = 'tk' + (x.seats > 1 ? ' grp' : ''); a.dataset.k = k; a.style.order = (i + 1) * 10;
+    a.innerHTML = (tag(x) ? '<span class="tag">' + esc(tag(x)) + '</span>' : '') +
+      '<h3 class="nm">' + esc(name(k)) + '</h3><div class="pr">' + money(x.price) + ' <small>' + (x.seats > 1 ? t('vennguoi', { n: x.seats }) : t('venguoi')) + '</small></div>' +
+      (x.full > x.price ? '<div class="was"><s>' + money(x.full) + '</s> · ' + t('veMoi', { n: x.seats - x.pay }) + (x.perk ? ' + ' + esc(perk(x.perk)) : '') + '</div>' : '') +
+      '<p class="ds">' + esc(desc(x)) + '</p>' + (x.door && x.door !== x.price ? '<div class="door">' + t('cua', { tien: money(x.door) }) + '</div>' : '') +
+      '<div class="left" id="left-' + k + '"></div><div class="step" role="group" aria-label="' + esc(t('soLuong', { ten: name(k) })) + '" aria-describedby="left-' + k + '">' +
+      '<button type="button" data-d="-1" aria-label="' + esc(t('bot') + ' ' + name(k)) + '">−</button><output aria-live="polite">0</output><button type="button" data-d="1" aria-label="' + esc(t('them') + ' ' + name(k)) + '">+</button></div>';
+    g.insertBefore(a, offer);
   });
-  g.innerHTML = h;
-  $('#closedBox').hidden = inf.online !== false;
-  $('#buyer').hidden = inf.online === false;
-  $('#holdH').textContent = inf.holdHours || 12;
-  updateSum();
+  state.sig = sig();
+}
+function sig() { return JSON.stringify([HNB.lang, state.info.tickets]); }
+function off(b, dis) { // nút vừa bấm mà hết tác dụng thì chuyển tiêu điểm sang nút bên cạnh
+  if (dis && document.activeElement === b) { b.disabled = true; var o = b.parentNode.querySelector('button:not(:disabled)'); if (o) o.focus({ preventScroll: true }); }
+  b.disabled = dis;
+}
+function render() {
+  var inf = state.info, st = evState(), sell = selling(), left = seatsLeft(), s = sum(), low = !inf.placeholder && st === 'low';
+  if (state.sig !== sig()) buildTickets();
+  types().forEach(function (k) {
+    var x = inf.tickets[k], a = $('.tk[data-k="' + k + '"]'), q = state.qty[k] || 0, none = x.seats > left, max = maxOf(k), b = a.querySelectorAll('.step button');
+    a.classList.toggle('on', q > 0); a.classList.toggle('soldout', !sell || none);
+    var note = !sell || inf.placeholder ? '' : none ? t('hetCho', { n: x.seats }) : q && q >= (inf.maxPerOrder[k] || 0) ? t(x.seats > 1 ? 'toiDaNhom' : 'toiDa', { n: inf.maxPerOrder[k] }) : low || q >= max ? t('conIt', { n: left }) : '';
+    var l = $('.left', a); l.textContent = note; l.classList.toggle('low', !!note);
+    $('output', a).textContent = q; $('.step', a).hidden = !sell;
+    b[1].disabled = false; b[0].disabled = false; off(b[1], q >= max || !sell); off(b[0], q <= 0 || !sell);
+  });
+  var box = $('#closedBox'), door = inf.seats && inf.seats.doorCap ? Math.min(inf.seats.doorCap, inf.seats.doorLeft == null ? inf.seats.doorCap : inf.seats.doorLeft) : 0, single = inf.tickets.ve || {};
+  box.hidden = sell; $('#buyer').hidden = !sell;
+  if (!sell) box.textContent = t(st === 'past' ? 'boxQua' : (st === 'full' ? 'boxKin' : 'boxDong') + (door ? '' : '0'), { n: door, tien: money(single.door) });
+  $('#chips').hidden = !sell;
+  var c = st === 'past' ? 'ctaQua' : sell ? 'ctaDat' : 'ctaCua';
+  $('#topCta').textContent = t(c); $('#heroCta').textContent = t(c + 'To', { tien: HNB.k(single.price) });
+  $('#topCta').href = $('#heroCta').href = st === 'past' ? (en() ? '/en/events/' : '/events/') : '#ve';
+  if ($('#holdH')) $('#holdH').textContent = inf.holdHours || 12;
+  renderSum(s); renderOffer(s); renderBar();
 }
 $('#tgrid').addEventListener('click', function (e) {
   var b = e.target.closest('button[data-d]'); if (!b) return;
-  var k = b.closest('.tk').dataset.k, t = state.info.tickets[k], max = Math.min(state.info.maxPerOrder[k] || 0, (state.qty[k] || 0) + Math.floor(seatsLeftNow() / t.seats));
-  state.qty[k] = Math.max(0, Math.min(max, (state.qty[k] || 0) + (+b.dataset.d)));
-  setErr('form', '');
-  renderTickets();
+  var k = b.closest('.tk').dataset.k, d = +b.dataset.d, was = state.qty[k] || 0;
+  state.qty[k] = Math.max(0, Math.min(d > 0 ? maxOf(k) : was - 1, was + d)); state.touched = k; state.done = '';
+  setErr('form', ''); render();
+  if (d > 0 && state.qty[k] > was) HNB.track('select_ticket', { event_id: E.slug, ticket_type: k, ticket_quantity: state.qty[k], order_value: sum().total, currency: 'VND' });
 });
-function totals() {
-  var tot = 0, n = 0, people = 0, gift = 0, lines = [];
-  types().forEach(function (k) {
-    var q = state.qty[k] || 0, t = state.info.tickets[k]; if (!q) return;
-    tot += q * t.price; n += q; people += q * t.seats; gift += q * (t.seats - t.pay);
-    lines.push('<div class="ln"><span>' + q + ' × ' + esc(t.name) + (t.perk ? ' <em>+ ' + esc(t.perk) + '</em>' : '') + '</span><span>' + money(q * t.price) + '</span></div>');
-  });
-  return { tot: tot, n: n, people: people, gift: gift, lines: lines };
+
+/* ───── gợi ý đi theo nhóm: nằm ngay dưới thẻ vé khách vừa chạm ───── */
+function itemsText(items, forOffer) {
+  var grp = types().filter(function (k) { return items && items[k] && state.info.tickets[k].seats > 1; }), one = types().filter(function (k) { return items && items[k] && state.info.tickets[k].seats === 1; });
+  return grp.concat(one).map(function (k) { return (items[k] > 1 || !forOffer ? items[k] + ' × ' : one.indexOf(k) >= 0 ? items[k] + ' ' : '') + (forOffer && one.indexOf(k) >= 0 ? name(k).toLowerCase() : name(k)); }).join(t('va'));
 }
-/* gợi ý rủ thêm bạn: đang chọn vé lẻ mà sắp đủ nhóm thì nhắc */
-function nudge() {
-  var T = state.info.tickets, v = state.qty.ve || 0, free = seatsLeftNow();
-  if (!T.ve || !v) return '';
-  if (T.nhom6 && v >= 5 && free + v >= 6) return { to: 'nhom6', from: 6, msg: v === 5 ? 'Thêm 1 người nữa là thành <b>Nhóm 6</b>: nhà mời 1 vé và một đĩa Nachos Xá Xíu Hầm.' : 'Gộp 6 vé lẻ thành <b>Nhóm 6</b>: rẻ hơn ' + money(6 * T.ve.price - T.nhom6.price) + ', thêm đĩa Nachos Xá Xíu Hầm.' };
-  if (T.nhom4 && v >= 3 && free + v >= 4) return { to: 'nhom4', from: 4, msg: v === 3 ? 'Rủ thêm 1 người là thành <b>Nhóm 4</b>: người thứ tư nhà mời.' : 'Gộp 4 vé lẻ thành <b>Nhóm 4</b>: rẻ hơn ' + money(4 * T.ve.price - T.nhom4.price) + '.' };
-  if (T.nhom4 && v >= 1 && v < 3) return { msg: 'Đi 4 người thì chọn <b>Nhóm 4</b>, nhà mời 1 vé. Đi 6 người còn có thêm Nachos Xá Xíu Hầm.' };
-  return '';
+function offerLine(o, s) {
+  var it = itemsText(o.items, true), ten = '<b>' + esc(!en() && /^Nhóm/.test(it) ? 'vé ' + it : it) + '</b>', extra = {};
+  types().forEach(function (k) { var p = state.info.tickets[k].perk, n = (o.items[k] || 0) - (state.qty[k] || 0); if (p && n > 0) extra[p] = (extra[p] || 0) + n; });
+  var qua = Object.keys(extra).map(function (p) { return (extra[p] > 1 ? extra[p] + ' ' : '') + esc(perk(p)); }).join(', '), tail = (qua ? t('kemQua', { qua: qua }) : '') + '.';
+  if (o.more) return t('themNguoi', { ten: ten, tien: t(o.save ? 'tienConLai' : 'tienGiu', { tien: money(o.total) }) }) + tail;
+  return (o.save ? t('doiTk', { ten: ten, tien: money(o.save) }) : t('doiQua', { ten: ten, nguoi: o.people })) + tail;
 }
-function updateSum() {
-  var s = totals(), n = nudge();
-  $('#sumLines').innerHTML = s.n ? s.lines.join('') + (s.people > 1 ? '<div class="ln"><span>Tổng ' + s.people + ' người' + (s.gift ? ', ' + s.gift + ' vé nhà mời' : '') + '</span><span></span></div>' : '') : '<p class="muted">Bạn chưa chọn vé nào.</p>';
-  $('#sumTot').textContent = money(s.tot);
-  var box = $('#nudge');
-  if (n) { box.innerHTML = '<span>' + n.msg + '</span>' + (n.to ? '<button type="button" class="btn gold sm" data-to="' + n.to + '" data-from="' + n.from + '">' + ((state.qty.ve || 0) === n.from - 1 ? 'Thêm 1 người, giá không đổi' : 'Đổi sang ' + esc(state.info.tickets[n.to].name)) + '</button>' : ''); box.hidden = false; }
-  else box.hidden = true;
+function renderOffer(s) {
+  var box = $('#offer'), h = '', of = selling() ? HNB.offers(state.info, state.qty) : [];
+  if (state.done) h = '<p id="offerDone" tabindex="-1">' + esc(state.done) + '</p>';
+  if (of.length) {
+    h += '<p class="oh">' + t('vuiHon') + '</p>' + of.map(function (o, i) {
+      var ten = itemsText(o.items, true);
+      return '<div class="or1"><span>' + offerLine(o, s) + '</span><button type="button" class="btn gold sm" data-offer="' + i + '">' +
+        esc(of.length === 1 && !o.more ? t('nutNhom') : o.more && of.length === 1 ? t('nutThem') : t('nutDoi', { ten: ten })) + '</button></div>';
+    }).join('');
+  } else if (!h && selling() && s.people && s.people < 3 && !s.gift && state.info.tickets.nhom4 && seatsLeft() >= 4) h = '<p>' + t('goiY') + '</p>';
+  state.offers = of; box.hidden = !h; if (box.innerHTML !== h) box.innerHTML = h;
+  var card = state.touched && $('.tk[data-k="' + state.touched + '"]');
+  box.style.setProperty('--sau', card ? +card.style.order + 1 : 11); // CSS dùng số này khi thẻ xếp một cột
 }
-$('#nudge').addEventListener('click', function (e) {
-  var b = e.target.closest('button[data-to]'); if (!b) return;
-  var from = +b.dataset.from, to = b.dataset.to;
-  state.qty.ve = Math.max(0, (state.qty.ve || 0) - from);
-  state.qty[to] = (state.qty[to] || 0) + 1;
-  renderTickets();
+$('#offer').addEventListener('click', function (e) {
+  var b = e.target.closest('button[data-offer]'), o = b && state.offers[+b.dataset.offer]; if (!o) return;
+  types().forEach(function (k) { state.qty[k] = o.items[k] || 0; });
+  state.done = t('doiXong', { ten: itemsText(o.items, true), nguoi: o.people, tien: money(o.total) });
+  setErr('form', ''); render(); $('#offerDone').focus({ preventScroll: true });
+  HNB.track('accept_group_offer', { event_id: E.slug, ticket_type: types().filter(function (k) { return o.items[k]; }).join('+'), ticket_quantity: o.people, order_value: o.total, currency: 'VND' });
 });
-/* ───── đếm chỗ hàng xóm đã giữ (như trang Halloween) ───── */
+
+/* ───── tổng đơn ───── */
+function renderSum(s) {
+  var h = '', gifts = [];
+  types().forEach(function (k) { var q = state.qty[k] || 0, x = state.info.tickets[k]; if (q) h += '<div class="ln"><span>' + q + ' × ' + esc(name(k)) + '</span><span>' + money(q * x.price) + '</span></div>'; });
+  if (s.gift) gifts.push(t('veN', { n: s.gift }));
+  Object.keys(s.perkNames).forEach(function (p) { gifts.push((s.perkNames[p] > 1 ? s.perkNames[p] + ' ' : '') + esc(perk(p))); });
+  if (s.units) h += '<div class="ln"><span>' + t('nguoi', { n: s.people }) + '</span><span>' + t('gom') + '</span></div>' + (gifts.length ? '<div class="ln gift"><span>' + t('nhaMoi') + '</span><em>' + gifts.join(' + ') + '</em></div>' : '');
+  $('#sumLines').innerHTML = h || '<p class="muted">' + t('chuaChon') + '</p>';
+  $('#sumTot').textContent = money(s.total);
+}
+/* thanh tóm tắt ở đáy: có khi đã chọn vé mà phần tổng tiền chưa ở trong màn hình; ẩn khi đang gõ form hoặc đang xem đơn */
+var seen = false, typing = false;
+function renderBar() {
+  var s = sum(), show = s.units > 0 && selling() && !seen && !typing && $('#sheet').hidden, bar = $('#bar');
+  $('#barWho').textContent = t('thanhNguoi', { n: s.people }) + (s.gift ? t('thanhMoi', { n: s.gift }) : ''); $('#barTot').textContent = money(s.total); $('#barGo').textContent = t('tiepTuc');
+  bar.hidden = !show; document.documentElement.style.setProperty('--thanh-duoi', show ? bar.offsetHeight + 'px' : '0px');
+}
+if (window.IntersectionObserver) new IntersectionObserver(function (l) { seen = l[l.length - 1].isIntersecting; renderBar(); }, { rootMargin: '0px 0px -40px' }).observe($('#sum')); else seen = true;
+$('#buyer').addEventListener('focusin', function (e) { if (/INPUT|TEXTAREA/.test(e.target.tagName)) { typing = true; renderBar(); begin(); } });
+$('#buyer').addEventListener('focusout', function () { typing = false; setTimeout(renderBar, 150); });
+document.addEventListener('hnb:sheet', renderBar);
+$('#barGo').addEventListener('click', function () { $('#buyer').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); $('#bName').focus({ preventScroll: true }); });
+function begin() { var s = sum(); if (state.begun || !s.units) return; state.begun = true; HNB.track('begin_checkout', { event_id: E.slug, ticket_quantity: s.people, order_value: s.total, currency: 'VND' }); }
+
+/* ───── đếm chỗ hàng xóm đã giữ ───── */
 var slotShown = -1;
 function renderSlots() {
-  var inf = state.info, s = inf && inf.seats; if (!s || inf.placeholder || s.taken == null) return;
-  var cap = s.cap || 0, taken = Math.max(0, Math.min(cap, s.taken)), left = s.left, pct = cap ? taken / cap * 100 : 0;
+  var inf = state.info, s = inf.seats; if (!s || inf.placeholder || s.taken == null) { $('#slotLeft').textContent = state.noNet ? t('loiLoad') : '\u00a0'; return; }
+  var cap = s.cap || 0, taken = Math.max(0, Math.min(cap, s.taken)), left = s.left, st = evState();
   $('#slotCap').textContent = cap; $('#slotBar').setAttribute('aria-valuemax', cap); $('#slotBar').setAttribute('aria-valuenow', taken);
-  $('#slotBar i').style.width = (taken ? Math.max(2, pct) : 0) + '%';
-  var door = s.doorCap ? ' Nhà vẫn giữ ' + s.doorCap + ' chỗ cho khách tới cửa.' : '';
-  $('#slotLeft').innerHTML = !inf.online ? 'Vé đặt trước đã đóng.' + door
-    : left <= 0 ? 'Chỗ đặt trước đã kín.' + door
-    : 'Còn <b>' + left + ' chỗ</b> đặt trước' + (left <= 15 ? ', bạn rủ hội nhanh tay nhé.' : ', nhận tới hết 29.12.');
-  $('#slotBox').classList.toggle('hot', inf.online && left > 0 && left <= 15);
+  $('#slotBar i').style.width = (taken ? Math.max(2, cap ? taken / cap * 100 : 0) : 0) + '%';
+  var door = s.doorCap && st !== 'past' ? t('giuCua', { n: s.doorCap }) : '', last = inf.closesAt ? new Date(new Date(inf.closesAt).getTime() - 1000) : new Date('2026-12-29T16:59:59Z');
+  var d = new Date(last.getTime() + 7 * 36e5), ngay = en() ? d.getUTCDate() + ' ' + 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[d.getUTCMonth()] : pad(d.getUTCDate()) + '.' + pad(d.getUTCMonth() + 1);
+  $('#slotLeft').innerHTML = st === 'past' ? t('hetNam') : st === 'closed' ? t('dongRoi') + door : st === 'full' ? t('kin') + door : left <= 15 ? t('conNong', { n: left }) : t('con', { n: left, ngay: ngay });
+  $('#slotBox').classList.toggle('hot', selling() && left <= 15);
   var el = $('#slotTaken'), from = slotShown < 0 ? 0 : slotShown; slotShown = taken;
-  if (from === taken || matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = taken; return; }
+  if (from === taken || reduce) { el.textContent = taken; return; }
   var t0 = performance.now(), dur = 1200;
-  (function step(t) { var k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(from + (taken - from) * e); if (k < 1) requestAnimationFrame(step); })(t0);
+  (function step(x) { var k = Math.min(1, Math.max(0, x - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(from + (taken - from) * e); if (k < 1) requestAnimationFrame(step); })(t0);
 }
-var QS = new URLSearchParams(location.search), MOMO_TEST = QS.get('momotest') || '';
+var QS = new URLSearchParams(location.search), MOMO_TEST = QS.get('momotest') || '', loadedAt = 0, tries = 0, again = 0;
 function load() {
-  return API.get({ action: 'stats', momotest: MOMO_TEST }).then(function (r) {
-    if (r && r.ok) {
-      var hadMomo = !!(state.info && state.info.momo); state.info = r; types().forEach(function (k) { state.qty[k] = state.qty[k] || 0; }); renderTickets(); renderSlots();
-      if (!hadMomo && r.momo && state.order && state.order.stage === 'pay' && !$('#sheet').hidden) renderSheet(); // nút MoMo hiện khi dữ liệu tới sau
-    }
-  }).catch(function () { });
+  clearTimeout(again);
+  var q = { action: 'stats' }; if (MOMO_TEST) q.momotest = MOMO_TEST;
+  return API.get(q).then(function (r) {
+    if (!r || !r.ok) throw new Error('stats');
+    var had = !!state.info.momo; state.info = r; state.noNet = false; loadedAt = Date.now(); tries = 0; render(); renderSlots();
+    if (!had && r.momo && don.isOpen() && don.current().stage === 'pay') don.rerender(); // nút MoMo hiện khi dữ liệu tới sau
+  }).catch(function () { // mạng yếu: thử lại vài lần, thưa dần
+    if (state.info.placeholder) { state.noNet = true; renderSlots(); }
+    if (tries++ < 4) again = setTimeout(load, 4000 * tries);
+  });
 }
-state.info = demoInfo(); renderTickets(); load();
+setInterval(function () { if (!document.hidden && Date.now() - loadedAt > 12e4) load(); }, 6e4);
+document.addEventListener('visibilitychange', function () { if (!document.hidden && loadedAt && Date.now() - loadedAt > 6e4) load(); });
+addEventListener('online', load);
 
 /* ───── form ───── */
-function setErr(f, m) {
+var FIELDS = { name: '#bName', phone: '#bPhone', email: '#bEmail' }, errs = {};
+function setErr(f, k, v) { // nhớ khoá câu lỗi để đổi tiếng thì lỗi cũng đổi theo
+  errs[f] = k ? [k, v] : null; var m = k ? t(k, v) : '';
   if (f === 'form') { $('#formErr').textContent = m; return; }
-  var p = $('.ferr[data-for="' + f + '"]'); if (p) p.textContent = m;
-  var inp = { name: '#bName', phone: '#bPhone', email: '#bEmail' }[f]; if (inp) $(inp).classList.toggle('bad', !!m);
+  $('.ferr[data-for="' + f + '"]').textContent = m; $(FIELDS[f]).classList.toggle('bad', !!m); $(FIELDS[f]).setAttribute('aria-invalid', m ? 'true' : 'false');
 }
-['name', 'phone', 'email'].forEach(function (f) { $({ name: '#bName', phone: '#bPhone', email: '#bEmail' }[f]).addEventListener('input', function () { setErr(f, ''); }); });
-function validate() {
-  var ok = true, first = null, n = $('#bName').value.trim(), ph = $('#bPhone').value.replace(/\D/g, ''), em = $('#bEmail').value.trim();
-  if (n.length < 2) { setErr('name', 'Cho chúng mình biết tên bạn nhé'); ok = false; first = first || $('#bName'); }
-  if (!/^(0|84)\d{9,10}$/.test(ph)) { setErr('phone', 'Số điện thoại chưa đúng'); ok = false; first = first || $('#bPhone'); }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) { setErr('email', 'Email chưa đúng, vé sẽ gửi về đây'); ok = false; first = first || $('#bEmail'); }
-  if (!totals().n) { setErr('form', 'Bạn chọn ít nhất một vé ở trên giúp chúng mình.'); ok = false; }
-  if (first) first.focus();
-  return ok;
+Object.keys(FIELDS).forEach(function (f) { $(FIELDS[f]).addEventListener('input', function () { setErr(f, ''); }); });
+function buyer() { return { name: $('#bName').value.trim(), phone: $('#bPhone').value.trim(), email: $('#bEmail').value.trim(), note: $('#bNote').value.trim() }; }
+function validate(b) {
+  var bad = [];
+  if (b.name.length < 2) { setErr('name', 'loiTen'); bad.push('name'); }
+  if (!HNB.phoneOk(b.phone)) { setErr('phone', 'loiSdt'); bad.push('phone'); }
+  if (!HNB.emailOk(b.email)) { setErr('email', 'loiEmail'); bad.push('email'); }
+  if (!sum().units) { setErr('form', 'loiVe'); if (!bad.length) { $('#tgrid').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); $('.tk .step button[data-d="1"]:not(:disabled)').focus({ preventScroll: true }); } return false; }
+  if (bad.length) $(FIELDS[bad[0]]).focus();
+  return !bad.length;
 }
 $('#buyer').addEventListener('submit', function (e) {
-  e.preventDefault(); setErr('form', '');
-  if (!validate()) return;
-  var btn = $('#submitBtn'); btn.disabled = true; btn.textContent = 'Đang giữ chỗ…';
+  e.preventDefault(); if (state.sending) return;
+  setErr('form', ''); var b = buyer(); if (!validate(b)) return;
   var items = {}; types().forEach(function (k) { items[k] = state.qty[k] || 0; });
-  API.post({ action: 'create', buyer: { name: $('#bName').value.trim(), phone: $('#bPhone').value.trim(), email: $('#bEmail').value.trim(), note: $('#bNote').value.trim() }, items: items })
-    .then(function (r) {
-      if (!r || !r.ok) {
-        setErr('form', (r && r.error) || 'Có gì đó chưa ổn, bạn thử lại giúp nhé.');
-        if (r && r.tickets) { state.info.tickets = r.tickets; if (r.seats) state.info.seats = r.seats; renderTickets(); renderSlots(); }
-        if (r && r.code === 'CLOSED') load();
-        return;
-      }
-      state.order = { orderId: r.orderId, amount: r.amount, note: r.transferNote, holdUntil: r.holdUntil, items: r.items, bank: r.bank || state.info.bank, email: $('#bEmail').value.trim(), stage: 'pay' };
-      store.set(state.order);
-      types().forEach(function (k) { state.qty[k] = 0; });
-      renderTickets(); load();
-      openSheet();
-    })
-    .catch(function () { setErr('form', 'Mạng chập chờn, bạn thử lại giúp nhé.'); })
-    .then(function () { btn.disabled = false; btn.textContent = 'Giữ chỗ & chuyển khoản'; });
+  var p = { action: 'create', buyer: b, items: items, lang: HNB.lang }, s = sum(); p.key = HNB.bookingKey(E.slug, [b, items]);
+  var btn = $('#submitBtn'); begin(); state.sending = true; btn.disabled = true; btn.textContent = t('dangGiu');
+  API.post(p).then(function (r) {
+    if (!r || !r.ok) {
+      if (r && r.tickets) { state.info.tickets = r.tickets; if (r.seats) state.info.seats = r.seats; render(); renderSlots(); }
+      var c = HNB.errCode(r), k = { FULL: 'loiFull', CLOSED: 'loiClosed', BUSY: 'loiBusy', EMPTY: 'loiVe' }[c] || 'loiChung';
+      setErr('form', k, { n: seatsLeft() });
+      if (c === 'CLOSED') load();
+      return;
+    }
+    HNB.bookingDone(E.slug);
+    HNB.track('booking_created', { event_id: E.slug, ticket_type: types().filter(function (k) { return items[k]; }).join('+'), ticket_quantity: s.people, order_value: r.amount, currency: 'VND' });
+    types().forEach(function (k) { state.qty[k] = 0; }); state.done = ''; state.touched = ''; state.begun = false;
+    render(); load(); don.start(r, b.email);
+  }).catch(function () { setErr('form', 'loiMang'); })
+    .then(function () { state.sending = false; btn.disabled = false; btn.textContent = t('giuCho'); });
 });
 
-/* ───── tờ thanh toán ───── */
-var lastFocus = null;
-function qrUrl(o) { var b = o.bank; return 'https://img.vietqr.io/image/' + encodeURIComponent(b.bin) + '-' + encodeURIComponent(b.account) + '-compact2.png?amount=' + o.amount + '&addInfo=' + encodeURIComponent(o.note) + (b.holder ? '&accountName=' + encodeURIComponent(b.holder) : ''); }
-function copyBtn(v) { return '<button type="button" class="copy" data-copy="' + esc(v) + '">Chép</button>'; }
-function itemsText(items) { return types().filter(function (k) { return items && items[k]; }).map(function (k) { return items[k] + ' × ' + state.info.tickets[k].name; }).join(', '); }
-function openSheet() {
-  lastFocus = document.activeElement;
-  $('#sheet').hidden = false; document.body.style.overflow = 'hidden';
-  $('#resume').hidden = true;
-  renderSheet();
-}
-function closeSheet() {
-  $('#sheet').hidden = true; document.body.style.overflow = '';
-  clearInterval(state.tick); clearTimeout(state.poll);
-  showResume();
-  if (lastFocus && lastFocus.focus) lastFocus.focus();
-}
-function renderSheet() {
-  var o = state.order, s = $('#sheetIn'); clearInterval(state.tick); clearTimeout(state.poll);
-  var x = '<button type="button" class="x" id="sheetX" aria-label="Đóng">×</button>';
-  if (o.stage === 'pay') {
-    s.innerHTML = x + '<h3 id="sheetTitle">' + (state.info && state.info.momo ? 'Thanh toán để giữ chỗ' : 'Chuyển khoản để giữ chỗ') + '</h3><p class="oid">Mã đơn <b>' + esc(o.orderId) + '</b>' + (o.items ? ' · ' + esc(itemsText(o.items)) : '') + '</p>' +
-      '<div class="amount">' + money(o.amount) + '</div><p class="timer">Giữ chỗ còn <b id="hold">--:--:--</b></p>' +
-      (state.info && state.info.momo ?
-        (o.momoMsg ? '<p class="momo-msg" role="status">' + esc(o.momoMsg) + '</p>' : '') +
-        '<button type="button" class="btn momo big wide" id="momoBtn"><span class="mm" aria-hidden="true">MoMo</span>Trả ngay bằng ví MoMo' + (state.info.momo.sandbox ? ' <small>(thử)</small>' : '') + '</button>' +
-        '<p class="momo-sub">Mở app MoMo, số tiền điền sẵn. Trả xong là vé hiện ngay, không cần chờ quán kiểm tra.</p>' +
-        '<p class="or"><span>hoặc chuyển khoản ngân hàng</span></p>' : '') +
-      '<div class="qr"><img src="' + qrUrl(o) + '" alt="Mã VietQR chuyển khoản ' + money(o.amount) + '" width="280" height="280"></div>' +
-      '<div class="bank">' +
-        '<div class="r"><span>Ngân hàng</span><b>' + esc(o.bank.name) + '</b></div>' +
-        '<div class="r"><span>Số tài khoản</span><b>' + esc(o.bank.account) + '</b>' + copyBtn(o.bank.account) + '</div>' +
-        (o.bank.holder ? '<div class="r"><span>Chủ tài khoản</span><b>' + esc(o.bank.holder) + '</b></div>' : '') +
-        '<div class="r"><span>Số tiền</span><b>' + money(o.amount) + '</b>' + copyBtn(String(o.amount)) + '</div>' +
-        '<div class="r"><span>Nội dung</span><b class="note">' + esc(o.note) + '</b>' + copyBtn(o.note) + '</div>' +
-      '</div>' +
-      '<div class="warn">Ghi <b>đúng nội dung ' + esc(o.note) + '</b> để chúng mình nhận ra đơn của bạn. Chuyển xong, bấm nút bên dưới nhé.</div>' +
-      '<div class="acts"><button type="button" class="btn gold big wide" id="paidBtn">Mình đã chuyển khoản</button>' +
-      '<button type="button" class="btn ghost wide" id="laterBtn">Để sau, lưu đơn lại</button></div>';
-    var end = new Date(o.holdUntil).getTime();
-    var t = function () { var d = Math.max(0, end - Date.now()), z = Math.floor(d / 1000), el = $('#hold'); if (!el) return; el.textContent = pad(Math.floor(z / 3600)) + ':' + pad(Math.floor(z % 3600 / 60)) + ':' + pad(z % 60); if (!d) { clearInterval(state.tick); checkStatus(); } };
-    t(); state.tick = setInterval(t, 1000);
-    $('#paidBtn').addEventListener('click', markPaid);
-    $('#laterBtn').addEventListener('click', closeSheet);
-    if ($('#momoBtn')) $('#momoBtn').addEventListener('click', payMomo);
-    if (o.momo && (state.momoPolls = (state.momoPolls || 0) + 1) < 40) poll(API.demo ? 2500 : 15000); // đã mở MoMo (có thể trả trên máy khác): hỏi lại định kỳ, tối đa ~10 phút
-  } else if (o.stage === 'wait') {
-    s.innerHTML = x + '<div class="wait"><div class="spin" aria-hidden="true"></div><h3 id="sheetTitle">Cảm ơn bạn, chúng mình đang kiểm tra</h3>' +
-      '<p class="oid">Mã đơn <b>' + esc(o.orderId) + '</b> · ' + money(o.amount) + '</p>' +
-      '<p class="muted" style="margin-top:12px">Khi tiền về, vé sẽ hiện ngay ở đây và gửi tới <b>' + esc(o.email || 'email của bạn') + '</b>. Bạn có thể đóng trang, lúc nào quay lại cũng xem được đơn.</p></div>' +
-      '<div class="acts"><button type="button" class="btn ghost wide" id="laterBtn">Đóng</button></div>';
-    $('#laterBtn').addEventListener('click', closeSheet);
-    poll(API.demo ? 2500 : 15000);
-  } else if (o.stage === 'done') {
-    var list = (o.tickets || []).map(function (k) {
-      return '<a href="ve.html?t=' + encodeURIComponent(k.token) + '" target="_blank" rel="noopener"><span><b>' + esc(k.label) + '</b>' + (k.perk ? ' · <em>+ ' + esc(k.perk) + '</em>' : '') + '<br><span>' + esc(k.id) + (k.status === 'Đã dùng' ? ' · đã vào cửa' : '') + '</span></span><i>Mở vé →</i></a>';
-    }).join('');
-    s.innerHTML = x + '<div class="center"><div class="okmark" aria-hidden="true">✓</div><h3 id="sheetTitle">Hẹn bạn đêm 31.12!</h3><p class="oid">Đơn <b>' + esc(o.orderId) + '</b> đã xác nhận.</p></div>' +
-      '<p class="muted" style="margin-top:14px">Mỗi người một vé. Mở từng vé để lưu ảnh hoặc gửi cho bạn đi cùng. Ở cửa, chỉ cần đưa mã QR.</p>' +
-      '<div class="tlist">' + list + '</div>' +
-      '<div class="acts"><button type="button" class="btn ghost wide" id="laterBtn">Đóng</button><button type="button" class="btn ghost wide" id="newBtn">Đặt thêm đơn khác</button></div>';
-    $('#laterBtn').addEventListener('click', closeSheet);
-    $('#newBtn').addEventListener('click', function () { store.del(); state.order = null; closeSheet(); $('#ve').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); });
-  } else if (o.stage === 'cancel') {
-    s.innerHTML = x + '<h3 id="sheetTitle">Đơn đã hết hạn giữ chỗ</h3><p class="oid">Mã đơn <b>' + esc(o.orderId) + '</b></p>' +
-      '<p class="muted" style="margin-top:12px">Chúng mình chưa nhận được chuyển khoản trong thời gian giữ chỗ nên đã trả chỗ lại. Nếu bạn đã chuyển rồi, nhắn chúng mình kèm mã đơn để được kiểm tra nhé.</p>' +
-      '<div class="acts"><button type="button" class="btn gold wide" id="newBtn">Đặt đơn mới</button></div>';
-    $('#newBtn').addEventListener('click', function () { store.del(); state.order = null; closeSheet(); $('#ve').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); });
-  }
-  $('#sheetX').addEventListener('click', closeSheet);
-  setTimeout(function () { var f = $('#sheetIn h3'); if (f) { f.setAttribute('tabindex', '-1'); f.focus({ preventScroll: true }); } }, 30);
-}
-$('#sheet').addEventListener('click', function (e) {
-  if (e.target === $('#sheet')) closeSheet();
-  var c = e.target.closest('.copy');
-  if (c) {
-    var v = c.dataset.copy, done = function () { c.textContent = 'Đã chép'; c.classList.add('done'); setTimeout(function () { c.textContent = 'Chép'; c.classList.remove('done'); }, 1600); };
-    if (navigator.clipboard) navigator.clipboard.writeText(v).then(done, done); else done();
+/* ───── đơn vé: tờ thanh toán, trạng thái, vé QR (assets/js/don-ve.js) ───── */
+var don = HNB.donVe({
+  slug: E.slug, mau: 'CD-ABC234', storeKey: 'cd27_order', api: API, E: Object.assign({ title: 'Countdown Party 2027' }, E), demo: API.demo, qr: 'js/vendor/qrcode.js', qrPrefix: 'CD27:',
+  cls: { main: 'btn gold big wide', ghost: 'btn ghost wide' },
+  what: function (o) { return o.items ? itemsText(o.items) : ''; },
+  when: function () { return t('khiNao'); }, where: function () { return t('oDau'); },
+  ticketName: function (k) { return en() ? dich.label(k.label) : k.label; }, ticketNote: function (k) { return k.perk ? t('veQua', { qua: perk(k.perk) }) : ''; },
+  bank: function () { return state.info.bank; }, pickOrder: function (r) { return r.items ? { items: r.items } : {}; },
+  trackOrder: function (o) { var q = o.items || {}; return { ticket_type: types().filter(function (k) { return q[k]; }).join('+'), ticket_quantity: HNB.summary(state.info, q).people }; },
+  afterStatus: function (o, r) { var m = r.momo; o.momoMsg = m && m.resultCode !== 0 && m.resultCode !== 1000 && r.status === 'Chờ chuyển khoản' ? 1 : 0; },
+  onNew: function () { $('#ve').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); },
+  pay: { // nút MoMo, chỉ hiện khi Sheet bật MoMo
+    html: function (o) {
+      var m = state.info.momo; if (!m) return '';
+      return (o.momoMsg ? '<p class="momo-msg" role="status">' + t('momoChua') + '</p>' : '') + '<button type="button" class="btn momo big wide" id="momoBtn"><span class="mm" aria-hidden="true">MoMo</span>' + t('momoNut') + (m.sandbox ? ' <small>(test)</small>' : '') + '</button><p class="momo-sub">' + t('momoP') + '</p><p class="or"><span>' + t('momoHoac') + '</span></p>';
+    },
+    bind: function (o) { if ($('#momoBtn')) $('#momoBtn').addEventListener('click', function () { payMomo(o); }); }
   }
 });
-document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('#sheet').hidden) closeSheet(); });
-
-function markPaid() {
-  var b = $('#paidBtn'); b.disabled = true; b.textContent = 'Đang gửi…';
-  API.post({ action: 'paid', orderId: state.order.orderId }).then(function (r) {
-    if (r && r.ok) { state.order.stage = 'wait'; store.set(state.order); renderSheet(); }
-    else if (r && r.code === 'EXPIRED') { state.order.stage = 'cancel'; store.set(state.order); renderSheet(); }
-    else { b.disabled = false; b.textContent = 'Mình đã chuyển khoản'; alertIn((r && r.error) || 'Chưa gửi được, bạn bấm lại giúp nhé.'); }
-  }).catch(function () { b.disabled = false; b.textContent = 'Mình đã chuyển khoản'; alertIn('Mạng chập chờn, bạn bấm lại giúp nhé.'); });
-}
-function payMomo() {
-  var b = $('#momoBtn'), o = state.order; b.disabled = true; b.innerHTML = '<span class="mm" aria-hidden="true">MoMo</span>Đang mở MoMo…';
-  var reset = function (m) { renderSheet(); if (m) alertIn(m); };
+function payMomo(o) {
+  var b = $('#momoBtn'); b.disabled = true; b.lastChild.textContent = ' ' + t('momoMo');
+  var bad = function () { don.rerender(); don.fail(t('momoLoi')); };
   API.post({ action: 'momo', orderId: o.orderId, momotest: MOMO_TEST }).then(function (r) {
-    if (r && r.ok && r.payUrl) { o.momo = true; o.momoMsg = ''; store.set(o); location.href = r.payUrl; return; }
-    if (r && r.code === 'PAID') { checkStatus(); return; }
-    if (r && r.code === 'EXPIRED') { o.stage = 'cancel'; store.set(o); renderSheet(); return; }
-    reset((r && r.error) || 'MoMo chưa mở được, bạn thử lại hoặc chuyển khoản ngân hàng nhé.');
-  }).catch(function () { reset('Mạng chập chờn, bạn bấm lại giúp nhé.'); });
+    if (r && r.ok && r.payUrl) { o.momo = true; o.momoMsg = 0; don.save(); location.href = r.payUrl; return; }
+    if (r && (r.code === 'PAID' || r.code === 'EXPIRED')) return don.check();
+    bad();
+  }).catch(bad);
 }
-function alertIn(m) { var a = $('#sheetIn .acts'); var p = $('.formerr', a) || document.createElement('p'); p.className = 'formerr'; p.textContent = m; a.insertBefore(p, a.firstChild); }
+var tim = HNB.timVe({ theme: 'cd', inbox: E.inbox, don: don, what: function (o) { return itemsText(o.items); }, nights: [{ slug: E.slug, name: 'Countdown Party 2027', subject: 'Vé Countdown Party 2027', api: API, storeKey: 'cd27_order' }] });
 
-function checkStatus() {
-  if (!state.order) return Promise.resolve();
-  var o0 = state.order, viaMomo = o0.momo && o0.stage !== 'done';
-  // đơn đã mở MoMo: hỏi backend, backend hỏi thẳng MoMo (không cần chờ quán)
-  return (viaMomo ? API.post({ action: 'momoCheck', orderId: o0.orderId }) : API.get({ action: 'status', orderId: o0.orderId })).then(function (r) {
-    if (!r || !r.ok || !state.order) return;
-    var o = state.order, prev = o.stage, prevMsg = o.momoMsg;
-    o.momoMsg = (r.momo && r.momo.resultCode !== 0 && r.status === 'Chờ chuyển khoản' && r.momo.resultCode !== 1000) ? 'MoMo chưa nhận được thanh toán' + (r.momo.message ? ' (' + r.momo.message + ')' : '') + '. Bạn thử lại hoặc chuyển khoản ngân hàng nhé.' : '';
-    o.amount = r.amount || o.amount; o.items = r.items || o.items; o.holdUntil = r.holdUntil || o.holdUntil; o.note = o.note || o.orderId.replace('-', ''); o.bank = r.bank || o.bank || state.info.bank;
-    if (r.status === 'Đã xác nhận') { o.stage = 'done'; o.tickets = r.tickets; }
-    else if (r.status === 'Đã huỷ') o.stage = 'cancel';
-    else if (r.status === 'Khách báo đã chuyển') o.stage = 'wait';
-    else o.stage = 'pay';
-    store.set(o);
-    if (!$('#sheet').hidden && (prev !== o.stage || prevMsg !== o.momoMsg || o.stage === 'wait' || (o.momo && o.stage === 'pay' && state.momoPolls < 40))) { if (prev !== o.stage || prevMsg !== o.momoMsg) renderSheet(); else poll(API.demo ? 2500 : 15000); }
-    showResume();
-  }).catch(function () { if (!$('#sheet').hidden && state.order.stage === 'wait') poll(30000); });
+/* ───── chữ do JavaScript hiện, chạy lại mỗi lần đổi tiếng ───── */
+function texts() {
+  $('#fWhen').textContent = t('khiNao'); $('#fMap').textContent = t('oDau'); clockNote();
+  if (API.demo) $('#demoTag').textContent = t('banThu');
+  $('#submitBtn').textContent = t(state.sending ? 'dangGiu' : 'giuCho'); state.done = '';
+  render(); renderSlots(); Object.keys(errs).forEach(function (f) { if (errs[f]) setErr(f, errs[f][0], errs[f][1]); });
 }
-function poll(ms) { clearTimeout(state.poll); state.poll = setTimeout(checkStatus, ms); }
+state.info = demoInfo(); types().forEach(function (k) { state.qty[k] = 0; }); texts(); load();
+document.addEventListener('hnb:lang', texts);
 
-function showResume() {
-  var o = state.order;
-  if (!o || !$('#sheet').hidden) { $('#resume').hidden = true; return; }
-  $('#resumeId').textContent = o.orderId + (o.stage === 'done' ? ' · đã có vé' : o.stage === 'wait' ? ' · đang kiểm tra' : o.stage === 'cancel' ? ' · hết hạn' : ' · chờ chuyển khoản');
-  $('#resume').hidden = false;
+/* quay lại trang: đơn đã lưu, ?order=CD-XXXXXX từ link, ?xem=… từ email tìm lại vé */
+if (!tim.viaLink) {
+  var momo = QS.get('order') && QS.get('momo') === '1';
+  if (momo) try { var u = new URL(location.href); ['demo', 'order', 'lang'].reduce(function (keep, k) { if (u.searchParams.has(k)) keep.push([k, u.searchParams.get(k)]); return keep; }, []).forEach(function (x, i) { if (!i) u.search = ''; u.searchParams.set(x[0], x[1]); }); history.replaceState(null, '', u.href); } catch (e) { } // bỏ các tham số MoMo gắn thêm
+  don.resume(momo ? { momo: true } : null);
 }
-$('#resumeBtn').addEventListener('click', function () { openSheet(); checkStatus(); });
-$('#resumeX').addEventListener('click', function () { $('#resume').hidden = true; });
-
-/* quay lại trang: đọc đơn đã lưu, hoặc ?order=CD-XXXX từ email */
-var qo = QS.get('order');
-state.order = store.get();
-if (qo && (!state.order || state.order.orderId !== qo)) state.order = { orderId: qo, stage: 'wait', amount: 0, bank: state.info.bank };
-if (qo && QS.get('momo') === '1') { // quay về từ MoMo: bỏ các tham số MoMo gắn thêm khỏi địa chỉ
-  state.order.momo = true;
-  try { history.replaceState(null, '', location.pathname + '?' + (API.demo && /[?&]demo=1/.test(location.search) ? 'demo=1&' : '') + 'order=' + encodeURIComponent(qo)); } catch (e) { }
-}
-if (state.order) {
-  if (qo) { openSheet(); }
-  checkStatus().then(function () { if (!qo) showResume(); });
-}
+HNB.track('view_event', { event_id: E.slug });
 })();

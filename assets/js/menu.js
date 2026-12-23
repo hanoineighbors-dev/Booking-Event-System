@@ -212,8 +212,12 @@
     fit(); ui(); lastSpy = null; spy();
     scrollTo({ top: 0, behavior: 'instant' });
   }
-  document.querySelectorAll('.swap').forEach(function (b) { b.addEventListener('click', function () { view(b.getAttribute('data-to')); }); });
+  document.querySelectorAll('.swap').forEach(function (b) { b.addEventListener('click', function () {
+    view(b.getAttribute('data-to'));
+    try { sessionStorage.setItem('hnb_xem', b.getAttribute('data-to')); } catch (e) {}
+  }); });
 
+  function track(name) { if (window.hnbDo) window.hnbDo(name, { house_id: cur.getAttribute('data-nha') }); } // đo lường, xem do-luong.js
   function pick(t, push) {
       if (t.getAttribute('aria-selected') === 'true') return;
       clearTimeout(timer);
@@ -228,19 +232,37 @@
       sheet().setAttribute('data-state', 'closed');
       if (cur.querySelector('.duo')) choose('none');
       fit(); ui();
-      if (push) try { history.replaceState(null, '', '#' + t.getAttribute('data-h')); } catch (e) {}
+      if (push) try { history.pushState(null, '', '#' + t.getAttribute('data-h')); } catch (e) {}
+      if (push) { track('change_house'); track('view_menu'); }
   }
   tabs.forEach(function (t) { t.addEventListener('click', function () { pick(t, true); }); });
-  // /menu/#tt, #nt, #hc mở đúng nhà; #nt-mon-no mở đúng nhà và cuộn tới nhóm món
-  var fromHash = document.querySelector('.tab[data-h="' + (location.hash || '').slice(1, 3) + '"]');
-  if (fromHash) pick(fromHash, false);
+  // /menu/#tt, #nt, #hc mở đúng nhà; #nt-mon-no mở đúng nhà và cuộn tới nhóm món.
+  // Không có # thì là căn nhà đầu tiên (dùng khi khách bấm Back về đầu trang).
+  function tabOf(hash) { return document.querySelector('.tab[data-h="' + (/^#(tt|nt|hc)(-|$)/.test(hash) ? hash.slice(1, 3) : tabs[0].getAttribute('data-h')) + '"]'); }
+  function group(hash) { var g = hash.length > 3 && document.getElementById(hash.slice(1)); return g && g.classList.contains('mg') ? g : null; }
+  pick(tabOf(location.hash), false);
+  // Back, Forward, hoặc sửa # trên thanh địa chỉ: mở lại đúng nhà của địa chỉ đó
+  addEventListener('popstate', function () {
+    var h = location.hash, g = group(h);
+    if (h && !/^#(tt|nt|hc)(-|$)/.test(h)) return;
+    pick(tabOf(h), false);
+    if (h === '#nt-do-an') choose('food');
+    if (g && listView()) g.scrollIntoView(); else if (listView()) toTop();
+  });
+  // Nút đổi tiếng (site.js) hỏi: khách đang xem nhà nào, nhóm món nào?
+  window.hnbViTri = function () {
+    var h = '#' + document.querySelector('.tab[aria-selected="true"]').getAttribute('data-h');
+    if (!listView()) return cur.getAttribute('data-pick') === 'food' ? '#nt-do-an' : h;
+    return lastSpy && cur.contains(lastSpy) && lastSpy !== cur.querySelector('.mg') ? '#' + lastSpy.id : h;
+  };
   bOther.addEventListener('click', function () { choose('none'); });
   // /menu/#nt-do-an mở quyển đồ ăn Big Hug (danh sách của Big Hug vốn bắt đầu bằng đồ ăn)
   if (location.hash === '#nt-do-an') { var ntTab = document.querySelector('.tab[data-h="nt"]'); if (ntTab) { pick(ntTab, false); choose('food'); } }
+  track('view_menu');
   addEventListener('resize', fit);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   addEventListener('load', fit);
   fit(); ui(); spy();
-  var target = listView() && location.hash.length > 3 && document.getElementById(location.hash.slice(1));
+  var target = listView() && group(location.hash);
   if (target) target.scrollIntoView();
 })();

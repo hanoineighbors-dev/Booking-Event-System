@@ -4,9 +4,11 @@
      dữ liệu giả lưu trong trình duyệt, đi được hết luồng đặt vé → chuyển khoản → nhận vé → check-in.
    - Giá vé, số chỗ, tài khoản ngân hàng THẬT nằm ở sheet "Cấu hình" của Google Sheet.
      Phần TICKETS dưới đây chỉ dùng cho chế độ thử và để trang hiện trước khi tải xong dữ liệu. */
+window.EV_SLUG = 'countdown2027'; // mã sự kiện, trùng với _data/events.yml
 window.CD_CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbwOO3REABtnwvFQ9DyFWAFgpHYtCOpOJmqB4dqDwDVI8DVFmqGQdiaPUjn4F9-UnXJP0Q/exec',
   EVENT: {
+    slug: window.EV_SLUG,
     name: 'Countdown Party 2027 · A Hug Through The Year',
     start: '2026-12-31T20:30:00+07:00',
     midnight: '2027-01-01T00:00:00+07:00',
@@ -15,7 +17,10 @@ window.CD_CONFIG = {
     where: 'Sincerely, Hanoi Neighbors',
     address: 'Tầng 6, 131 Hoàng Cầu, Hà Nội',
     mapUrl: 'https://www.google.com/maps/search/?api=1&query=Hanoi+Neighbors+131+Ho%C3%A0ng+C%E1%BA%A7u+H%C3%A0+N%E1%BB%99i',
-    fanpage: 'https://m.me/Hanoi.Neighbors' // link fanpage/Messenger để khách nhắn khi cần, để trống thì ẩn
+    inbox: 'https://m.me/Hanoi.Neighbors', // Messenger để khách nhắn khi cần
+    ics: 'lich.ics', // file "Lưu vào lịch", giờ phải khớp start và end (giờ quốc tế, trừ 7 tiếng)
+    // bao lâu Nhà xác nhận chuyển khoản. Hiện ở màn hình thanh toán, phải khớp với câu trả lời trong phần Hỏi nhanh.
+    confirm: { vi: 'trong ngày, thường chỉ vài tiếng', en: 'transfers on the same day, usually within a few hours' }
   },
   // Chế độ thử dùng các số này. Bản thật đọc từ sheet "Cấu hình".
   // Mỗi gói có `seats` người; `pay` = số vé phải trả (còn lại nhà mời). Giá gói = pay × giá vé.

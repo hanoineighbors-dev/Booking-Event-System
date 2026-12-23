@@ -3,7 +3,14 @@
    - Không gửi tên, số điện thoại, email. Bỏ mã đơn, mã vé khỏi địa chỉ trang trước khi gửi.
    - Không gắn file này vào trang vé (ve.html) và trang quét vé (checkin.html).
    - Muốn mở lại bảng chọn: thêm thuộc tính data-do-luong vào một nút hoặc link.
-   Sự kiện: đặt vé xong (generate_lead / Lead), bấm nhắn tin hoặc gọi (contact / Contact), chỉ đường (get_directions), gửi đơn ứng tuyển (job_apply), để lại liên hệ ở ô "Báo mình khi có đêm mới" (sign_up / CompleteRegistration). */
+   Sự kiện: đặt vé xong (generate_lead / Lead), bấm nhắn tin hoặc gọi (contact / Contact), chỉ đường (get_directions), gửi đơn ứng tuyển (job_apply), để lại liên hệ ở ô "Báo mình khi có đêm mới" (sign_up / CompleteRegistration).
+
+   Sự kiện chi tiết, chỉ gửi cho Google Analytics, gọi bằng window.hnbDo(tên, {tham số}):
+     view_house · click_directions · click_call · click_message · view_menu · change_house · switch_language
+     view_event · select_ticket · accept_group_offer · begin_checkout · booking_created · payment_confirmed
+     ticket_retrieved · event_notification_signup
+   Chỉ gửi đúng tên và tham số có trong hai danh sách DO, THAM_SO bên dưới, thứ khác bị bỏ, để thông tin của khách không lọt vào đây.
+   booking_created là vừa giữ chỗ, CHƯA trả tiền. payment_confirmed chỉ có khi Nhà đã xác nhận, mỗi đơn một lần trên một máy. */
 (function () {
   "use strict";
   var GA_ID = "G-45PEGP80M3", PIXEL_ID = "2737989836655882", KEY = "hnb_do_luong";
@@ -24,7 +31,7 @@
       return u.toString();
     } catch (e) { return ""; }
   }
-  function hasPrivate(url) { return /[?&](order|orderId|t|token|code)=/.test(url || ""); }
+  function hasPrivate(url) { return /[?&](order|orderId|xem|t|token|code)=/.test(url || ""); }
 
   function gtag() { window.dataLayer.push(arguments); }
   function script(src) { var s = document.createElement("script"); s.async = true; s.src = src; document.head.appendChild(s); }
@@ -41,6 +48,7 @@
       allow_ad_personalization_signals: false
     });
     script("https://www.googletagmanager.com/gtag/js?id=" + GA_ID);
+    cho.splice(0).forEach(function (x) { hnbDo(x[0], x[1]); });
 
     // Meta tự gửi kèm địa chỉ trang, nên không tải Pixel khi địa chỉ đang chứa mã đơn
     if (hasPrivate(location.href) || hasPrivate(document.referrer)) return;
@@ -59,6 +67,21 @@
       if (meta && window.fbq && !hasPrivate(location.href)) window.fbq("track", meta, params || {});
     } catch (e) { }
   }
+
+  var DO = /^(view_house|click_directions|click_call|click_message|view_menu|change_house|switch_language|view_event|select_ticket|accept_group_offer|begin_checkout|booking_created|payment_confirmed|ticket_retrieved|event_notification_signup)$/;
+  var THAM_SO = ["house_id", "event_id", "language", "ticket_type", "ticket_quantity", "order_value", "currency", "source_page"];
+  var cho = []; // khách đang xem gì lúc chưa trả lời bảng cookie: gửi sau khi đồng ý, bỏ đi nếu không
+  function hnbDo(name, p) {
+    if (!DO.test(name)) return false;
+    if (!started) { if (live && /^view_/.test(name) && cho.length < 10) cho.push([name, p]); return false; }
+    var o = { language: document.documentElement.lang === "en" ? "en" : "vi", source_page: location.pathname };
+    THAM_SO.forEach(function (k) {
+      var v = p && p[k];
+      if (typeof v === "number" ? isFinite(v) : typeof v === "string" && /^[\w./+-]{1,60}$/.test(v)) o[k] = v; // chỉ mã ngắn, không có chữ tự do
+    });
+    try { gtag("event", name, o); return true; } catch (e) { return false; }
+  }
+  window.hnbDo = hnbDo;
 
   // Đặt vé xong ở trang Jazz, Countdown: nghe kết quả của lệnh "create", không đổi gì trong luồng đặt vé
   ["JZ_API", "CD_API"].forEach(function (name) {
@@ -79,14 +102,24 @@
     if (!el) return;
     if (el.hasAttribute("data-do-luong")) { e.preventDefault(); ask(); return; }
     var h = el.getAttribute("href");
-    if (/^https?:\/\/(m\.me|www\.messenger\.com)\//.test(h)) track("contact", "Contact", { method: "messenger" });
-    else if (/^tel:/.test(h)) track("contact", "Contact", { method: "phone" });
-    else if (/google\.[a-z.]+\/maps|maps\.app\.goo\.gl/.test(h)) track("get_directions");
+    var nha = el.closest("[data-nha]"), o = nha ? { house_id: nha.getAttribute("data-nha") } : window.EV_SLUG ? { event_id: window.EV_SLUG } : {};
+    if (/^https?:\/\/(m\.me|www\.messenger\.com)\//.test(h)) { track("contact", "Contact", { method: "messenger" }); hnbDo("click_message", o); }
+    else if (/^tel:/.test(h)) { track("contact", "Contact", { method: "phone" }); hnbDo("click_call", o); }
+    else if (/google\.[a-z.]+\/maps|maps\.app\.goo\.gl/.test(h)) { track("get_directions"); hnbDo("click_directions", o); }
   }, true);
 
   document.addEventListener("hnb:job-apply", function () { track("job_apply"); });
   document.addEventListener("hnb:thu", function () { track("letter_sent"); });
   document.addEventListener("hnb:bao-minh", function () { track("sign_up", "CompleteRegistration", { method: "bao_minh" }); });
+  document.addEventListener("hnb:bao-minh", function (e) { hnbDo("event_notification_signup", { event_id: e.detail || "" }); });
+
+  // Trang chủ: khách dừng ở căn nhà nào · Trang menu: đang xem menu nhà nào
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (l) {
+      l.forEach(function (x) { if (x.isIntersecting) { io.unobserve(x.target); hnbDo("view_house", { house_id: x.target.closest("[data-nha]").getAttribute("data-nha") }); } });
+    }, { threshold: .6 });
+    document.querySelectorAll(".house[data-nha] .house-body").forEach(function (e) { io.observe(e); });
+  }
 
   function ask() {
     if (document.getElementById("doLuong")) return;
@@ -94,7 +127,7 @@
     var box = document.createElement("div");
     box.id = "doLuong"; box.setAttribute("role", "region"); box.setAttribute("aria-label", en ? "Cookie settings" : "Tuỳ chọn cookie");
     box.innerHTML =
-      '<style>#doLuong{position:fixed;z-index:' + (window.JZ_API || window.CD_API ? 19 : 900) + ';left:12px;bottom:calc(12px + env(safe-area-inset-bottom));width:min(380px,calc(100vw - 24px));box-sizing:border-box;' +
+      '<style>#doLuong{position:fixed;z-index:' + (window.JZ_API || window.CD_API ? 19 : 900) + ';left:12px;bottom:calc(12px + env(safe-area-inset-bottom) + var(--thanh-duoi,0px));width:min(380px,calc(100vw - 24px));box-sizing:border-box;' +
       'background:#F7F1E7;color:#3a2c1f;border-radius:14px;padding:14px 16px;box-shadow:0 10px 36px rgba(0,0,0,.32);font:500 13.5px/1.5 Montserrat,"Be Vietnam Pro","Segoe UI",Arial,sans-serif;text-align:left}' +
       '#doLuong p{margin:0 0 10px;color:inherit;font:inherit}#doLuong div{display:flex;gap:8px}' +
       '#doLuong button{flex:1;min-height:44px;border-radius:999px;border:1.5px solid #4A3826;background:transparent;color:#4A3826;font-family:inherit;font-size:14px;font-weight:600;line-height:1;cursor:pointer;padding:0 12px;margin:0}' +
@@ -111,6 +144,7 @@
     });
     document.body.appendChild(box);
   }
+  document.addEventListener("hnb:lang", function () { var b = document.getElementById("doLuong"); if (b) { b.remove(); ask(); } }); // trang sự kiện đổi tiếng tại chỗ
 
   // Khách rút lại đồng ý: xoá cookie đo lường rồi tải lại trang để dừng hẳn
   function forget() {

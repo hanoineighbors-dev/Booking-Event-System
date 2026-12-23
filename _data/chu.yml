@@ -11,7 +11,7 @@ vi:
   hero_h1: Hà Nội giấu cái ấm của mình <em>trong ngõ.</em>
   hero_lead: Ba căn nhà nhỏ ở Tuệ Tĩnh, Nguyễn Thiếp và Hoàng Cầu. Người lạ đến, hàng xóm ra về.
   hero_alt: Nhìn từ trong ngõ tối ra khoảng sân tường vàng có hai chiếc ghế mây
-  tim_nha: Tìm nhà gần bạn
+  kham_pha_nha: Khám phá ba căn nhà
   xem_menu: Xem menu
   gio: Mở cửa 8:30 đến 0:00 mỗi ngày, kể cả Lễ Tết
   sap_dien_ra: Sắp diễn ra
@@ -44,7 +44,8 @@ vi:
   sk_trong: Sự kiện mới sẽ được treo lên đây. Hẹn bạn ở buổi tiếp theo.
   da_dien_ra: Đã diễn ra
   sk_da: Những đêm đáng nhớ
-  xem_lai: Xem lại
+  xem_lai: Xem lại sự kiện
+  tim_ve: Đã đặt vé? Tìm lại vé của mình
   menu_h1: Menu <em>ba căn nhà</em>
   chon_nha: Chọn nhà
   nhom_mon: Nhóm món
@@ -111,7 +112,7 @@ en:
   hero_h1: Hanoi keeps its warmth <em>down the alley.</em>
   hero_lead: Three small houses on Tuệ Tĩnh, Nguyễn Thiếp and Hoàng Cầu. Come in a stranger, leave a neighbor.
   hero_alt: Looking out from a dark alley to a yellow-walled courtyard with two rattan chairs
-  tim_nha: Find a house near you
+  kham_pha_nha: Explore our houses
   xem_menu: See the menu
   gio: Open 8:30 to midnight every day, holidays included
   sap_dien_ra: Coming up
@@ -142,10 +143,10 @@ en:
   sk_lead: Some nights are loud, some afternoons are slow. Pick a door and come in like you live here.
   sk_sap: Pick a door
   sk_trong: New events will be posted here. See you at the next one.
-  sk_tieng: Booking pages are in Vietnamese for now. Need a hand? Message us and we will book with you.
   da_dien_ra: Past events
   sk_da: Nights to remember
   xem_lai: Look back
+  tim_ve: Already booked? Find my tickets
   menu_h1: The menu, <em>house by house</em>
   chon_nha: Choose a house
   nhom_mon: Sections

@@ -6,6 +6,7 @@
     <p class="eyebrow">{{ L.sk_eyebrow }}</p>
     <h1>{{ L.sk_h1 }}</h1>
     <p class="lead">{{ L.sk_lead }}</p>
+    <button type="button" class="tim-ve" data-tim-ve>{{ L.tim_ve }}</button>
   </div>
 </div>
 
@@ -17,12 +18,9 @@
     {%- endfor %}
   </div>
   <p class="ev-empty" data-ev-empty{% if upcoming.size > 0 %} hidden{% endif %}>{{ L.sk_trong }}</p>
-  {%- if L.sk_tieng %}
-  <p class="note">{{ L.sk_tieng }} <a href="https://m.me/Hanoi.Neighbors" target="_blank" rel="noopener">Messenger</a></p>
-  {%- endif %}
 </section>
 
-<section class="bao-minh bm-events wrap" data-bao-minh="Sự kiện{% if lang == 'en' %} (tiếng Anh){% endif %}"></section>
+<section class="bao-minh bm-events wrap" id="bao-minh" data-bao-minh="Sự kiện{% if lang == 'en' %} (tiếng Anh){% endif %}"></section>
 
 <section class="wrap ev-section" aria-labelledby="da-dien-ra" data-ev-section{% if past.size == 0 %} hidden{% endif %}>
   <h2 class="ev-h" id="da-dien-ra">{{ L.da_dien_ra }} <small>{{ L.sk_da }}</small></h2>

@@ -1,0 +1,93 @@
+/* Phần thêm cho tờ thanh toán (don-ve.js), nút đổi tiếng và hộp "Tìm lại vé" (tim-ve.js).
+   Mỗi trang sự kiện vẫn giữ giao diện riêng: chỉ đổi các biến --dv-* ở cuối file. */
+.sheet,.dv-lang,.tv,.dv-find,.dv-bar{--dv-line:rgba(26,17,12,.2);--dv-accent:#1a1a18;--dv-soft:#6b5d52;--dv-on:#fff;--dv-r:0;--dv-focus:#fba91b}
+
+/* đổi tiếng trên thanh đầu trang */
+.dv-lang{min-width:44px;min-height:44px;padding:0 6px;border:0;background:none;color:#fff;font-size:15px;font-weight:700;line-height:1;font-family:inherit;cursor:pointer;letter-spacing:.04em}
+/* link "Đã đặt rồi? Tìm lại vé" */
+.dv-find{display:inline-block;min-height:44px;padding:10px 0;border:0;background:none;color:inherit;font:inherit;font-weight:600;text-align:left;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+
+/* các bước: chuyển khoản, kiểm tra, nhận vé */
+.dv-steps{list-style:none;display:flex;gap:6px;margin:16px 0 0;padding:0;font-size:13px;line-height:1.3;color:var(--dv-soft)}
+.dv-steps li{flex:1;border-top:4px solid var(--dv-line);padding-top:7px}
+.dv-steps li.ok{border-color:var(--dv-accent)}
+.dv-steps li[aria-current]{border-color:var(--dv-accent);color:inherit;font-weight:700}
+.sheet .msg{margin-top:14px;font-size:15px;line-height:1.55}
+.sheet .dv-hint{font-size:13.5px;line-height:1.5;color:var(--dv-soft);text-align:center;margin:-4px auto 14px;max-width:38ch}
+.dv-qrloi{padding:20px;text-align:center;font-size:15px;color:#1a1a18}
+.sheet .copy{min-height:44px;min-width:58px}
+.sheet .x{width:44px;height:44px}
+.resume .x{width:44px;height:44px}
+.dv-link{display:block;text-align:center;padding:12px;color:inherit;text-underline-offset:4px}
+.sheet a.btn{text-decoration:none}
+.sheet .acts .btn{min-height:50px;padding:12px 18px}
+.dv-bar .btn{flex:none;min-height:48px;padding:10px 20px;font-size:16px}
+.dv-spin,.tv-spin{width:36px;height:36px;margin:26px auto;border-radius:50%;border:3px solid var(--dv-line);border-top-color:var(--dv-accent);animation:dv-xoay 1s linear infinite}
+@keyframes dv-xoay{to{transform:rotate(360deg)}}
+
+/* vé QR trong đơn đã xác nhận */
+#sheetIn .msg,#sheetIn .warn{overflow-wrap:anywhere} /* email dài */
+.dv-ve{list-style:none;margin:16px 0 0;padding:0}
+.dv-ve li{display:flex;gap:16px;align-items:center;padding:14px 0;border-top:1px solid var(--dv-line)}
+.dv-ve canvas{flex:none;width:132px;height:132px;background:#fff;image-rendering:pixelated}
+.dv-ve li>div{min-width:0;flex:1}
+.dv-ve b{display:block;line-height:1.35}
+.dv-ve span{display:block;font-size:14px;line-height:1.5;color:var(--dv-soft);overflow-wrap:anywhere}
+.dv-ve p,.dv-row{display:flex;flex-wrap:wrap;gap:0 14px}
+.dv-ve p a,.dv-ve p button,.dv-row a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.dv-ve li.off{opacity:.62}
+.dv-ev{border-top:1px solid var(--dv-line);padding:14px 0 0;font-size:15px;line-height:1.55}
+
+/* thanh tóm tắt đơn ở đáy màn hình */
+.dv-bar{position:fixed;left:0;right:0;bottom:0;z-index:18;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px max(16px,calc(50vw - 480px)) calc(10px + env(safe-area-inset-bottom));transition:transform .25s ease,visibility .25s}
+.dv-bar p{font-size:14px;line-height:1.35;min-width:0}
+.dv-bar p b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.dv-bar[hidden]{display:flex;transform:translateY(110%);visibility:hidden}
+@media (prefers-reduced-motion:reduce){.dv-bar{transition:none}.dv-spin,.tv-spin{animation-duration:3s}}
+
+/* hộp "Tìm lại vé": tờ trượt từ đáy trên điện thoại, hộp giữa màn hình trên máy tính */
+.tv{--tv-bg:#FAF7F2;--tv-ink:#1A1A18;--tv-soft:#57524A;--tv-line:#C8BFAF;--tv-btn:#1A1A18;--tv-btn-ink:#FAF7F2;--tv-err:#A8321A;--tv-r:12px;--tv-btn-r:999px;--tv-head:"Playfair Display",Georgia,serif;--tv-font:Montserrat,"Segoe UI",Arial,sans-serif;--dv-line:var(--tv-line);--dv-accent:var(--tv-ink);
+  width:100%;max-width:100%;max-height:min(92dvh,100%);margin:auto 0 0;padding:0;border:0;background:var(--tv-bg);color:var(--tv-ink);font:400 16px/1.55 var(--tv-font);border-radius:20px 20px 0 0;overflow:auto;overscroll-behavior:contain}
+.tv::backdrop{background:rgba(12,10,8,.66)}
+.tv-mo{overflow:hidden}
+.tv *{box-sizing:border-box}
+.tv p,.tv h2,.tv h3,.tv ul{margin:0;padding:0}
+.tv-in{position:relative;padding:28px 20px calc(24px + env(safe-area-inset-bottom))}
+.tv h2{font:700 27px/1.2 var(--tv-head);padding-right:44px;outline:0;color:inherit;text-transform:none;letter-spacing:0;text-wrap:balance}
+.tv h3{font:700 15px/1.4 var(--tv-font);margin:22px 0 4px;color:inherit}
+.tv p{margin-top:12px}
+.tv-x{position:absolute;right:8px;top:10px;width:44px;height:44px;border:0;background:none;color:inherit;font:400 28px/1 Arial,sans-serif;cursor:pointer}
+.tv-list{list-style:none}
+.tv-list li>*{display:flex;width:100%;min-height:56px;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border:0;border-bottom:1px solid var(--tv-line);background:none;color:inherit;font:inherit;text-align:left;text-decoration:none;cursor:pointer}
+.tv-list b{display:block;letter-spacing:.03em}.tv-list small{display:block;font-size:14px;color:var(--tv-soft)}
+.tv-list i{flex:none;font-style:normal;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.tv fieldset{border:0;margin:18px 0 0;padding:0;min-width:0}
+.tv legend,.tv label[for]{display:block;font-size:14px;font-weight:700;margin:0 0 6px;padding:0}
+.tv-dem{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
+.tv-dem input{width:20px;height:20px;margin:0;accent-color:var(--tv-btn);flex:none}
+.tv form{margin-top:16px}
+.tv input[type=email]{display:block;width:100%;font:500 16px/1.4 var(--tv-font);color:#1A1A18;background:#fff;border:1.5px solid #8d8175;border-radius:var(--tv-r);padding:12px 14px}
+.tv input[aria-invalid=true]{border-color:var(--tv-err)}
+.tv :focus-visible{outline:3px solid var(--tv-focus,#A3855D);outline-offset:2px}
+.tv .tv-err{font-size:14px;font-weight:600;color:var(--tv-err);margin-top:6px}.tv .tv-err:empty{display:none}
+.tv-btn{display:block;width:100%;min-height:52px;margin-top:14px;padding:15px 20px;border:0;border-radius:var(--tv-btn-r);background:var(--tv-btn);color:var(--tv-btn-ink);font:600 16px/1.3 var(--tv-font);text-align:center;text-decoration:none;cursor:pointer}
+.tv-btn:disabled{opacity:.6;cursor:wait}
+.tv-btn.ghost{background:none;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
+.tv .tv-fine{font-size:14px;color:var(--tv-soft)}
+.tv .tv-note{padding:12px 14px;border:1.5px solid var(--tv-line);border-radius:var(--tv-r);font-weight:600}
+@media (min-width:640px){.tv{width:480px;margin:auto;border-radius:20px}.tv-in{padding:34px 34px 30px}.tv-acts{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tv-acts>:only-child{grid-column:1/-1}}
+
+/* Countdown 2027 */
+.cd .sheet,.cd .dv-bar,.cd .dv-find{--dv-line:rgba(242,228,199,.25);--dv-accent:#3ddc97;--dv-soft:#b9c2bc;--dv-focus:#3ddc97}
+.cd .dv-bar{background:#22343a;border-top:1.5px solid #3ddc97;color:#f6efe2}
+.cd .dv-bar b{font-family:var(--display);font-weight:800;color:#fff}
+.cd .dv-ve canvas{border-radius:10px}
+.tv-cd{--tv-bg:#22343a;--tv-ink:#f6efe2;--tv-soft:#b9c2bc;--tv-line:rgba(242,228,199,.3);--tv-btn:#f2e4c7;--tv-btn-ink:#111;--tv-err:#ffb3a8;--tv-focus:#3ddc97;--tv-head:'Bricolage Grotesque','Be Vietnam Pro',sans-serif;--tv-font:'Be Vietnam Pro',system-ui,sans-serif;--tv-btn-r:12px}
+.tv-cd h2{font-weight:800;color:#f2e4c7}
+.tv-cd .tv-btn:not(.ghost){font-family:var(--tv-head);font-weight:800;box-shadow:5px 5px 0 #3ddc97}
+
+/* Jazz Bên Xóm */
+.jz .sheet{--dv-line:#ddd3c6;--dv-accent:#218a57}
+.tv-jz{--tv-bg:#fff;--tv-ink:#1a110c;--tv-soft:#6b5d52;--tv-line:#ddd3c6;--tv-btn:#ee2843;--tv-btn-ink:#fff;--tv-err:#b8102e;--tv-focus:#fba91b;--tv-head:Float,Montserrat,sans-serif;--tv-btn-r:0;--tv-r:0;border-radius:0;border-top:12px solid #49bc90}
+.tv-jz h2{font-weight:400}
+.tv-jz .tv-btn:not(.ghost){font:400 19px/1.2 Float,Montserrat,sans-serif}
