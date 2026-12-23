@@ -26,14 +26,15 @@
 @keyframes dv-xoay{to{transform:rotate(360deg)}}
 
 /* vé QR trong đơn đã xác nhận */
+#sheetIn .msg,#sheetIn .warn{overflow-wrap:anywhere} /* email dài */
 .dv-ve{list-style:none;margin:16px 0 0;padding:0}
 .dv-ve li{display:flex;gap:16px;align-items:center;padding:14px 0;border-top:1px solid var(--dv-line)}
 .dv-ve canvas{flex:none;width:132px;height:132px;background:#fff;image-rendering:pixelated}
 .dv-ve li>div{min-width:0;flex:1}
 .dv-ve b{display:block;line-height:1.35}
 .dv-ve span{display:block;font-size:14px;line-height:1.5;color:var(--dv-soft);overflow-wrap:anywhere}
-.dv-ve p,.dv-row{display:flex;flex-wrap:wrap;gap:0 18px}
-.dv-ve p a,.dv-ve p button,.dv-row a{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.dv-ve p,.dv-row{display:flex;flex-wrap:wrap;gap:0 14px}
+.dv-ve p a,.dv-ve p button,.dv-row a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .dv-ve li.off{opacity:.62}
 .dv-ev{border-top:1px solid var(--dv-line);padding:14px 0 0;font-size:15px;line-height:1.55}
 

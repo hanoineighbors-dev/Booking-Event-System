@@ -43,7 +43,7 @@ async function open(o = {}) {
   const S = { gas: { cd: o.cd || backend('cd', o.cu), jz: o.jz || backend('jz', o.cu) }, dd: o.dd || { ok: true, events: [], menus: [], confirmed: [], pending: [] }, hits: [], errors: [], missing: [], calls: [], fail: null, delay: 0 };
   async function page(p = {}) {
     const ctx = await browser.newContext({ viewport: { width: p.w || 390, height: p.h || 844 }, deviceScaleFactor: p.dpr || 1, isMobile: !!p.mobile, hasTouch: !!p.mobile, reducedMotion: p.reduce === false ? 'no-preference' : 'reduce', permissions: p.noclip ? [] : ['clipboard-read', 'clipboard-write'], locale: p.locale || 'vi-VN', timezoneId: p.tz || 'Asia/Ho_Chi_Minh' });
-    if (p.consent !== undefined) await ctx.addInitScript(v => { try { if (!localStorage.getItem('hnb_do_luong')) localStorage.setItem('hnb_do_luong', v); } catch (e) { } }, p.consent);
+    if (p.consent) await ctx.addInitScript(v => { try { if (!localStorage.getItem('hnb_do_luong')) localStorage.setItem('hnb_do_luong', v); } catch (e) { } }, p.consent);
     await ctx.route('**/*', async r => {
       const q = r.request(), u = new URL(q.url());
       if (u.protocol === 'data:' || u.protocol === 'blob:') return r.continue();

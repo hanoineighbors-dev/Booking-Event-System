@@ -26,6 +26,7 @@ main,footer,header{position:relative;z-index:2}
 /* thanh trên */
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;background:rgba(22,32,31,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(242,228,199,.12)}
 .top .back{color:var(--muted);text-decoration:none;font-size:14px;display:inline-flex;align-items:center;min-height:44px}
+.top .logo{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
 .top .logo img{height:26px;width:auto}
 .topr{display:flex;align-items:center;gap:8px}
 .topcta{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:800;text-decoration:none;color:var(--ink);background:var(--cream);padding:7px 14px;border-radius:8px;box-shadow:3px 3px 0 var(--mint);white-space:nowrap}
@@ -82,7 +83,7 @@ main,footer,header{position:relative;z-index:2}
 
 /* sticker chip (đổ bóng đen như sticker KV) */
 .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:20px}
-.chip{font-family:var(--display);font-size:14px;font-weight:800;padding:7px 13px;border-radius:10px;text-decoration:none;color:var(--ink);background:var(--lime);box-shadow:3px 3px 0 var(--ink);transform:rotate(-2deg)}
+.chip{display:inline-flex;align-items:center;min-height:44px;font-family:var(--display);font-size:14px;font-weight:800;padding:7px 13px;border-radius:10px;text-decoration:none;color:var(--ink);background:var(--lime);box-shadow:3px 3px 0 var(--ink);transform:rotate(-2deg)}
 .chip:nth-child(2){background:var(--pink);transform:rotate(2deg)}
 
 /* các mục */

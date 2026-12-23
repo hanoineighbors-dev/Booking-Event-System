@@ -111,7 +111,10 @@
   /* ===================== Từ đây chỉ dùng trong trình duyệt ===================== */
 
   // Đo lường: do-luong.js nhận và chỉ gửi khi khách đã đồng ý. Trả về true nếu đã gửi.
-  HNB.track = function (name, params) { try { return !!(g.hnbDo && g.hnbDo(name, params || {})); } catch (e) { return false; } };
+  HNB.track = function (name, params) {
+    // do-luong.js nạp kiểu defer nên có thể chưa chạy: đợi trang đọc xong rồi gửi
+    if (!g.hnbDo && document.readyState === "loading") { document.addEventListener("DOMContentLoaded", function () { HNB.track(name, params); }); return false; }
+    try { return !!(g.hnbDo && g.hnbDo(name, params || {})); } catch (e) { return false; } };
 
   // Gọi backend có giới hạn thời gian: Apps Script có lúc treo, đừng để khách nhìn nút quay mãi
   HNB.fetchJson = function (url, o, ms) {
