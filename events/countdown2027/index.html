@@ -19,12 +19,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap&subset=vietnamese" rel="stylesheet">
 <link rel="preload" as="image" href="assets/hug-title.webp">
 <!-- ?v= buộc trình duyệt tải bản mới: mỗi lần sửa css/js, đổi số này ở index.html, ve.html, checkin.html -->
-<link rel="stylesheet" href="css/countdown.css?v=20261220b">
-<link rel="stylesheet" href="/assets/css/bao-minh.css?v=20261223b">
+<link rel="stylesheet" href="css/countdown.css?v=20261223c">
+<link rel="stylesheet" href="/assets/css/bao-minh.css?v=20261223c">
+<link rel="stylesheet" href="/assets/css/dat-ve.css?v=20261223">
 <script>/* intro: chỉ lần đầu mỗi phiên, không chạy khi mở link đơn hoặc máy bật giảm chuyển động */
-try { if (!sessionStorage.getItem('cd27_intro') && !/[?&]order=/.test(location.search) && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('intro-on'); } catch (e) { }</script>
+try { if (!sessionStorage.getItem('cd27_intro') && !/[?&](order|xem)=/.test(location.search) && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('intro-on'); } catch (e) { }</script>
 </head>
-<body>
+<body class="cd">
 <div class="intro" id="intro">
   <div class="in" aria-hidden="true">
     <img class="i1" src="assets/countdown-title.webp" alt="" width="1200" height="357">
@@ -32,15 +33,15 @@ try { if (!sessionStorage.getItem('cd27_intro') && !/[?&]order=/.test(location.s
     <img class="i3" src="assets/date-title.webp" alt="" width="1200" height="339">
     <p class="i4">Sincerely, Hanoi Neighbors · 20:30</p>
   </div>
-  <button type="button" class="skip" id="introSkip">Bỏ qua</button>
+  <button type="button" class="skip" id="introSkip" data-i18n="boQua">Bỏ qua</button>
 </div>
 <div class="bg" aria-hidden="true"></div>
 <canvas id="sky" aria-hidden="true"></canvas>
 
 <header class="top">
-  <a href="/events/" class="back" aria-label="Về trang sự kiện">← Sự kiện</a>
-  <a href="/" class="logo"><img src="/images/logo-white-ngang.png" alt="Hanoi Neighbors" height="26"></a>
-  <a href="#ve" class="topcta">Đặt vé</a>
+  <a href="/events/" class="back" aria-label="Về trang sự kiện" data-i18n-attr="aria-label:veSkA,href:linkSk"><span aria-hidden="true" data-i18n="veSk">← Sự kiện</span></a>
+  <a href="/" class="logo" data-i18n-attr="href:linkNha"><img src="/images/logo-white-ngang.png" alt="Hanoi Neighbors" height="26"></a>
+  <span class="topr"><button type="button" class="dv-lang" data-lang-btn lang="en" aria-label="EN, read in English">EN</button><a href="#ve" class="topcta" id="topCta">Đặt vé</a></span>
 </header>
 
 <main>
@@ -55,46 +56,47 @@ try { if (!sessionStorage.getItem('cd27_intro') && !/[?&]order=/.test(location.s
     <img class="fw fw2" src="assets/fw2.webp" alt="" aria-hidden="true">
     <img class="till" src="assets/from-2030.webp" alt="" aria-hidden="true" width="800" height="331">
     <img class="hug" src="assets/hug-title.webp" alt="A Hug Through The Year" width="1100" height="910">
-    <img class="st st-dj" src="assets/st-dj.webp" alt="DJ Half Life" width="420" height="389">
-    <img class="st st-cc" src="assets/st-coldcut.webp" alt="Cold cut nhà mời" width="420" height="413">
-    <img class="st st-ph" src="assets/st-phaohoa.webp" alt="Pháo hoa lúc 00:00" width="420" height="484">
+    <img class="st st-dj" src="assets/st-dj.webp" alt="DJ Half Life" data-i18n-attr="alt:dj" width="420" height="389">
+    <img class="st st-cc" src="assets/st-coldcut.webp" alt="Cold cut nhà mời" data-i18n-attr="alt:coldcut" width="420" height="413">
+    <img class="st st-ph" src="assets/st-phaohoa.webp" alt="Pháo hoa lúc 00:00" data-i18n-attr="alt:phaohoa" width="420" height="484">
   </h1>
-  <p class="lede">Một năm đã qua, mình ôm nhau một cái thật chặt rồi cùng đếm ngược sang 2027, ở nhà hàng xóm.</p>
+  <p class="kvnote" data-chi="en" hidden>On the stickers: cold cuts on the house, and fireworks at 00:00.</p>
+  <p class="lede" data-i18n="lede">Một năm đã qua, mình ôm nhau một cái thật chặt rồi cùng đếm ngược sang 2027, ở nhà hàng xóm.</p>
 
-  <div class="clock" id="clock" role="timer" aria-live="off" aria-label="Thời gian tới giao thừa">
-    <div><b id="cD">--</b><span>ngày</span></div>
-    <div><b id="cH">--</b><span>giờ</span></div>
-    <div><b id="cM">--</b><span>phút</span></div>
-    <div><b id="cS">--</b><span>giây</span></div>
+  <div class="clock" id="clock" role="timer" aria-live="off" aria-label="Thời gian tới giao thừa" data-i18n-attr="aria-label:clockA">
+    <div><b id="cD">--</b><span data-i18n="ngay">ngày</span></div>
+    <div><b id="cH">--</b><span data-i18n="gio">giờ</span></div>
+    <div><b id="cM">--</b><span data-i18n="phut">phút</span></div>
+    <div><b id="cS">--</b><span data-i18n="giay">giây</span></div>
   </div>
   <p class="clocknote" id="clockNote">tới khoảnh khắc 00:00 · 01.01.2027</p>
 
   <ul class="facts">
-    <li><i>Khi nào</i><b id="fWhen">Thứ Năm 31.12.2026 · Mở cửa 20:30</b></li>
-    <li><i>Ở đâu</i><b><a id="fMap" href="#" target="_blank" rel="noopener">Sincerely, Hanoi Neighbors · Tầng 6, 131 Hoàng Cầu</a></b></li>
+    <li><i data-i18n="khiNao">Khi nào</i><b id="fWhen">Thứ Năm 31.12.2026 · Mở cửa 20:30</b></li>
+    <li><i data-i18n="oDau">Ở đâu</i><b><a id="fMap" href="#" target="_blank" rel="noopener">Sincerely, Hanoi Neighbors · Tầng 6, 131 Hoàng Cầu</a></b></li>
   </ul>
-  <a href="#ve" class="btn gold big">Đặt vé trước · 350k</a>
-  <div class="chips"><a href="#ve" class="chip">Đi 4 người · nhà mời 1 vé</a><a href="#ve" class="chip">Đi 6 người · thêm Nachos Xá Xíu Hầm</a></div>
+  <a href="#ve" class="btn gold big" id="heroCta">Đặt vé trước · 350k</a>
+  <div class="chips" id="chips"><a href="#ve" class="chip" data-i18n="chip4">Đi 4 người · nhà mời 1 vé</a><a href="#ve" class="chip" data-i18n="chip6">Đi 6 người · thêm Nachos Xá Xíu Hầm</a></div>
 </section>
 
 <!-- ═════ CHUYỆN ═════ -->
 <section class="story wrap">
   <div class="panel">
-  <p class="kicker">Chuyện đêm cuối năm</p>
-  <p class="big-quote">“Năm nay có những ngày vui, có những ngày mệt. Đêm cuối năm, chúng mình mở cửa tầng 6, rót sẵn một ly và dang tay chờ. Hàng xóm cứ lên, ôm một cái cho cả năm đã qua.”</p>
+  <p class="kicker" data-i18n="chuyen">Chuyện đêm cuối năm</p>
+  <p class="big-quote" data-i18n="quote">“Năm nay có những ngày vui, có những ngày mệt. Đêm cuối năm, chúng mình mở cửa tầng 6, rót sẵn một ly và dang tay chờ. Hàng xóm cứ lên, ôm một cái cho cả năm đã qua.”</p>
   </div>
 </section>
 
 <!-- ═════ ĐÊM ẤY CÓ GÌ ═════ -->
 <section class="night wrap" aria-labelledby="hNight">
   <div class="panel">
-  <p class="kicker">Đêm ấy có gì</p>
-  <h2 id="hNight">Những giờ cuối cùng của 2026</h2>
+  <p class="kicker" data-i18n="demAy">Đêm ấy có gì</p>
+  <h2 id="hNight" data-i18n="demAyH">Những giờ cuối cùng của 2026</h2>
   <ol class="timeline">
-    <li><time>20:30</time><div><b>Đón hàng xóm</b><span>Cửa mở, tìm chỗ ngồi, chào người quen và người sắp quen.</span></div></li>
-    <li><time>21:00</time><div><b>Cold Cut nhà mời · Notes for 2027</b><span>Tới 23:00. Một bàn đồ nguội để cả nhà nhâm nhi, và vài dòng mình viết gửi năm mới.</span></div></li>
-    <li><time>23:00</time><div><b>DJ Half-life</b><span>Nhạc lên, ghế bắt đầu trống, sàn bắt đầu chật.</span></div></li>
-    <li class="hl"><time>00:00</time><div><b>Countdown to 2027 · Pháo hoa</b><span>Mười, chín, tám… cả nhà cùng hô, pháo hoa bừng lên, rồi ôm người bên cạnh.</span></div></li>
+    <li><time>20:30</time><div data-i18n="g1"><b>Đón hàng xóm</b><span>Cửa mở, tìm chỗ ngồi, chào người quen và người sắp quen.</span></div></li>
+    <li><time>21:00</time><div data-i18n="g2"><b>Cold Cut nhà mời · Notes for 2027</b><span>Tới 23:00. Một bàn đồ nguội để cả nhà nhâm nhi, và vài dòng mình viết gửi năm mới.</span></div></li>
+    <li><time>23:00</time><div data-i18n="g3"><b>DJ Half-life</b><span>Nhạc lên, ghế bắt đầu trống, sàn bắt đầu chật.</span></div></li>
+    <li class="hl"><time>00:00</time><div data-i18n="g4"><b>Countdown to 2027 · Pháo hoa</b><span>Mười, chín, tám… cả nhà cùng hô, pháo hoa bừng lên, rồi ôm người bên cạnh.</span></div></li>
   </ol>
   </div>
 </section>
@@ -102,7 +104,7 @@ try { if (!sessionStorage.getItem('cd27_intro') && !/[?&]order=/.test(location.s
 <!-- ═════ ĐẾM CHỖ ═════ -->
 <section class="slots wrap" aria-labelledby="hSlots">
   <div class="slotbox" id="slotBox">
-    <div class="sl-row"><p class="kicker" id="hSlots">Hàng xóm đã giữ chỗ</p><b class="sl-n"><span id="slotTaken">··</span><small>/<span id="slotCap">80</span></small></b></div>
+    <div class="sl-row"><p class="kicker" id="hSlots" data-i18n="daGiu">Hàng xóm đã giữ chỗ</p><b class="sl-n"><span id="slotTaken">··</span><small>/<span id="slotCap">80</span></small></b></div>
     <div class="sl-bar" role="progressbar" aria-labelledby="hSlots" aria-valuemin="0" aria-valuemax="80" aria-valuenow="0" id="slotBar"><i></i></div>
     <p class="sl-left" id="slotLeft">&nbsp;</p>
   </div>
@@ -110,55 +112,63 @@ try { if (!sessionStorage.getItem('cd27_intro') && !/[?&]order=/.test(location.s
 
 <!-- ═════ VÉ ═════ -->
 <section class="tickets wrap" id="ve" aria-labelledby="hVe">
-  <div class="tp-head"><h2 id="hVe" class="sr">Giá vé</h2><img src="assets/ticket-price.webp" alt="Ticket price" width="500" height="403">
-  <p class="sub" id="veSub">Đặt trước <b>350k</b>, tại cửa <b>450k</b>, vé đã gồm 1 đồ uống. Chỉ có <b>80 chỗ đặt trước</b>, nhận tới hết 29.12. Chuyển khoản xong, vé QR hiện ngay trên trang và gửi về email khi chúng mình xác nhận.</p></div>
+  <div class="tp-head"><h2 id="hVe" class="sr" data-i18n="giaVe">Giá vé</h2><img src="assets/ticket-price.webp" alt="Ticket price" width="500" height="403">
+  <p class="sub" id="veSub" data-i18n="veSub">Đặt trước <b>350k</b>, tại cửa <b>450k</b>, vé đã gồm 1 đồ uống. Chỉ có <b>80 chỗ đặt trước</b>, nhận tới hết 29.12. Bạn chuyển khoản, Nhà kiểm tra rồi gửi vé QR về email và hiện ngay trên trang này.</p></div>
+  <button type="button" class="dv-find" data-tim-ve data-i18n="timVe">Đã đặt rồi? Tìm lại vé của mình</button>
 
   <div class="closed" id="closedBox" hidden>Vé đặt trước đã đóng. Nhà vẫn giữ 20 chỗ cho khách mua tại cửa (450k), hẹn bạn tối 31.12 nhé.</div>
 
-  <div class="tgrid" id="tgrid"><!-- thẻ vé do JS dựng --></div>
+  <div class="tgrid" id="tgrid"><!-- thẻ vé do JS dựng, ô gợi ý đi theo thẻ khách vừa chạm --><div class="offer" id="offer" hidden></div></div>
+  <p class="sr" id="offerSay" role="status"></p>
 
   <form class="buyer panel" id="buyer" novalidate>
-    <h3>Thông tin người đặt</h3>
+    <h3 data-i18n="nguoiDat">Thông tin người đặt</h3>
     <div class="row2">
-      <div class="field"><label for="bName">Họ và tên</label><input id="bName" autocomplete="name" required><p class="ferr" data-for="name"></p></div>
-      <div class="field"><label for="bPhone">Số điện thoại</label><input id="bPhone" type="tel" inputmode="tel" autocomplete="tel" required><p class="ferr" data-for="phone"></p></div>
+      <div class="field"><label for="bName" data-i18n="ten">Họ và tên</label><input id="bName" autocomplete="name" maxlength="80" required aria-describedby="eName"><p class="ferr" id="eName" data-for="name"></p></div>
+      <div class="field"><label for="bPhone" data-i18n="sdt">Số điện thoại</label><input id="bPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" required aria-describedby="ePhone"><p class="ferr" id="ePhone" data-for="phone"></p></div>
     </div>
-    <div class="field"><label for="bEmail">Email <small>(vé gửi về đây)</small></label><input id="bEmail" type="email" inputmode="email" autocomplete="email" required><p class="ferr" data-for="email"></p></div>
-    <div class="field"><label for="bNote">Lời nhắn <small>(không bắt buộc)</small></label><textarea id="bNote" rows="2" placeholder="Muốn ngồi gần ai, dị ứng gì, hay chỉ là một lời chào"></textarea></div>
+    <div class="field"><label for="bEmail" data-i18n="email">Email <small>(vé gửi về đây)</small></label><input id="bEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="120" required aria-describedby="eEmail"><p class="ferr" id="eEmail" data-for="email"></p></div>
+    <div class="field"><label for="bNote" data-i18n="loiNhan">Lời nhắn <small>(không bắt buộc)</small></label><textarea id="bNote" rows="2" maxlength="300" data-i18n-attr="placeholder:loiNhanP" placeholder="Muốn ngồi gần ai, dị ứng gì, hay chỉ là một lời chào"></textarea></div>
 
-    <div class="nudge" id="nudge" hidden></div>
     <div class="sum" id="sum">
-      <div class="lines" id="sumLines"><p class="muted">Bạn chưa chọn vé nào.</p></div>
-      <div class="tot"><span>Tổng cộng</span><b id="sumTot">0đ</b></div>
+      <div class="lines" id="sumLines"></div>
+      <div class="tot"><span data-i18n="tong">Tổng cộng</span><b id="sumTot">0đ</b></div>
     </div>
     <p class="formerr" id="formErr" role="alert"></p>
     <button type="submit" class="btn gold big wide" id="submitBtn">Giữ chỗ &amp; chuyển khoản</button>
-    <p class="fine">Chỗ được giữ <b id="holdH">12</b> tiếng để bạn chuyển khoản. Quá hạn, chỗ sẽ trả lại cho hàng xóm khác.</p>
+    <p class="fine" data-i18n="fine">Chỗ được giữ <b id="holdH">12</b> tiếng để bạn chuyển khoản. Quá hạn, chỗ sẽ trả lại cho hàng xóm khác.</p>
   </form>
 </section>
 
 <!-- ═════ HỎI NHANH ═════ -->
 <section class="faq wrap" aria-labelledby="hFaq">
   <div class="panel">
-  <p class="kicker">Hỏi nhanh</p>
-  <h2 id="hFaq">Trước khi lên nhà</h2>
-  <details><summary>Chuyển khoản xong thì bao lâu có vé?</summary><p>Chúng mình kiểm tra tài khoản và xác nhận trong ngày, thường chỉ vài tiếng. Vé hiện ngay trên trang này (nếu bạn còn mở) và gửi về email. Bạn có thể quay lại trang bất cứ lúc nào để xem đơn.</p></details>
-  <details><summary>Một người đặt cho cả nhóm được không?</summary><p>Được, và càng đông càng vui: Nhóm 4 chỉ trả 3 vé, Nhóm 6 chỉ trả 5 vé và có thêm một đĩa Nachos Xá Xíu Hầm nhà mời. Mỗi người vẫn có mã QR riêng, bạn chuyển link vé cho từng người là xong.</p></details>
-  <details><summary>Mua vé ở cửa được không?</summary><p>Được, nhà giữ 20 chỗ cho khách tại cửa, giá 450k. Đặt trước chỉ 350k và chắc chỗ hơn, nhưng chỉ có 80 chỗ và nhận tới hết 29.12.</p></details>
-  <details><summary>Có hoàn vé không?</summary><p>Vé không hoàn tiền, nhưng bạn nhường lại cho bạn bè thoải mái: chỉ cần chuyển link vé là xong.</p></details>
-  <details><summary>Vé có gồm đồ uống không?</summary><p>Có, mỗi vé đã gồm 1 đồ uống. Từ 21:00 tới 23:00 còn có Cold cut nhà mời cho cả nhà.</p></details>
-  <details><summary>Cần mặc gì?</summary><p>Mặc gì mình thấy thoải mái nhất. Một chút lấp lánh cho đêm cuối năm thì càng vui.</p></details>
+  <p class="kicker" data-i18n="hoiNhanh">Hỏi nhanh</p>
+  <h2 id="hFaq" data-i18n="truocKhi">Trước khi lên nhà</h2>
+  <details><summary data-i18n="q1">Chuyển khoản xong thì bao lâu có vé?</summary><p data-i18n="a1">Chúng mình kiểm tra tài khoản và xác nhận trong ngày, thường chỉ vài tiếng. Xác nhận xong, vé hiện trên trang này và gửi về email. Bạn có thể quay lại trang bất cứ lúc nào để xem đơn.</p></details>
+  <details><summary data-i18n="q2">Một người đặt cho cả nhóm được không?</summary><p data-i18n="a2">Được, và càng đông càng vui: Nhóm 4 chỉ trả 3 vé, Nhóm 6 chỉ trả 5 vé và có thêm một đĩa Nachos Xá Xíu Hầm nhà mời. Mỗi người vẫn có mã QR riêng, bạn chuyển link vé cho từng người là xong.</p></details>
+  <details><summary data-i18n="q3">Mua vé ở cửa được không?</summary><p data-i18n="a3">Được, nhà giữ 20 chỗ cho khách tại cửa, giá 450k. Đặt trước chỉ 350k và chắc chỗ hơn, nhưng chỉ có 80 chỗ và nhận tới hết 29.12.</p></details>
+  <details><summary data-i18n="q4">Có hoàn vé không?</summary><p data-i18n="a4">Vé không hoàn tiền, nhưng bạn nhường lại cho bạn bè thoải mái: chỉ cần chuyển link vé là xong.</p></details>
+  <details><summary data-i18n="q5">Vé có gồm đồ uống không?</summary><p data-i18n="a5">Có, mỗi vé đã gồm 1 đồ uống. Từ 21:00 tới 23:00 còn có Cold cut nhà mời cho cả nhà.</p></details>
+  <details><summary data-i18n="q6">Cần mặc gì?</summary><p data-i18n="a6">Mặc gì mình thấy thoải mái nhất. Một chút lấp lánh cho đêm cuối năm thì càng vui.</p></details>
+  <details><summary data-i18n="q7">Mình không tìm thấy email vé</summary><p data-i18n="a7">Bạn bấm <button type="button" class="dv-find" data-tim-ve>Tìm lại vé của mình</button> rồi nhập email đã đặt. Nếu bạn đặt trên chính máy này, đơn hiện ra ngay ở đó.</p></details>
+  <details><summary data-i18n="q8">Mình chuyển khoản rồi mà đơn báo hết giờ giữ chỗ?</summary><p data-i18n="a8">Bạn đừng chuyển thêm lần nữa. Nhắn cho Xóm kèm mã đơn, chúng mình đối chiếu rồi báo lại.</p></details>
+  <details data-chi="en" hidden><summary data-i18n="q9">Không có tài khoản ngân hàng Việt Nam thì sao?</summary><p data-i18n="a9">Bạn nhắn cho Xóm trước khi đặt, chúng mình giúp nhé.</p></details>
   </div>
 </section>
 
-<section class="bao-minh bm-countdown wrap" data-bao-minh="Countdown 31.12" data-khi-dong="#closedBox"></section>
+<section class="bao-minh bm-countdown wrap" data-bao-minh="Countdown 31.12" data-slug="countdown2027" data-khi-dong="#closedBox"></section>
 </main>
 
 <footer class="foot wrap">
   <img src="/images/logo-white-ngang.png" alt="Hanoi Neighbors" height="30">
-  <p>Tự nhiên như ở nhà.</p>
-  <p class="links"><a href="/events/">Sự kiện khác</a> · <a href="/">Trang chủ</a> <span id="fanLink"></span></p>
+  <p data-i18n="slogan">Tự nhiên như ở nhà.</p>
+  <p class="links"><a href="/events/" data-i18n="suKienKhac" data-i18n-attr="href:linkSk">Sự kiện khác</a> · <a href="/" data-i18n="trangChu" data-i18n-attr="href:linkNha">Trang chủ</a> · <a id="fanLink" target="_blank" rel="noopener" data-i18n="nhanXom">Nhắn cho Xóm</a></p>
+  <button type="button" class="dv-find" data-tim-ve data-i18n="timVe">Đã đặt rồi? Tìm lại vé của mình</button>
 </footer>
+
+<!-- tóm tắt đơn ở đáy màn hình, hiện khi khách đã chọn vé mà chưa cuộn tới phần tổng tiền -->
+<div class="dv-bar" id="bar" hidden><p><span id="barWho"></span><b id="barTot"></b></p><button type="button" class="btn gold" id="barGo"></button></div>
 
 <!-- ═════ TỜ THANH TOÁN ═════ -->
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
@@ -166,15 +176,20 @@ try { if (!sessionStorage.getItem('cd27_intro') && !/[?&]order=/.test(location.s
 </div>
 
 <div class="resume" id="resume" hidden>
-  <span>Bạn có đơn <b id="resumeId"></b></span>
+  <span id="resumeId"></span>
   <button type="button" class="btn gold sm" id="resumeBtn">Xem đơn</button>
   <button type="button" class="x" id="resumeX" aria-label="Ẩn">×</button>
 </div>
 
-<script src="js/config.js?v=20261223"></script>
-<script src="js/api.js?v=20261220b"></script>
-<script src="js/countdown.js?v=20261220b"></script>
-<script src="/assets/js/bao-minh.js?v=20261223b" defer></script>
-<script src="/assets/js/do-luong.js?v=20261223b" defer></script>
+<script src="/assets/js/dat-ve.js?v=20261223"></script>
+<script src="js/chu.js?v=20261223"></script>
+<script src="/assets/js/ngon-ngu.js?v=20261223"></script>
+<script src="js/config.js?v=20261223c"></script>
+<script src="js/api.js?v=20261223c"></script>
+<script src="/assets/js/don-ve.js?v=20261223"></script>
+<script src="/assets/js/tim-ve.js?v=20261223"></script>
+<script src="js/countdown.js?v=20261223c"></script>
+<script src="/assets/js/bao-minh.js?v=20261223c" defer></script>
+<script src="/assets/js/do-luong.js?v=20261223c" defer></script>
 </body>
 </html>

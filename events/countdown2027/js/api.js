@@ -4,14 +4,15 @@
   var C = g.CD_CONFIG || {};
   var DEMO = !C.API_URL || /[?&]demo=1/.test(location.search);
 
+  // có giới hạn thời gian chờ nếu trang đã nạp dat-ve.js (trang quét vé thì không)
+  var J = g.HNB && g.HNB.fetchJson || function (u, o) { return fetch(u, o).then(function (r) { return r.json(); }); };
   function real(method, payload) {
     if (method === 'GET') {
       var q = Object.keys(payload).map(function (k) { return k + '=' + encodeURIComponent(payload[k]); }).join('&');
-      return fetch(C.API_URL + '?' + q, { redirect: 'follow' }).then(function (r) { return r.json(); });
+      return J(C.API_URL + '?' + q, { redirect: 'follow' });
     }
     // text/plain để tránh preflight CORS với Apps Script
-    return fetch(C.API_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) })
-      .then(function (r) { return r.json(); });
+    return J(C.API_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
   }
 
   // ───────────── Backend giả (giống Code.gs) ─────────────

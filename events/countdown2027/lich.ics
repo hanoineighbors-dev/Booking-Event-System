@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Hanoi Neighbors//Su kien//VI
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:countdown2027@hanoineighbors.com
+DTSTAMP:20261223T000000Z
+DTSTART:20261231T133000Z
+DTEND:20261231T190000Z
+SUMMARY:Countdown Party 2027 · A Hug Through The Year
+LOCATION:Sincerely\, Hanoi Neighbors\, tầng 6\, 131 Hoàng Cầu\, Hà Nội
+DESCRIPTION:Mở cửa 20:30. Mang theo mã QR trong email nhé. Doors open 20:30
+ . Bring your QR ticket.
+URL:https://hanoineighbors.com/events/countdown2027/
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT3H
+DESCRIPTION:Countdown Party 2027
+END:VALARM
+END:VEVENT
+END:VCALENDAR

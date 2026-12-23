@@ -7,6 +7,13 @@ window.JZ_CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbwK9DZAUCwFwpydFp0tuAkzYDtNlvZ1Qc0J1-85_HKKiDlKVZ0wJrlzkpvzM7WXd8PyfQ/exec',
   DEMO: false, // true = luôn chạy thử (dùng cho bản xem trước)
   EVENT: {
+    slug: 'jazzbenxom2026', // trùng với _data/events.yml
+    title: 'Jazz Bên Xóm',
+    start: '2026-12-24T20:30:00+07:00',
+    end: '2026-12-24T22:00:00+07:00',
+    ics: 'lich.ics', // file "Lưu vào lịch", giờ phải khớp start và end
+    // bao lâu Nhà xác nhận chuyển khoản, ví dụ { vi: 'trong ngày', en: 'transfers on the same day' }. Trống thì trang không hứa giờ nào.
+    confirm: null,
     whenText: 'Thứ Năm 24.12.2026 · 20:30 tới 22:00',
     where: 'Sincerely, Hanoi Neighbors',
     address: 'Tầng 6, 131 Hoàng Cầu, Hà Nội',

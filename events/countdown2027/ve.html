@@ -45,47 +45,51 @@ body{min-height:100svh;background:linear-gradient(180deg,rgba(22,32,31,.1),rgba(
 .btn.ghost{background:transparent;color:var(--cream);border:1.5px solid var(--line)}
 .msg{text-align:center;margin-top:40px;color:var(--mist)}
 .foot{text-align:center;margin-top:22px;color:var(--cream);font-size:14px;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.lang{text-align:right;margin-top:-18px}.lang button{min-width:44px;min-height:44px;border:0;background:none;color:var(--cream);font-size:15px;font-weight:700;font-family:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--mint);outline-offset:3px;border-radius:6px}
+.info a.cal{display:inline-block;padding:10px 0}
 .demo{position:fixed;top:8px;left:50%;transform:translateX(-50%);background:#e2321f;color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:99px}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div id="out"><p class="msg">Đang tìm vé của bạn…</p></div>
-  <p class="foot">A hug through the year · Tự nhiên như ở nhà</p>
+  <p class="lang"><button type="button" data-lang-btn lang="en" aria-label="EN, read in English">EN</button></p>
+  <main id="out"><p class="msg">Đang tìm vé của bạn…</p></main>
+  <p class="foot" id="foot">A hug through the year · Tự nhiên như ở nhà</p>
 </div>
-<script src="js/config.js?v=20261223"></script>
-<script src="js/api.js?v=20261220b"></script>
+<script src="/assets/js/dat-ve.js?v=20261223"></script>
+<script src="js/chu.js?v=20261223"></script>
+<script src="/assets/js/ngon-ngu.js?v=20261223"></script>
+<script src="js/config.js?v=20261223c"></script>
+<script src="js/api.js?v=20261223c"></script>
 <script src="js/vendor/qrcode.js"></script>
 <script>
 (function(){
-var out=document.getElementById('out'),t=new URLSearchParams(location.search).get('t')||'',E=CD_CONFIG.EVENT;
-if(CD_API.demo){var d=document.createElement('div');d.className='demo';d.textContent='BẢN THỬ';document.body.appendChild(d)}
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function drawQr(canvas,text,size){
-  var qr=qrcode(0,'M');qr.addData(text);qr.make();var n=qr.getModuleCount(),q=2,cell=Math.floor(size/(n+q*2));
-  canvas.width=canvas.height=cell*(n+q*2);var c=canvas.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,canvas.width,canvas.height);c.fillStyle='#1A1A18';
-  for(var r=0;r<n;r++)for(var k=0;k<n;k++)if(qr.isDark(r,k))c.fillRect((k+q)*cell,(r+q)*cell,cell,cell);
-  return canvas;
-}
-if(!t){out.innerHTML='<p class="msg">Đường link vé chưa đúng. Bạn mở lại từ email hoặc trang đặt vé giúp nhé.</p>';return}
-CD_API.get({action:'ticket',t:t}).then(function(r){
-  if(!r||!r.ok){out.innerHTML='<p class="msg">'+esc((r&&r.error)||'Không tìm thấy vé')+'</p>';return}
-  var k=r.ticket,e=r.event||{};
-  var st=k.status==='Đã dùng'?'<div class="st used">Vé đã vào cửa lúc '+esc(k.checkinAt)+'</div>':
-         k.status==='Hợp lệ'?'<div class="st ok">Đưa mã này cho nhân viên ở cửa</div>':
-         k.status==='Chờ'?'<div class="st wait">Vé sẽ dùng được khi đơn được xác nhận</div>':'<div class="st used">Vé đã bị huỷ</div>';
-  out.innerHTML='<div class="card'+(k.status==='Đã dùng'?' used':'')+(k.status==='Chờ'?' dim':'')+'">'+
+var out=document.getElementById('out'),token=new URLSearchParams(location.search).get('t')||'',E=CD_CONFIG.EVENT,t=HNB.t,esc=HNB.esc,dich=EV_CHU.dich,got=null,evt={},err='';
+if(CD_API.demo){var d=document.createElement('div');d.className='demo';document.body.appendChild(d)}
+function en(){return HNB.lang==='en'}
+function label(k){return en()?dich.label(k.label):k.label}
+function perk(k){return k.perk?t('veQua',{qua:en()?dich.perk(k.perk):k.perk}):''}
+function render(){
+  document.title=t('veTitle');document.getElementById('foot').textContent=t('veFoot');if(CD_API.demo)d.textContent=t('banThu');
+  if(!got){out.innerHTML='<p class="msg">'+t(err||'veTim')+'</p>';return}
+  var k=got,ok=k.status==='Hợp lệ';
+  var st=k.status==='Đã dùng'?'<div class="st used">'+esc(t('veDung',{gio:k.checkinAt}))+'</div>':ok?'<div class="st ok">'+t('veOk')+'</div>':k.status==='Chờ'?'<div class="st wait">'+t('veCho')+'</div>':'<div class="st used">'+t('veHuyRoi')+'</div>';
+  out.innerHTML='<div class="card'+(k.status==='Chờ'?' dim':ok?'':' used')+'">'+
     '<div class="hd"><div class="eyeb"><span>Countdown Party 2027</span><span>31.12 · 20:30</span></div><img class="hug" src="assets/hug-title.webp" alt="A Hug Through The Year"></div><div class="cut"></div>'+
-    '<div class="bd"><div class="lbl">'+esc(k.label)+'</div>'+(k.perk?'<div class="perk">+ '+esc(k.perk)+' nhà mời</div>':'')+'<div class="nm">'+esc(k.name)+'</div>'+
-    '<div class="qr"><canvas id="qr"></canvas></div><div class="id">Mã vé <b>'+esc(k.id)+'</b></div>'+st+'</div></div>'+
-    '<div class="info"><b>Khi nào</b>'+esc(e.when||E.whenText)+'<b>Ở đâu</b><a href="'+esc(E.mapUrl)+'" target="_blank" rel="noopener">'+esc(e.where||(E.where+' · '+E.address))+'</a><b>Lưu ý</b>Mỗi mã dùng một lần. Lưu ảnh vé phòng khi mạng yếu.</div>'+
-    (k.status==='Hợp lệ'?'<button class="btn" id="save" type="button">Lưu ảnh vé</button>'+(navigator.share?'<button class="btn ghost" id="share" type="button">Gửi vé cho bạn đi cùng</button>':''):'');
-  drawQr(document.getElementById('qr'),'CD27:'+k.token,480);
-  var sv=document.getElementById('save');if(sv)sv.addEventListener('click',function(){saveImg(k,e)});
-  var sh=document.getElementById('share');if(sh)sh.addEventListener('click',function(){navigator.share({title:'Vé Countdown 2027',text:'Vé đêm giao thừa ở Hanoi Neighbors của bạn đây',url:location.href}).catch(function(){})});
-}).catch(function(){out.innerHTML='<p class="msg">Mạng chập chờn, bạn tải lại trang giúp nhé.</p>'});
+    '<div class="bd"><div class="lbl">'+esc(label(k))+'</div>'+(k.perk?'<div class="perk">'+esc(perk(k))+'</div>':'')+'<h1 class="nm">'+esc(k.name)+'</h1>'+
+    '<div class="qr"><canvas id="qr" role="img" aria-label="QR '+esc(k.id)+'"></canvas></div><div class="id">'+t('veMa')+' <b>'+esc(k.id)+'</b></div>'+st+'</div></div>'+
+    '<div class="info"><b>'+t('veKhi')+'</b>'+esc(!en()&&evt.when||t('khiNao'))+'<br><a class="cal" href="'+esc(E.ics)+'" download>'+t('veLich')+'</a><b>'+t('veO')+'</b><a href="'+esc(E.mapUrl)+'" target="_blank" rel="noopener">'+esc(!en()&&evt.where||t('oDau'))+'</a><b>'+t('veLuu')+'</b>'+t('veLuuP')+'</div>'+
+    (ok?'<button class="btn" id="save" type="button">'+t('veAnh')+'</button>'+(navigator.share?'<button class="btn ghost" id="share" type="button">'+t('veGui')+'</button>':''):'');
+  HNB.drawQr(document.getElementById('qr'),'CD27:'+k.token,480);
+  var sv=document.getElementById('save');if(sv)sv.addEventListener('click',function(){saveImg(k)});
+  var sh=document.getElementById('share');if(sh)sh.addEventListener('click',function(){navigator.share({title:'Countdown Party 2027',text:t('shareText'),url:location.href}).catch(function(){})});
+}
+document.addEventListener('hnb:lang',render);
+if(!token)err='veLink';render();
+if(token)CD_API.get({action:'ticket',t:token}).then(function(r){if(r&&r.ok){got=r.ticket;evt=r.event||{}}else err=HNB.errCode(r)==='NOT_FOUND'?'veKhong':'veMang';render()},function(){err='veMang';render()});
 
-function saveImg(k,e){
+function saveImg(k){
   var W=1080,H=1640,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
   load('assets/hug-title.webp').then(function(hug){
   var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#22343a');g.addColorStop(.6,'#3d5a55');g.addColorStop(1,'#e9773a');x.fillStyle=g;x.fillRect(0,0,W,H);
@@ -93,11 +97,11 @@ function saveImg(k,e){
   x.textAlign='center';
   x.fillStyle='#f2e4c7';x.font='800 34px "Bricolage Grotesque", sans-serif';x.fillText('COUNTDOWN PARTY 2027 · 31.12 · 20:30',W/2,120);
   var hw=560,hh=hw*hug.height/hug.width;x.drawImage(hug,(W-hw)/2,140,hw,hh);
-  x.fillStyle='#b8ff00';x.font='800 36px "Bricolage Grotesque", sans-serif';x.fillText(k.label+(k.perk?' · + '+k.perk:''),W/2,640);
-  x.fillStyle='#f2e4c7';x.font='800 58px "Bricolage Grotesque", sans-serif';x.fillText(k.name,W/2,712);
-  var q=drawQr(document.createElement('canvas'),'CD27:'+k.token,520);x.fillStyle='#fff';rr(x,(W-560)/2,750,560,560,32);x.fill();x.drawImage(q,(W-520)/2,770,520,520);
-  x.fillStyle='#f6efe2';x.font='600 32px "Be Vietnam Pro", sans-serif';x.fillText('Mã vé '+k.id,W/2,1380);
-  x.fillStyle='#f2e4c7';x.font='28px "Be Vietnam Pro", sans-serif';x.fillText(E.whenText,W/2,1450);x.fillText(E.where+' · '+E.address,W/2,1494);
+  x.fillStyle='#b8ff00';x.font='800 36px "Bricolage Grotesque", sans-serif';x.fillText(label(k)+(k.perk?' · '+perk(k):''),W/2,640,W-140);
+  x.fillStyle='#f2e4c7';x.font='800 58px "Bricolage Grotesque", sans-serif';x.fillText(k.name,W/2,712,W-140);
+  var q=HNB.drawQr(document.createElement('canvas'),'CD27:'+k.token,520);x.fillStyle='#fff';rr(x,(W-560)/2,750,560,560,32);x.fill();x.drawImage(q,(W-520)/2,770,520,520);
+  x.fillStyle='#f6efe2';x.font='600 32px "Be Vietnam Pro", sans-serif';x.fillText(t('veMa')+' '+k.id,W/2,1380);
+  x.fillStyle='#f2e4c7';x.font='28px "Be Vietnam Pro", sans-serif';x.fillText(t('khiNao'),W/2,1450,W-140);x.fillText(t('oDau'),W/2,1494,W-140);
   c.toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=k.id+'.png';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)},'image/png');
   });
 }

@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Hanoi Neighbors//Su kien//VI
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:jazzbenxom2026@hanoineighbors.com
+DTSTAMP:20261223T000000Z
+DTSTART:20261224T133000Z
+DTEND:20261224T150000Z
+SUMMARY:Jazz Bên Xóm · Hanoi Neighbors
+LOCATION:Sincerely\, Hanoi Neighbors\, tầng 6\, 131 Hoàng Cầu\, Hà Nội
+DESCRIPTION:20:30 tới 22:00. Mang theo mã QR trong email nhé. Doors 20:30
+ . Bring your QR ticket.
+URL:https://hanoineighbors.com/events/jazzbenxom2026/
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT3H
+DESCRIPTION:Jazz Bên Xóm
+END:VALARM
+END:VEVENT
+END:VCALENDAR
