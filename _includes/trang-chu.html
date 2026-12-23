@@ -30,6 +30,8 @@
 <section class="houses wrap" id="ba-can-nha" aria-labelledby="h-nha">
   <span id="co-so"></span><span id="ghe-choi"></span>
   <h2 class="h2" id="h-nha">{{ L.ba_nha }}</h2>
+  {% include chon-dip.html %}
+  <p class="nha-quen" data-nha-quen hidden></p>
   <div class="house-list">
     {%- for loc in site.data.locations %}{% assign t = loc %}{% if lang == "en" %}{% assign t = loc.en %}{% endif %}
     <article class="house" data-nha="{{ loc.id }}">
@@ -48,13 +50,14 @@
         </div>
       </div>
       <div class="house-body">
-        <h3>{{ loc.short }}</h3>
+        <h3><a href="{{ L.goc | append: '/houses/' | append: loc.id | append: '/' | relative_url }}">{{ loc.short }}</a></h3>
         <p class="addr">{% if loc.floor %}{{ t.floor }}, {% endif %}{{ loc.street }}, {{ loc.district }}</p>
         <p class="about">{{ t.about }}</p>
         <div class="acts">
           <a class="btn dark" href="{{ loc.map }}" target="_blank" rel="noopener" aria-label="{{ L.chi_duong }}: {{ loc.short }}">{{ L.chi_duong }}</a>
           <a class="btn line" href="{{ L.goc | append: loc.menu | relative_url }}" aria-label="{{ L.xem_menu }}: {{ loc.short }}">{{ L.xem_menu }}</a>
         </div>
+        <a class="vao-nha" href="{{ L.goc | append: '/houses/' | append: loc.id | append: '/' | relative_url }}">{{ L.xem_nha }}<span class="an">: {{ loc.short }}</span> <span aria-hidden="true">→</span></a>
         <a class="tel" href="{% include tel.html %}">{{ L.goi }} {% if lang == 'en' %}+84 {{ loc.phone | slice: 1, 20 }}{% else %}{{ loc.phone }}{% endif %}</a>
         <details>
           <summary>{{ L.gui_xe }}</summary>
@@ -79,4 +82,5 @@
     <p>{{ L.chuyen_p }}</p>
   </div>
 </section>
+<section class="wrap cuoi-nha">{% include moi-thu.html %}</section>
 {% include schema-locations.html %}

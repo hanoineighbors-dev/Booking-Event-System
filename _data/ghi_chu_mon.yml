@@ -1,0 +1,192 @@
+# Câu tả vị và lưu ý của từng món, theo `id` món trong menu.yml. Trang /menu/ và trang từng nhà đọc từ đây.
+#
+# hien_ban_nhap: true   hiện cả câu chưa duyệt (duyet: false). Đặt false thì chỉ câu đã duyệt mới lên web.
+#
+# mon:
+#   <id món>:
+#     vi: 8 tới 18 chữ, nói vị thật, đừng khen. en: viết lại bằng tiếng Anh, không dịch từng chữ.
+#     duyet: true khi đội sản phẩm đã nếm và đồng ý câu này
+#     luu_y: (không bắt buộc) điều khách cần biết trước khi gọi. CHỈ ghi điều quầy hoặc bếp đã xác nhận.
+#       nha: mã nhà áp dụng (tt, nt, hc), khi lưu ý chỉ đúng với một nhà
+#
+# Nguồn bản nháp: "Kịch bản bán hàng 131 HC" trên Drive (món Hoàng Cầu) và dòng thành phần trong menu (món Tuệ Tĩnh, Nguyễn Thiếp).
+
+hien_ban_nhap: true
+
+mon:
+  # ---------- Ba câu trong brief Sprint 02 ----------
+  phe-phin-de-dua:
+    vi: "Béo bùi, thơm hạt dẻ cười, hậu vị cà phê đậm vừa đủ."
+    en: "Nutty with pistachio, creamy, and just enough dark coffee at the end."
+    duyet: false
+    luu_y: { nha: hc, vi: "Có hạt dẻ cười và sữa.", en: "Contains pistachio and milk." }
+  coldbrew-khe-vai:
+    vi: "Chua nhẹ của khế, ngọt thơm của vải, kết thúc bằng cà phê."
+    en: "A little tart from star fruit, sweet from lychee, then coffee."
+    duyet: false
+    luu_y: { nha: hc, vi: "Có khế. Nếu bạn đang có bệnh thận thì hỏi bác sĩ trước nhé.", en: "Contains star fruit. If you have kidney disease, please ask your doctor first." }
+  hoang-hon:
+    vi: "Một chút cam, một chút đắng và những bọt tonic mát lạnh."
+    en: "A little orange, a little bitterness, and cold tonic bubbles."
+    duyet: false
+
+  # ---------- Cà phê ----------
+  em-em:
+    vi: "Cà phê dịu, kem sữa béo nhẹ, ngọt vừa vặn như tên gọi."
+    en: "Gentle coffee with cream and condensed milk. Soft all the way down."
+    duyet: false
+  ca-phe-trung:
+    vi: "Lớp kem trứng béo mịn nằm trên cà phê đậm, uống chậm mới ngon."
+    en: "Silky egg cream over strong Vietnamese coffee. Take it slowly."
+    duyet: false
+  coldbrew-buoi-hong:
+    vi: "Cà phê ủ lạnh êm mượt, ngọt dịu và hơi đắng nhẹ vị bưởi hồng."
+    en: "Smooth cold brew, lightly sweet, with the gentle bitterness of pink pomelo."
+    duyet: false
+  phe-phin-hanh-nhan:
+    vi: "Thơm bùi hạnh nhân, hậu ngọt dịu, thêm miếng bánh giòn trên miệng ly."
+    en: "Toasty almond, a soft sweet finish, and a crisp tuile on the rim."
+    duyet: false
+    luu_y: { nha: hc, vi: "Có hạnh nhân và sữa.", en: "Contains almond and milk." }
+  coldbrew-kem-chanh-vang:
+    vi: "Cà phê êm mượt gặp kem chanh vàng béo ngậy, chua dịu."
+    en: "Mellow cold brew meets a rich, softly sour lemon cream."
+    duyet: false
+    luu_y: { nha: hc, vi: "Có kem và sữa.", en: "Contains cream and milk." }
+  coldbrew-chanh-muoi:
+    vi: "Sủi nhẹ, chua thanh, thêm chút muối nên càng uống càng đã khát."
+    en: "Lightly fizzy, bright and sour, with a pinch of salt."
+    duyet: false
+
+  # ---------- Trà ----------
+  thanh-thanh-cung-o-mai:
+    vi: "Trà đậm hương, bưởi ngọt dịu đắng nhẹ, dư vị ô mai Hà Nội."
+    en: "Fragrant black tea, bittersweet pomelo, and a salty-sweet hint of ô mai."
+    duyet: false
+  do-do-cung-tam-mam-xoi:
+    vi: "Đỏ đậm trong ly, chua nhẹ, thơm mùi dâu tằm và mâm xôi."
+    en: "Deep red, gently sour, full of mulberry and raspberry."
+    duyet: false
+  thoang-thoang-cung-que-hoa:
+    vi: "Hương hoa nhẹ, vải ngọt thơm, kèm thạch quế hoa mềm."
+    en: "Lightly floral, sweet with lychee, with soft osmanthus jelly."
+    duyet: false
+  chua-thom-cung-khe-coc:
+    vi: "Chua ngọt tự nhiên của cóc và khế, hậu chát nhẹ của trà nhài."
+    en: "Naturally sweet and sour from ambarella and star fruit, with a dry jasmine finish."
+    duyet: false
+    luu_y: { nha: hc, vi: "Có khế. Nếu bạn đang có bệnh thận thì hỏi bác sĩ trước nhé.", en: "Contains star fruit. If you have kidney disease, please ask your doctor first." }
+  mo-mang-cung-dao-tuoi:
+    vi: "Mơ chua ngọt trong trẻo, đào thơm mềm trên nền trà quế hoa."
+    en: "Clear, sweet-sour apricot and soft peach over osmanthus tea."
+    duyet: false
+
+  # ---------- Matcha, trà rang, cacao, theo mùa ----------
+  matcha-com-rang:
+    vi: "Matcha béo nhẹ, thơm lá dứa, thêm cốm rang và kem dừa."
+    en: "Creamy matcha with pandan, toasted young rice and coconut cream."
+    duyet: false
+  matcha-dua-diu-dang:
+    vi: "Matcha thơm đắng nhẹ, dưa ngọt thanh, kem chanh vàng béo mịn."
+    en: "Gently bitter matcha, sweet melon, and a smooth lemon cream."
+    duyet: false
+    luu_y: { nha: hc, vi: "Có kem và sữa.", en: "Contains cream and milk." }
+  matcha-dua-deo-deo:
+    vi: "Mát nước dừa, lớp matcha béo mịn, hậu chát nhẹ của trà nhài."
+    en: "Cool coconut water under a silky matcha foam, with a dry jasmine finish."
+    duyet: false
+    luu_y: { nha: hc, vi: "Có sữa.", en: "Contains milk." }
+  matcha-hanh-nhan:
+    vi: "Đắng nhẹ rồi bùi ngọt, kèm hạnh nhân nướng giòn nhẹ."
+    en: "A touch bitter, then nutty and sweet, with crisp toasted almonds."
+    duyet: false
+    luu_y: { nha: hc, vi: "Có hạnh nhân và sữa.", en: "Contains almond and milk." }
+  tra-rang-chuoi-nuong:
+    vi: "Trà rang thơm bùi, chuối ngọt tự nhiên, vài lát chuối sấy giòn."
+    en: "Toasty houjicha, naturally sweet banana, and crisp banana chips."
+    duyet: false
+    luu_y: { nha: hc, vi: "Có sữa.", en: "Contains milk." }
+  tra-rang-sua-cacao:
+    vi: "Mùi trà rang quyện cùng cacao, béo mịn và êm."
+    en: "Roasted tea and cacao, smooth and creamy."
+    duyet: false
+    luu_y: { nha: hc, vi: "Có sữa.", en: "Contains milk." }
+  tra-rang-sua-latte:
+    vi: "Trà rang thơm bùi, sữa béo nhẹ, vị êm và dịu."
+    en: "Toasty roasted tea with a little milk. Mellow and easy."
+    duyet: false
+    luu_y: { nha: hc, vi: "Có sữa.", en: "Contains milk." }
+  rung-thong:
+    vi: "Cacao thơm, bạc hà the mát, thêm chút béo nhẹ từ sữa."
+    en: "Fragrant cacao, cool mint, and a little milk to round it off."
+    duyet: false
+    luu_y: { nha: hc, vi: "Có sữa.", en: "Contains milk." }
+  bazan:
+    vi: "Cacao Tây Nguyên thơm đậm, béo mịn, êm từ ngụm đầu."
+    en: "Deep Central Highlands cacao, creamy and smooth from the first sip."
+    duyet: false
+    luu_y: { nha: hc, vi: "Có sữa.", en: "Contains milk." }
+  dai-ngan:
+    vi: "Ngọt thanh lê và dứa, rau rocket hăng nhẹ, gừng ấm cuối ngụm."
+    en: "Clean pear and pineapple, a peppery bite of rocket, warm ginger at the end."
+    duyet: false
+    luu_y: { nha: hc, vi: "Không có caffeine.", en: "Caffeine-free." }
+
+  # ---------- Ấm chén ----------
+  am-chen-mo-mang:
+    vi: "Hương mơ và đào, rót từ ấm ra chén, uống từng ngụm nhỏ."
+    en: "Apricot and peach, poured from pot to cup, one small sip at a time."
+    duyet: false
+  am-chen-chanh-chanh:
+    vi: "Khế chua nhẹ trên nền rượu lên men và trà ủ lạnh."
+    en: "Lightly sour star fruit over fermented wine and cold-brew tea."
+    duyet: false
+    luu_y: { nha: hc, vi: "Có khế. Nếu bạn đang có bệnh thận thì hỏi bác sĩ trước nhé.", en: "Contains star fruit. If you have kidney disease, please ask your doctor first." }
+  am-chen-mam-me:
+    vi: "Rượu lên men chua dịu, thơm bưởi hồng và mâm xôi."
+    en: "Softly sour fermented wine with pink pomelo and raspberry."
+    duyet: false
+
+  # ---------- Món ăn ----------
+  hanoi-neighbors-burger:
+    vi: "Bò đậm vị, hành caramel ngọt, ớt xanh ngâm và lá tía tô giòn."
+    en: "Beef, sweet caramelized onion, pickled green chili and crispy perilla."
+    duyet: false
+  hanoi-bittersweet:
+    vi: "Sốt ngải cứu đắng nhẹ, hành caramel ngọt, gà áp chảo trên toast óc chó."
+    en: "Slightly bitter mugwort, sweet onions and pan-fried chicken on walnut toast."
+    duyet: false
+  midnight-tide-pasta:
+    vi: "Mỳ mực đen, gà và tôm, hơi cay, thơm húng quế."
+    en: "Squid-ink pasta with chicken and shrimp, a little heat, plenty of basil."
+    duyet: false
+  sung-bo-thit-pho-mai:
+    vi: "Vỏ nóng giòn thơm bơ, nhân béo mặn, hành caramel mềm ngọt."
+    en: "Hot, buttery and crisp, with salty cream cheese and soft sweet onions."
+    duyet: false
+  cay-gay-nong-bong:
+    vi: "Vỏ ram chiên vàng rụm, nhân pate béo mềm, ăn lúc còn nóng hổi."
+    en: "Fried golden, filled with soft pâté. Eat them hot."
+    duyet: false
+
+  # ---------- Bánh ngọt ----------
+  com-brulee:
+    vi: "Kem cốm béo mịn, thơm mùi lúa non, mặt đường cháy giòn."
+    en: "Smooth young-rice custard under a crackly burnt-sugar top."
+    duyet: false
+  cheese-dau-tam:
+    vi: "Bánh kem mịn, béo dịu, thêm mứt dâu tằm nhà làm."
+    en: "Smooth, mellow cheesecake with our own mulberry jam."
+    duyet: false
+  cheese-chanh:
+    vi: "Kem mịn, béo dịu, thoảng vị đắng thanh của vỏ chanh xanh."
+    en: "Smooth and mellow, with a clean edge of lime zest."
+    duyet: false
+  sung-bo-chanh-vang:
+    vi: "Vỏ nóng giòn thơm bơ, sốt chanh vàng nhà làm chua dịu."
+    en: "Hot, buttery and crisp, with a softly sour homemade lemon sauce."
+    duyet: false
+  brownie-kem-dua:
+    vi: "Bánh xốp ẩm, đậm vị socola, ăn cùng viên kem dừa mát béo."
+    en: "Moist, chocolatey brownie with a scoop of coconut ice cream."
+    duyet: false

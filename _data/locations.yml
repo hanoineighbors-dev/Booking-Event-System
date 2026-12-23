@@ -1,9 +1,20 @@
-# Các cơ sở Hanoi Neighbors. Trang chủ, chân trang và thẻ sự kiện đều đọc từ đây.
-# Giờ mở cửa, hotline, gửi xe lấy từ "Bảng trả lời chuẩn online" trên Drive (bản 08/12/2026). Bảng đó đổi thì sửa theo ở đây.
+# Các cơ sở Hanoi Neighbors: nguồn DUY NHẤT của địa chỉ, giờ, số điện thoại, gửi xe, quy định từng nhà.
+# Trang chủ, trang từng nhà (/houses/<id>/), menu, chân trang, thẻ sự kiện, tấm thiệp và dữ liệu cho Google đều đọc từ đây.
+# Giờ mở cửa, hotline, gửi xe, đặt bàn, chụp ảnh lấy từ "Bảng trả lời chuẩn online" trên Drive (bản 08/12/2026). Bảng đó đổi thì sửa theo ở đây.
+# Hướng dẫn từng bước: HUONG-DAN-CAP-NHAT.md
+#
 # `en:` là bản tiếng Anh cho trang /en/, sửa bản tiếng Việt thì sửa cả ở đó.
-# `photos:` là dải ảnh không gian vuốt ngang ở trang chủ, đứng sau ảnh `photo`. Ảnh nằm ở assets/home/nha/<file>.webp, tỉ lệ 4:5 (800x1000), dưới 130 KB.
+# `photos:` là ảnh không gian ở trang chủ và trang từng nhà, đứng sau ảnh `photo`. Ảnh nằm ở assets/home/nha/<file>.webp, tỉ lệ 4:5 (800x1000), dưới 130 KB.
 # Thêm ảnh = thêm một dòng, chữ `vi` và `en` hiện ngay dưới ảnh.
 # Mở cơ sở mới = thêm một mục. `id` dùng để sự kiện trỏ tới (events.yml -> location).
+#
+# Phần dành cho trang từng nhà:
+#   ma: mã ngắn dùng trong link menu và link thư (/menu/#tt, /thu/?house=tt). ĐỪNG đổi.
+#   mo_cua, dong_cua: giờ mở cửa của riêng nhà đó, viết "8:30", "0:00" (0:00 là nửa đêm)
+#   anh_bia: ảnh lớn đầu trang, tên một file trong assets/home/nha/ · og: ảnh hiện khi gửi link qua Zalo, Facebook
+#   tieu_de, mo_ta: tiêu đề và mô tả trên Google · cau: câu dưới tên nhà · chuyen: chuyện của nhà, 60 tới 100 chữ
+#   hop_voi: 3 tới 5 dịp hợp với nhà · can_biet: quy định, chỉ ghi điều đã xác nhận
+#   Món ở "Trên bàn nhà này" lấy từ `lan_dau` trong _data/menu.yml
 - id: warm-hands
   name: Hanoi Neighbors Warm Hands
   title_html: Hanoi Neighbors<br>Warm Hands
@@ -26,12 +37,49 @@
   about: "Ba tầng nhỏ và ấm. Có chỗ ngồi ngay trước cửa, có cả tầng thượng."
   parking_bike: "Bãi đối diện 25 Nguyễn Đình Chiểu, bên trái cổng Công viên Thống Nhất. Mang hoá đơn của nhà, vé còn 5k."
   parking_car: "Trước 19h gửi ở Công viên Thống Nhất, sau 19h gửi ở phố Thể Giao."
+  ma: tt
+  mo_cua: "8:30"
+  dong_cua: "0:00"
+  anh_bia: wh-cua-so
+  og: /assets/home/og/warm-hands.jpg
+  tieu_de: "Warm Hands – Cà phê 114 Tuệ Tĩnh"
+  mo_ta: "Warm Hands, căn nhà nhỏ ba tầng của Hanoi Neighbors ở 114 Tuệ Tĩnh: sofa bên cửa sổ, gác mái có ô trời, tầng thượng. Mở cửa 8:30 đến 0:00 mỗi ngày."
+  cau: "Nhỏ, ấm, có mấy góc dành cho người thích ngồi lâu."
+  chuyen: "Warm Hands có ba tầng nhỏ, góc ngồi nào cũng khác góc bên cạnh. Có sofa dài bên ô cửa sổ cao, có hai chiếc ghế cạnh lò sưởi cũ, có gác mái với ô trời và ban công nhìn ra giàn hoa giấy. Có người đến để đọc nốt cuốn sách. Có người chỉ cần một ván cờ, một ngọn đèn bàn và một ly cà phê. Bạn cứ chọn lấy một góc, ngồi xuống, rồi để buổi chiều tự trôi."
+  hop_voi:
+    - Một mình cùng cuốn sách đang đọc dở
+    - Hai người, một câu chuyện dài
+    - Một ván cờ dưới ngọn đèn bàn
+    - Hóng gió trên tầng thượng những hôm trời đẹp
+  can_biet:
+    - h: Lên nhà
+      p: "Nhà có ba tầng, có chỗ ngồi ngay trước cửa và cả trên tầng thượng."
+    - h: Đặt bàn
+      p: "Uống cà phê thì bạn cứ ghé, gọi trước khoảng 30 phút để Nhà xem bàn giúp. Nhóm từ 8 người thì đặt trước nhé."
+    - h: Chụp ảnh
+      p: "Chụp kỷ niệm dưới một giờ thì cứ thoải mái, bạn đừng dùng flash, chân máy, đèn và giữ nguyên bàn ghế giúp Nhà. Chụp cho nhãn hàng hoặc đi cả ê-kíp thì nhắn Nhà trước."
   en:
     photo_alt: "Two friends stretched out on the sofa at Warm Hands"
     photo_cap: "An afternoon on the sofa"
     about: "Three small, warm floors. There are seats right by the front door, and a rooftop too."
     parking_bike: "The lot opposite 25 Nguyễn Đình Chiểu, left of the Thống Nhất Park gate. Bring our receipt and parking is 5k."
     parking_car: "Before 7 pm, park at Thống Nhất Park. After 7 pm, on Thể Giao street."
+    tieu_de: "Warm Hands – Café at 114 Tuệ Tĩnh, Hanoi"
+    mo_ta: "Warm Hands is a small three-floor Hanoi Neighbors house at 114 Tuệ Tĩnh, with a sofa by the tall windows, a skylit attic and a rooftop. Open 8:30 am to midnight daily."
+    cau: "Small and warm, with corners made for sitting a while."
+    chuyen: "Three small floors, and no two corners quite alike. There's a long sofa under tall windows, a pair of armchairs beside an old fireplace, an attic with a skylight, and a balcony that looks out on bougainvillea. Some neighbors come to finish a book. Others just want a game of chess, a table lamp and a coffee. Pick a corner, sit down, and let the afternoon go where it likes."
+    hop_voi:
+      - You and the book you haven't finished
+      - Two people and one long conversation
+      - A game of chess under a table lamp
+      - Fresh air on the rooftop when the sky behaves
+    can_biet:
+      - h: Finding a seat
+        p: "The house has three floors, with seats right by the front door and more up on the rooftop."
+      - h: Booking
+        p: "For coffee, just drop by. Call about 30 minutes ahead and we'll check for a free table. For groups of 8 or more, please book."
+      - h: Photos
+        p: "Keepsake photos under an hour are always fine. Please skip the flash, tripod and lights, and leave the furniture where it is. For brand shoots or a full crew, message us first."
 
 - id: big-hug
   name: Hanoi Neighbors Big Hug
@@ -55,12 +103,51 @@
   about: "Rộng, nhiều chỗ ngồi, có sân gạch bông. Bếp nấu món no: brunch, pasta, burger."
   parking_bike: "Miễn phí, ngay đối diện nhà. Bạn mang theo hoá đơn khi ra về."
   parking_car: "22 Nguyễn Trung Trực, cách nhà khoảng 100m."
+  ma: nt
+  mo_cua: "8:30"
+  dong_cua: "0:00"
+  anh_bia: bh-san-gach
+  og: /assets/home/og/big-hug.jpg
+  tieu_de: "Big Hug – Café & Brunch 8 Nguyễn Thiếp"
+  mo_ta: "Big Hug, căn nhà có sân gạch bông và gian bếp của Hanoi Neighbors ở 8 Nguyễn Thiếp: brunch, pasta, burger, bàn cho cả hội. Mở cửa 8:30 đến 0:00 mỗi ngày."
+  cau: "Sân gạch bông, bếp nấu món no, và chỗ cho cả hội."
+  chuyen: "Big Hug rộng, nhiều chỗ ngồi, và có một gian bếp nấu món no. Ngoài sân lát gạch bông là bàn gỗ, sofa xanh và mấy chậu cây lớn. Trong nhà có gian dài sàn gỗ, chiếc sofa đỏ cạnh cửa sổ, vài chiếc ghế nép bên ô tường bày gốm. Hội bạn hay gọi mấy đĩa brunch, pasta, burger đặt giữa bàn rồi chia nhau. Bạn cứ kéo ghế lại gần, ngồi sát vào nhau một chút. Căn nhà này tên là Big Hug cũng vì thế."
+  hop_voi:
+    - Cả hội bạn lâu ngày mới gặp
+    - Brunch dài tới tận chiều
+    - Một bữa no, mỗi người một đĩa rồi chia nhau
+    - Sinh nhật nhỏ, bạn mang bánh tới
+    - Dắt em cún, em mèo đi cùng
+  can_biet:
+    - h: Đặt bàn
+      p: "Nhà nhận đặt trước bàn ăn và nhóm từ 8 người. Uống cà phê thì bạn cứ ghé, gọi trước khoảng 30 phút để Nhà xem bàn giúp."
+    - h: Giữ bàn
+      p: "Bàn đặt trước được giữ 15 phút. Bạn đến muộn hơn thì gọi Nhà một tiếng."
+    - h: Chụp ảnh
+      p: "Chụp kỷ niệm dưới một giờ thì cứ thoải mái, bạn đừng dùng flash, chân máy, đèn và giữ nguyên bàn ghế giúp Nhà. Chụp cho nhãn hàng hoặc đi cả ê-kíp thì nhắn Nhà trước."
   en:
     photo_alt: "Patterned-tile courtyard and a green sofa at Big Hug"
     photo_cap: "The green sofa in the tiled courtyard"
     about: "Roomy, with plenty of seats and a patterned-tile courtyard. The kitchen cooks proper meals: brunch, pasta, burgers."
     parking_bike: "Free, right across from the house. Keep your receipt for when you leave."
     parking_car: "22 Nguyễn Trung Trực, about 100 m from the house."
+    tieu_de: "Big Hug – Café & Brunch at 8 Nguyễn Thiếp, Hanoi"
+    mo_ta: "Big Hug is the Hanoi Neighbors house with a tiled courtyard and a proper kitchen at 8 Nguyễn Thiếp: brunch, pasta, burgers and tables for the whole gang. Open 8:30 am to midnight daily."
+    cau: "A tiled courtyard, a real kitchen, and room for everyone."
+    chuyen: "Big Hug is roomy, full of seats, and it has a kitchen that cooks proper meals. Out in the patterned-tile courtyard you'll find wooden tables, a green sofa and big potted plants. Inside there's a long wooden-floored room, a red sofa by the window, and armchairs tucked beside a wall of pottery. Friends tend to order brunch, pasta and burgers for the middle of the table and share. Pull your chairs in closer. It's called Big Hug for a reason."
+    hop_voi:
+      - Friends who haven't met up in too long
+      - Brunch that runs into the afternoon
+      - A proper meal, everyone stealing from every plate
+      - A small birthday, and you bring the cake
+      - Days out with your dog or cat
+    can_biet:
+      - h: Booking
+        p: "We take bookings for meals and for groups of 8 or more. For coffee, just drop by, or call about 30 minutes ahead and we'll check for a free table."
+      - h: Holding your table
+        p: "We hold booked tables for 15 minutes. Running later than that? Give us a call."
+      - h: Photos
+        p: "Keepsake photos under an hour are always fine. Please skip the flash, tripod and lights, and leave the furniture where it is. For brand shoots or a full crew, message us first."
 
 - id: sincerely
   name: Sincerely, Hanoi Neighbors
@@ -84,6 +171,27 @@
   about: "Nhà ba gian khung gỗ lim trên tầng 6, sân gạch đỏ nhìn ra hồ Hoàng Cầu. Thỉnh thoảng có tàu điện chạy qua."
   parking_bike: "Hầm gửi xe của toà nhà, rồi đi thang máy lên tầng 6."
   parking_car: "Theo hướng dẫn của bảo vệ toà nhà."
+  ma: hc
+  mo_cua: "8:30"
+  dong_cua: "0:00"
+  anh_bia: sc-san
+  og: /assets/home/og/sincerely.jpg
+  tieu_de: "Sincerely – Cà phê tầng 6 nhìn ra hồ Hoàng Cầu"
+  mo_ta: "Sincerely, căn nhà ba gian khung gỗ lim của Hanoi Neighbors trên tầng 6, 131 Hoàng Cầu: hiên mái vòm, sân gạch đỏ nhìn ra hồ. Mở cửa 8:30 đến 0:00 mỗi ngày."
+  cau: "Căn nhà ba gian trên tầng sáu, có khoảng hiên nhìn ra hồ."
+  chuyen: "Ít ai nghĩ trên tầng sáu lại có một căn nhà ba gian khung gỗ lim. Giữa nhà là quầy pha chế màu xanh ngọc, có ghế dài dưới bốn bức tranh và mấy ngọn đèn vàng. Mở dãy cửa gỗ chạm là ra tới hiên, thêm vài bước nữa là sân gạch đỏ nhìn về phía hồ Hoàng Cầu. Chiều xuống, trời đổi màu trên mặt nước rồi thành phố lên đèn. Thỉnh thoảng có một chuyến tàu điện chạy ngang."
+  hop_voi:
+    - Ngắm chiều xuống từ khoảng hiên
+    - Một cuộc hẹn muốn ngồi thật lâu
+    - Nhâm nhi ấm chén khi thành phố lên đèn
+    - Đưa bố mẹ đi xem một căn nhà gỗ ba gian
+  can_biet:
+    - h: Lên nhà
+      p: "Bạn đi thang máy của toà nhà 131 Hoàng Cầu lên tầng 6."
+    - h: Đặt bàn
+      p: "Uống cà phê thì bạn cứ ghé, gọi trước khoảng 30 phút để Nhà xem bàn giúp. Nhóm từ 8 người thì đặt trước nhé."
+    - h: Chụp ảnh
+      p: "Vài tấm bằng điện thoại ngay tại bàn thì cứ thoải mái. Muốn chụp nhiều kiểu, bạn ghé khung 8:30 đến 12:00, chụp quanh bàn mình ngồi, không thay nhiều bộ đồ, không mang đèn và chân máy. Đi cùng thợ ảnh hoặc ê-kíp thì nhắn Nhà trước."
   en:
     floor: 6th floor
     photo_alt: "Arched porch and red-brick yard at Sincerely"
@@ -91,3 +199,19 @@
     about: "A traditional three-bay house with an ironwood frame, up on the 6th floor. The red-brick yard looks out over Hoàng Cầu lake, and now and then a metro train rolls by."
     parking_bike: "The building's basement, then take the lift to the 6th floor."
     parking_car: "Follow the building guard's directions."
+    tieu_de: "Sincerely – 6th-Floor Café Facing Hoàng Cầu Lake, Hanoi"
+    mo_ta: "Sincerely is a traditional three-bay ironwood house by Hanoi Neighbors on the 6th floor of 131 Hoàng Cầu, with an arched porch and a red-brick yard facing the lake. Open 8:30 am to midnight daily."
+    cau: "A three-bay wooden house on the sixth floor, with a porch facing the lake."
+    chuyen: "Nobody expects to find an old-style ironwood house on the sixth floor. A jade-green bar sits in the middle, with a long bench under four pictures and lamps that glow yellow. Open the carved wooden doors and you're on the porch. A few steps more and you're in the red-brick yard, looking toward Hoàng Cầu lake. Late in the day the sky changes color, then the city lights come on. Now and then a metro train slides by."
+    hop_voi:
+      - Watching the day end from the porch
+      - A date you'd like to last
+      - Sharing a pot of wine as the city lights up
+      - Showing your parents a three-bay wooden house
+    can_biet:
+      - h: Getting up here
+        p: "Take the lift at 131 Hoàng Cầu to the 6th floor."
+      - h: Booking
+        p: "For coffee, just drop by. Call about 30 minutes ahead and we'll check for a free table. For groups of 8 or more, please book."
+      - h: Photos
+        p: "A few phone photos at your own table are always fine. For lots of poses, come between 8:30 am and noon, stay around your table, and leave outfit changes, lights and tripods at home. Coming with a photographer or a crew? Message us first."

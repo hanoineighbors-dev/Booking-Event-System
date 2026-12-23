@@ -1,0 +1,42 @@
+{%- comment %}
+  "Hôm nay bạn muốn có một buổi như thế nào?" ở trang chủ. Dịp và gợi ý nằm ở _data/nhu_cau.yml.
+  Chạy được khi không có JavaScript (nút chọn, câu gợi ý và nút Chọn lại đều là form thường). chon-dip.js chỉ thêm phần đọc to và đo lường.
+{% endcomment -%}
+{%- assign D = L.dip -%}
+<form class="dip" data-dip autocomplete="off">
+  <fieldset>
+    <legend>{{ D.h }}</legend>
+    <div class="dip-hang">
+      {%- for d in site.data.nhu_cau %}
+      {%- assign chinh = d.nha | first %}{% assign loc = site.data.locations | where: "id", chinh.id | first %}{% assign t = loc %}{% if lang == "en" %}{% assign t = loc.en %}{% endif %}
+      {%- assign nha_url = L.goc | append: "/houses/" | append: loc.id | append: "/" | relative_url %}
+      {%- capture menu_url %}{{ L.goc | append: "/menu/#" | append: loc.ma | relative_url }}{% if chinh.nhom %}-{{ chinh.nhom }}{% endif %}{% endcapture %}
+      <div class="dip-muc" data-id="{{ d.id }}">
+        <label><input type="radio" name="dip" value="{{ d.id }}"><span>{{ d[lang] }}<svg viewBox="0 0 120 44" preserveAspectRatio="none" aria-hidden="true"><path d="M70 5C34 1 5 9 4 23S38 42 68 40 117 32 116 20 82 3 46 7" pathLength="100"/></svg></span></label>
+        <div class="dip-kq" data-nha="{{ loc.id }}">
+          <a class="dip-anh" href="{{ nha_url }}" tabindex="-1" aria-hidden="true"><img src="{{ '/assets/home/nha/' | append: loc.anh_bia | append: '.webp' | relative_url }}" alt="" width="800" height="1000" loading="lazy"></a>
+          <div class="dip-chu">
+            <p class="dip-goi">{{ D.goi_y }}</p>
+            <h3>{{ loc.short }}</h3>
+            <p class="dip-dc">{% if loc.floor %}{{ t.floor }}, {% endif %}{{ loc.street }}, {{ loc.district }}</p>
+            <p class="dip-vi">{{ chinh[lang] }}</p>
+            <div class="acts">
+              <a class="btn dark" href="{{ nha_url }}">{{ D.kham_pha }}</a>
+              <a class="btn line" href="{{ menu_url }}">{{ L.xem_menu }}</a>
+            </div>
+            <p class="dip-phu"><a href="{{ loc.map }}" target="_blank" rel="noopener">{{ L.chi_duong }}</a><button type="reset">{{ D.chon_lai }}</button></p>
+            {%- if d.nha.size > 1 %}
+            <ul class="dip-khac">
+              {%- for k in d.nha offset:1 %}{% assign lk = site.data.locations | where: "id", k.id | first %}
+              <li>{{ D.hoac }} <a href="{{ L.goc | append: '/houses/' | append: lk.id | append: '/' | relative_url }}">{{ lk.short }}</a>. {{ k[lang] }}</li>
+              {%- endfor %}
+            </ul>
+            {%- endif %}
+          </div>
+        </div>
+      </div>
+      {%- endfor %}
+    </div>
+  </fieldset>
+  <p class="an" role="status" data-doc></p>
+</form>

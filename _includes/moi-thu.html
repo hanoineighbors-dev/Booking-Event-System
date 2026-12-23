@@ -1,0 +1,16 @@
+{%- comment %} Lời mời viết thư, cuối trang chủ, cuối menu từng nhà và cuối trang từng nhà. Dùng: {% include moi-thu.html loc=loc %} (có `loc` thì con tem nhà đó được chọn sẵn) {% endcomment -%}
+{%- assign mt = L.moi_thu -%}
+{%- if lang == "en" %}{% assign mt_url = "/en/letter/" %}{% else %}{% assign mt_url = "/thu/" %}{% endif -%}
+{%- if include.loc %}{% assign mt_url = mt_url | append: "?house=" | append: include.loc.ma %}{% endif -%}
+<div class="moi-thu"{% if include.loc %} data-nha="{{ include.loc.id }}"{% endif %}>
+  {%- if include.loc %}
+  <span class="mt-tem" aria-hidden="true"><img src="{{ '/assets/thu/tem-' | append: include.loc.id | append: '.webp' | relative_url }}" alt="" width="240" height="300" loading="lazy"></span>
+  {%- else %}
+  <span class="mt-tem mt-ba" aria-hidden="true">{% for l in site.data.locations %}<img src="{{ '/assets/thu/tem-' | append: l.id | append: '.webp' | relative_url }}" alt="" width="240" height="300" loading="lazy">{% endfor %}</span>
+  {%- endif %}
+  <div>
+    <h2>{{ mt.h }}</h2>
+    <p>{{ mt.p }}</p>
+    <a class="mt-nut" href="{{ mt_url | relative_url }}" data-mo-thu>{{ mt.nut }}</a>
+  </div>
+</div>
