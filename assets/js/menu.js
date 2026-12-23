@@ -213,7 +213,7 @@
     fit(); ui(); lastSpy = null; spy();
     scrollTo({ top: 0, behavior: 'instant' });
   }
-  document.querySelectorAll('.swap').forEach(function (b) { b.addEventListener('click', function () {
+  document.querySelectorAll('.swap[data-to]').forEach(function (b) { b.addEventListener('click', function () {
     view(b.getAttribute('data-to'));
     try { sessionStorage.setItem('hnb_xem', b.getAttribute('data-to')); } catch (e) {}
   }); });

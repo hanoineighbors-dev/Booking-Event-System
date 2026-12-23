@@ -31,6 +31,10 @@ plugins:
 hours: 8:30 đến 0:00 mỗi ngày
 
 # Không đưa lên site
+# Link Web app của thu/backend/Code.gs (kết thúc bằng /exec). Có link này thì trang /thu/ biết chắc thư đã tới nơi.
+# Để trống thì thư gửi thẳng vào Google Form như trước.
+thu_api: ""
+
 exclude:
   - README.md
   - .gitignore
@@ -39,6 +43,8 @@ exclude:
   - test
   - events/countdown2027/backend
   - events/jazzbenxom2026/backend
+  - thu/backend
+  - HUONG-DAN-CAP-NHAT.md
 
 twitter:
   card: summary_large_image

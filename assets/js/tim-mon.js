@@ -68,6 +68,7 @@
   M.boLoc = boLoc;
   M.khiDoi = function () { if (loc && !MON.some(function (x) { return x.h === M.nha() && x.loai.indexOf(loc) > -1; }) && !o.value) loc = null; ve(); };
   o.addEventListener("input", function () {
+    if (o.value && !M.danhSach()) M.xem("danh-sach"); // đổi tiếng giữ lại chữ đang tìm: đang ở tờ giấy thì sang danh sách để thấy kết quả
     var n = ve(); clearTimeout(choDo);
     if (tu(o.value).length) choDo = setTimeout(function () { doLuong("menu_search", { house_id: DL.nha[M.nha()].id, result_count: n }); }, 1000);
   });

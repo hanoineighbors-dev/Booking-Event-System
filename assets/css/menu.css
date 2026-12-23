@@ -60,7 +60,7 @@ html[data-xem="danh-sach"] .mbar{ position:sticky; top:0; background:#1d1713 }
 .m-tim-o button[hidden]{ display:none }
 .m-loc{ display:flex; flex-wrap:wrap; padding-top:6px }
 .m-tim > .m-loc{ box-sizing:content-box; position:relative; left:-10px; width:calc(100% + 10px) }
-.m-loc button{ appearance:none; background:none; border:0; padding:12px 10px; font:600 14.5px/20px var(--sans); color:#57524A; cursor:pointer }
+.m-loc button{ appearance:none; min-width:44px; background:none; border:0; padding:12px 10px; font:600 14.5px/20px var(--sans); color:#57524A; cursor:pointer }
 .m-loc button[hidden]{ display:none }
 .m-loc button:hover{ color:#1A1A18 }
 .m-loc button[aria-pressed="true"]{ color:#A34D2C; text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:6px }

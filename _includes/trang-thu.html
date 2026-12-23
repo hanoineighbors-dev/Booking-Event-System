@@ -8,13 +8,13 @@
       <p>{{ T.lead }}</p>
     </div>
     <!-- Không có JavaScript thì form vẫn gửi thẳng được vào Google Form của Nhà. Tên các ô (entry.*) là mã câu hỏi trong form đó, đừng đổi. -->
-    <form class="giay" action="https://docs.google.com/forms/d/e/1FAIpQLSeCI9PirBzQA7S8gxZE5VndyoLl1Y4ieuQp_5WTVepK76n0mg/formResponse" method="post" target="_blank" novalidate>
+    <form class="giay" action="https://docs.google.com/forms/d/e/1FAIpQLSeCI9PirBzQA7S8gxZE5VndyoLl1Y4ieuQp_5WTVepK76n0mg/formResponse" method="post" target="_blank" novalidate{% if site.thu_api and site.thu_api != "" %} data-api="{{ site.thu_api }}"{% endif %}>
       <p class="giay-ngay"><span data-ngay>{{ T.ha_noi }}</span></p>
       <fieldset class="tem-chon" aria-describedby="loiTem">
         <legend>{{ T.chon_tem }}</legend>
         <div class="tem-hang">
           {%- for loc in site.data.locations %}
-          <label class="tem-o"><input type="radio" name="entry.27783590" value="{{ loc.short }} - {{ loc.street }}" data-nha="{{ loc.id }}" data-ten="{{ loc.short }}" data-pho="{{ loc.street }}" required>
+          <label class="tem-o"><input type="radio" name="entry.27783590" value="{{ loc.short }} - {{ loc.street }}" data-nha="{{ loc.id }}" data-ma="{{ loc.ma }}" data-ten="{{ loc.short }}" data-pho="{{ loc.street }}" required>
             <span class="tem"><img src="{{ '/assets/thu/tem-' | append: loc.id | append: '.webp' | relative_url }}" alt="" width="240" height="300"><b>{{ loc.street | split: ' ' | first }}</b></span>
             <span class="tem-ten"><strong>{{ loc.short }}</strong><small>{{ loc.street }}</small></span></label>
           {%- endfor %}
