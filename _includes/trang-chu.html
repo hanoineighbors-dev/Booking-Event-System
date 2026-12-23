@@ -2,7 +2,8 @@
 {% assign lang = page.lang | default: "vi" %}{% assign L = site.data.chu[lang] -%}
 {% include events-split.html %}
 <section class="hero">
-  <img class="hero-pic" src="{{ '/assets/home/ngo.jpg' | relative_url }}?v=2" alt="{{ L.hero_alt }}" width="1000" height="1501" fetchpriority="high">
+  {%- comment %} Đổi ảnh đầu trang: thay cả ba file ngo.jpg, ngo-1000.webp, ngo-720.webp {% endcomment %}
+  <picture><source type="image/webp" srcset="{{ '/assets/home/ngo-720.webp' | relative_url }} 720w, {{ '/assets/home/ngo-1000.webp' | relative_url }} 1000w" sizes="(max-width:760px) 100vw, 560px"><img class="hero-pic" src="{{ '/assets/home/ngo.jpg' | relative_url }}?v=2" alt="{{ L.hero_alt }}" width="1000" height="1501" fetchpriority="high"></picture>
   <div class="wrap">
     <h1>{{ L.hero_h1 }}</h1>
     <p class="lead">{{ L.hero_lead }}</p>

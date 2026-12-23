@@ -81,14 +81,13 @@
     });
   });
   $$("[data-toi-tim]").forEach(function (b) {
-    b.hidden = false;
     b.addEventListener("click", function () {
       if (!M.danhSach()) M.xem("danh-sach");
       var y = khung.getBoundingClientRect().top + scrollY - M.bar.offsetHeight - 4;
       scrollTo({ top: y, behavior: "instant" }); o.focus({ preventScroll: true });
     });
   });
-  khung.hidden = false; ve();
+  ve();
 
   if (!HOP || !$("[data-ct]").showModal) return; // trình duyệt quá cũ: vẫn đọc và tìm được, chỉ không có trang món
 

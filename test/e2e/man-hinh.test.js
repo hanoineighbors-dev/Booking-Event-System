@@ -1,5 +1,5 @@
 /* Chín cỡ màn hình (Task 08): không tràn ngang, nút đủ 44px, ô nhập đủ 16px, mọi ảnh và link nội bộ còn sống.
-   Chạy: jekyll build -d /tmp/hnb-site && node test/e2e/man-hinh.test.js        (CHUP=<thư mục> để chụp lại) */
+   Chạy: jekyll build -d /tmp/hnb-site && node test/e2e/man-hinh.test.js        (CHUP=<thư mục> để chụp lại; thêm 1|2|3 để chạy một phần ba số cỡ màn hình, thêm chữ nữa để chỉ soi trang có chữ đó, ví dụ: 0 /menu/) */
 const { run } = require('./may.js'), fs = require('fs'), path = require('path'), SITE = process.env.SITE || '/tmp/hnb-site';
 const CO = [320, 360, 375, 390, 430, 768, 1024, 1440, 1920], NOW = '2026-12-23T10:00:00+07:00';
 const TRANG = ['/', '/en/', '/events/', '/en/events/', '/menu/', '/en/menu/', '/events/countdown2027/', '/events/countdown2027/?lang=en', '/events/jazzbenxom2026/', '/events/jazzbenxom2026/?lang=en', '/events/dragbrunch/', '/events/dragbrunch/?lang=en',
@@ -18,7 +18,7 @@ const soi = (p, sel) => p.evaluate(sel => {
 }, sel);
 const phan = (ten, cos) => run('Màn hình ' + cos.join(', '), async (ok, start) => {
   const m = await start();
-  for (const w of cos) for (const u of TRANG) {
+  for (const w of cos) for (const u of TRANG.filter(x => x.includes(process.argv[3] || ''))) {
     const p = await m.page({ w, h: w < 700 ? 760 : 900, mobile: w < 700, consent: 'no', now: NOW }); await p.goto_(u); await p.waitForTimeout(u.includes('dragbrunch') ? 900 : 250);
     let r = await soi(p); ok(r.tran <= 0, w + ' ' + u + ': không tràn ngang', r.tran); ok(!r.ra.length, w + ' ' + u + ': không có chữ, nút nằm ngoài màn hình', r.ra); ok(!r.chu.length, w + ' ' + u + ': ô nhập đủ 16px', r.chu);
     const sua = SUA.includes(u.split('?')[0]) && (JAZZ_MOI || !/jazz/.test(u)) || u === '/en/events/'; if (sua && w < 1024) ok(!r.nho.length, w + ' ' + u + ': vùng bấm đủ 44px', r.nho);

@@ -4,12 +4,15 @@
    Trang event riêng (events/<slug>/) tự mang giao diện của mình.
    ===================================================================== */
 
+/* Phông có sẵn trong máy, kéo giãn cho bằng cỡ Montserrat và Playfair Display: lúc phông thật chưa về, chữ đã xuống dòng đúng chỗ nên trang không nhảy */
+@font-face{font-family:"Montserrat Tam";src:local("Arial"),local("Roboto"),local("Liberation Sans");size-adjust:112.83%;ascent-override:85.79%;descent-override:22.25%;line-gap-override:0%}
+@font-face{font-family:"Playfair Tam";src:local("Times New Roman"),local("Noto Serif"),local("Liberation Serif");size-adjust:111.26%;ascent-override:97.25%;descent-override:22.56%;line-gap-override:0%}
 :root{
   --charcoal:#1A1A18; --cream:#FAF7F2; --gold:#D4B282; --terracotta:#B85C38;
   --moss:#5C6B4A; --stone:#C8BFAF; --paper:#FFFDF9; --ink-soft:#57524A; --line:#E6DDCF;
   --tint-gold:#F4EADB; --tint-moss:#E7EADF; --tint-terra:#F5E3DA;
-  --serif:"Playfair Display", Georgia, "Times New Roman", serif;
-  --sans:"Montserrat", "Segoe UI", Roboto, Arial, sans-serif;
+  --serif:"Playfair Display", "Playfair Tam", Georgia, "Times New Roman", serif;
+  --sans:"Montserrat", "Montserrat Tam", "Segoe UI", Roboto, Arial, sans-serif;
   --header-h:92px;
 }
 *{box-sizing:border-box}
@@ -57,7 +60,7 @@ img{max-width:100%;height:auto;display:block}
 .btn.line:hover{background:var(--charcoal);color:var(--cream)}
 .btn.ghost{border:1.5px solid rgba(212,178,130,.55);color:var(--cream)}
 .btn.ghost:hover{border-color:var(--gold);background:rgba(212,178,130,.1)}
-.more-link{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:var(--terracotta);text-decoration:none}
+.more-link{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:#A34D2C;text-decoration:none}
 .more-link:hover{text-decoration:underline;text-underline-offset:3px}
 
 /* ---------- Thẻ sự kiện (dùng ở trang chủ và /events/) ---------- */
@@ -109,7 +112,7 @@ img{max-width:100%;height:auto;display:block}
 .mt-ba img+img{margin-left:-26px}
 .mt-ba img:nth-child(2){transform:rotate(7deg) translateY(-5px)}
 .mt-ba img:nth-child(3){transform:rotate(13deg)}
-.mt-nut{display:inline-block;padding:11px 0;font-weight:600;color:var(--terracotta);text-underline-offset:5px;text-decoration-thickness:1.5px}
+.mt-nut{display:inline-block;padding:11px 0;font-weight:600;color:#A34D2C;text-underline-offset:5px;text-decoration-thickness:1.5px}
 .mt-nut:hover{color:#8E4327}
 
 /* ---------- Hộp thoại (hop.js) ---------- */
