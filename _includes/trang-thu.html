@@ -1,6 +1,6 @@
 {%- assign lang = page.lang | default: "vi" -%}{%- assign L = site.data.chu[lang] -%}{%- assign T = L.thu -%}
 <section class="thu" data-thu data-trang="{% if lang == 'en' %}Tiếng Anh{% else %}Tiếng Việt{% endif %}">
-  <div class="thu-canh">{% include canh-cua-nha.html %}</div>
+  <div class="thu-canh">{% include hom-thu.html %}</div>
 
   <div class="wrap thu-viet" data-buoc="viet">
     <div class="thu-dau">

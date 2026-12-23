@@ -25,8 +25,8 @@
   function nha() { return form.querySelector("[data-nha]:checked"); }
   function datNha() {
     var o = nha(); if (!o) return;
-    var p = o.dataset.pho.split(" "), so = p.shift();
-    $("#cSo").textContent = so; $("#cPho").textContent = p.join(" ");
+    var so = o.dataset.pho.split(" ")[0];
+    $("#cNha").textContent = o.dataset.pho;
     $("[data-pb-den]").textContent = (T.nha + " " + o.dataset.ten).trim();
     $("[data-pb-pho]").textContent = o.dataset.pho + (en ? ", Hanoi" : ", Hà Nội");
     $(".pb-tem img").src = o.parentNode.querySelector("img").src; $(".pb-tem b").textContent = so;
@@ -92,7 +92,7 @@
     var m = [1, 0, 2].map(function (i) { // mảnh giữa nằm dưới, rồi mảnh trên, mảnh dưới
       var d = document.createElement("div"), t = document.createElement("div"), l = document.createElement("div"), b = banSao();
       d.className = "gap-m"; t.className = "gap-t"; l.className = "gap-l";
-      d.style.cssText = "top:" + i * h3 + "px;height:" + (h3 + .5) + "px;transform-origin:50% " + (i === 0 ? "100%" : "0");
+      d.style.cssText = "top:" + i * h3 + "px;height:" + (h3 + (i < 2 ? 2 : 0)) + "px;transform-origin:50% " + (i === 0 ? "100%" : "0");
       b.style.cssText = "top:" + -i * h3 + "px;width:" + r.width + "px;height:" + r.height + "px";
       t.appendChild(b); d.appendChild(t); d.appendChild(l); trong.appendChild(d);
       return d;

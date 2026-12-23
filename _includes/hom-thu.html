@@ -1,0 +1,20 @@
+{%- comment -%} Hòm thư bằng gốm mộc ở trang /thu/, nhúng men nửa trên, một vết nứt hàn vàng, cắm một cành cây.
+Chỉ dùng màu phẳng, nét cố ý hơi lệch tay. Thư vào hòm thì cành nở một bông (.canh-hoa). JS cần #cHomThu, #cKhe, #cNha. {%- endcomment -%}
+<svg class="hom" viewBox="0 0 360 470" aria-hidden="true" focusable="false">
+  <defs><path id="cDang" d="M62 408C52 330 50 240 58 186C66 132 112 112 180 111C250 110 298 134 303 188C311 250 309 336 300 410C296 424 284 428 268 428C210 432 150 431 92 428C76 427 65 422 62 408Z"/><clipPath id="cCat"><use href="#cDang"/></clipPath></defs>
+  <use href="#cDang" x="13" y="9" fill="#433A30"/>
+  <g id="cHomThu">
+    <use href="#cDang" fill="#D3C7B1"/>
+    <path clip-path="url(#cCat)" d="M0 0H360V238C326 250 296 230 256 240C222 249 196 234 156 243C122 251 92 236 0 250Z" fill="#7C705C"/>
+    <path class="canh-khe" id="cKhe" d="M96 187C142 184 218 187 264 186C267 190 266 197 263 200C208 202 148 199 97 201C93 198 93 191 96 187Z" fill="#2A231B"/>
+    <text x="180" y="316" text-anchor="middle" fill="#3A3027" font-family="'Playfair Display',Georgia,serif" font-weight="500" font-size="36" letter-spacing="6">{{ T.hom }}</text>
+    <text id="cNha" x="180" y="344" text-anchor="middle" fill="#3A3027" font-family="Montserrat,Arial,sans-serif" font-weight="500" font-size="14"></text>
+    <path d="M306 262C296 268 290 262 282 272C275 281 279 290 270 299C262 307 266 316 258 326M282 272C274 270 268 274 260 270" fill="none" stroke="#C99F55" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="238" cy="126" rx="12" ry="4.500" fill="#2A231B"/>
+  </g>
+  <g transform="translate(-24 -23)">
+    <path d="M262 150C262 104 272 74 300 44C310 33 318 22 322 8M275 84C260 70 256 58 257 42M297 47C312 46 326 50 338 60" fill="none" stroke="#2A231B" stroke-width="3" stroke-linecap="round"/>
+    <path d="M257 42C246 34 243 22 248 10C258 18 262 30 257 42ZM338 60C347 54 356 56 360 66C351 70 343 68 338 60ZM270 96C284 92 294 97 299 108C286 112 276 107 270 96Z" fill="#8F8D6D"/>
+    <g class="canh-hoa" fill="#EFE4D2"><path d="M322 8C312 4 310-6 317-11C325-8 327 1 322 8ZM322 8C326-3 336-6 342 0C340 9 331 13 322 8ZM322 8C333 8 339 16 336 24C327 24 321 17 322 8ZM322 8C321 19 313 25 305 21C306 12 313 6 322 8ZM322 8C311 11 303 6 302-2C311-5 319 0 322 8Z"/><circle cx="321.500" cy="8" r="3.600" fill="#B85C38"/></g>
+  </g>
+</svg>
