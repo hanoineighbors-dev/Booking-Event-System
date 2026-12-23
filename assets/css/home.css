@@ -6,7 +6,9 @@
 .hero{position:relative;background:#0c0a08;color:var(--cream);overflow:hidden;min-height:min(780px,100svh);display:flex;align-items:center}
 .hero-pic{position:absolute;right:max(0px,calc(50% - 640px));top:0;height:100%;width:auto;max-width:none;aspect-ratio:2/3;object-fit:cover;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 88%,transparent)}
-.hero .wrap{position:relative;width:100%;padding-top:110px;padding-bottom:56px}
+/* lớp tối để đọc rõ hàng menu trên cùng; trên điện thoại thì cả tiêu đề nằm đè lên ảnh */
+.hero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(rgba(12,10,8,.72),rgba(12,10,8,.62) 80px,transparent 170px)}
+.hero .wrap{position:relative;z-index:2;width:100%;padding-top:110px;padding-bottom:56px}
 .hero h1{font-family:var(--serif);font-weight:500;font-size:clamp(42px,6.2vw,84px);line-height:1.08;letter-spacing:-.015em;margin:0 0 22px;max-width:9.5em;text-wrap:balance}
 .hero h1 em{font-style:italic;color:var(--gold)}
 .hero .lead{font-size:18px;line-height:1.6;color:#E6DED1;max-width:27em;margin:0 0 30px}
@@ -72,6 +74,7 @@
 .story p{margin:0;font-size:18px;color:#E6DED1}
 
 @media (min-width:761px) and (max-width:1000px){
+  .hero::before{background:linear-gradient(rgba(12,10,8,.72),rgba(12,10,8,.62) 80px,transparent 170px),linear-gradient(90deg,rgba(12,10,8,.7) 45%,transparent 66%)}
   .hero h1{font-size:46px;max-width:6.6em}
   .hero .lead{max-width:18em}
   .hero .btns{flex-direction:column;align-items:flex-start}
@@ -87,6 +90,7 @@
 @media (max-width:760px){
   .hero{align-items:flex-end;min-height:min(720px,92svh)}
   .hero-pic{right:0;left:0;width:100%;height:78%;object-position:50% 45%;-webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent)}
+  .hero::before{background:linear-gradient(rgba(12,10,8,.78),rgba(12,10,8,.68) 74px,rgba(12,10,8,.08) 140px,rgba(12,10,8,.04) 26%,rgba(12,10,8,.42) 46%,rgba(12,10,8,.42))}
   .hero .wrap{padding-top:250px;padding-bottom:32px}
   .hero h1{margin-bottom:14px}
   .hero .lead{font-size:16px;margin-bottom:22px}
