@@ -12,7 +12,7 @@
 .thu .btn.gold:hover{background:#E3C79E}
 .thu .btn:disabled{cursor:wait}
 .dang-bo [data-viet-tiep],.dang-bo .dong-y{opacity:0;pointer-events:none}
-.thu .btn:focus-visible,.thu h2:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.thu .btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .thu h2{outline:none}
 
 /* ---------- Bức tường và hòm thư: đứng yên phía sau khi cuộn ---------- */
