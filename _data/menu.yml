@@ -5,7 +5,9 @@
 # Hướng dẫn từng bước: HUONG-DAN-CAP-NHAT.md
 #
 # Mỗi nhà:   nha: id trong locations.yml · hinh: hình vẽ cuối từng cột và ở mặt gấp của tờ gấp (assets/menu/*.png)
-#            lan_dau: tối đa 5 id món, hiện ở "Lần đầu ghé nhà?" và "Trên bàn nhà này". Đổi thứ tự ở đây là đổi trên web.
+#            tren_ban: 5 id món, hiện ở "Trên bàn nhà này" của trang từng nhà, theo thứ tự ở đây.
+#            hay_goi: tối đa 6 id món, hiện tag "Hàng xóm hay gọi" cạnh món trong menu.
+#                     Lấy món bán nhiều nhất của mỗi loại (cà phê, trà, matcha, cacao, món ăn, bánh) theo file HNB Dashboard Doanh Số. File này công khai, ĐỪNG ghi số bán vào đây.
 # Mỗi nhóm:  in: tên nhóm trên tờ gấp · ten: tên nhóm trong danh sách · mat: cột trên tờ gấp (a, b, c; bỏ trống = không in trên tờ gấp)
 #            ghi_chu: dòng nhỏ dưới tên nhóm (chỉ hiện trong danh sách)
 #            loai: nhãn cho bộ lọc, dùng chung cho cả nhóm. Các nhãn: ca-phe, tra, matcha, co-con, khong-con, mon-an, banh-ngot, khong-caffeine, khong-sua
@@ -22,7 +24,8 @@
 - id: tt
   nha: warm-hands
   hinh: { a: om, c: nhay-mua, gap: nam-nghi }
-  lan_dau: [hoang-hon, matcha-com-rang, do-do-cung-tam-mam-xoi, em-em, sung-bo-thit-pho-mai]
+  tren_ban: [hoang-hon, matcha-com-rang, do-do-cung-tam-mam-xoi, em-em, sung-bo-thit-pho-mai]
+  hay_goi: [hong-hao-cung-xoai-dao, matcha-cha-cha, coldbrew-buoi-hong, khoai-tay-chien, cheese-chanh]
   nhom:
     - in: "Coffee Special"
       ten: "Cà phê"
@@ -185,7 +188,8 @@
   nha: big-hug
   quyen_do_an: true
   hinh: { a: om, c: nhay-mua, gap: nam-nghi }
-  lan_dau: [hanoi-neighbors-burger, hanoi-bittersweet, midnight-tide-pasta, com-brulee, ca-phe-trung]
+  tren_ban: [hanoi-neighbors-burger, hanoi-bittersweet, midnight-tide-pasta, com-brulee, ca-phe-trung]
+  hay_goi: [midnight-tide-pasta, mala-french-fries, cheese-chanh, matcha-cha-cha, thanh-thanh-cung-o-mai, coldbrew-buoi-hong]
   nhom:
     - in: "Brunch"
       ten: "Salad & brunch"
@@ -503,13 +507,15 @@
         gia: 45
         ta: "Croissant with homemade caramel sauce"
       - ten: "Bánh Cheese Chanh"
+        id: cheese-chanh
         gia: 55
         ta: "Lime cheese cake"
 
 - id: hc
   nha: sincerely
   hinh: { c: om, gap: nhay-mua }
-  lan_dau: [phe-phin-de-dua, coldbrew-khe-vai, chua-thom-cung-khe-coc, dai-ngan, cheese-dau-tam]
+  tren_ban: [phe-phin-de-dua, coldbrew-khe-vai, chua-thom-cung-khe-coc, dai-ngan, cheese-dau-tam]
+  hay_goi: [mo-mang-cung-dao-tuoi, matcha-dua-deo-deo, coldbrew-buoi-hong, bazan, cheese-chanh, cay-gay-nong-bong]
   nhom:
     - in: "Phê Phin"
       ten: "Phê phin"

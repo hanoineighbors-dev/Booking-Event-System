@@ -75,7 +75,7 @@
       <a class="more-link" href="{{ menu_url }}">{{ N.xem_het }} <span aria-hidden="true">→</span></a>
     </div>
     <ul class="n-mon">
-      {%- for i in hm.lan_dau limit:5 %}{% include mon.html menu=hm id=i %}{% if mon %}
+      {%- for i in hm.tren_ban limit:5 %}{% include mon.html menu=hm id=i %}{% if mon %}
       <li><a href="{{ menu_goc }}#{{ hm.id }}/{{ mon.id }}">
         {%- if mon.anh %}<img src="{{ '/assets/menu/mon/' | append: mon.anh | append: '.webp' | relative_url }}" alt="" width="264" height="264" loading="lazy">{% endif -%}
         <b>{{ mon.ten | escape }}</b><i>{{ mon.gia }}K</i>

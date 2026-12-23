@@ -55,17 +55,6 @@
 <article class="house{% if forloop.first %} on{% endif %}" id="m-{{ h.id }}" data-nha="{{ loc.id }}" aria-labelledby="t-{{ h.id }}"{% unless forloop.first %} hidden{% endunless %}>
   <h2 class="sr" id="t-{{ h.id }}">Menu {{ loc.short }}, {% if loc.floor %}{% if lang == "en" %}{{ loc.en.floor }}{% else %}{{ loc.floor }}{% endif %}, {% endif %}{{ loc.street }}</h2>
 
-  {%- if h.lan_dau.size > 0 %}
-  <section class="lan-dau" aria-labelledby="ld-{{ h.id }}">
-    <h3 id="ld-{{ h.id }}">{{ L.mn.lan_dau }}</h3>
-    <p>{{ L.mn.lan_dau_p }}</p>
-    <ul>
-      {%- for i in h.lan_dau limit:5 %}{% include mon.html menu=h id=i %}{% if mon %}
-      <li><a href="#{{ h.id }}/{{ mon.id }}" data-mon="{{ mon.id }}"><b>{{ mon.ten | escape }}</b><i>{{ mon.gia }}K</i>{% if mon_vi %}<span>{{ mon_vi }}</span>{% elsif mon.phu and lang == "vi" %}<span>{{ mon.phu | escape }}</span>{% endif %}</a></li>
-      {%- endif %}{% endfor %}
-    </ul>
-  </section>
-  {%- endif %}
 
   <div class="mlist">
     {%- for g in h.nhom %}{% unless g.chi_to_gap %}
@@ -76,7 +65,7 @@
       {%- endif %}
       <ul>
         {%- for m in g.mon %}{% unless m.an %}{% include mon.html menu=h id=m.id %}
-        <li class="mi" id="{{ h.id }}/{{ m.id }}" data-mon="{{ m.id }}" data-loai="{{ m.loai | default: g.loai | join: ' ' }}">{% if m.anh %}<img src="{{ '/assets/menu/mon/' | append: m.anh | append: '.webp' | relative_url }}" alt="" width="84" height="84" loading="lazy">{% endif %}<div><b><a href="#{{ h.id }}/{{ m.id }}">{{ m.ten | escape }}</a></b><i>{{ m.gia }}K</i>
+        <li class="mi" id="{{ h.id }}/{{ m.id }}" data-mon="{{ m.id }}" data-loai="{{ m.loai | default: g.loai | join: ' ' }}">{% if m.anh %}<img src="{{ '/assets/menu/mon/' | append: m.anh | append: '.webp' | relative_url }}" alt="" width="84" height="84" loading="lazy">{% endif %}<div><b><a href="#{{ h.id }}/{{ m.id }}">{{ m.ten | escape }}</a>{% if h.hay_goi contains m.id %}&ensp;<em class="goi">{{ L.mn.hay_goi }}</em>{% endif %}</b><i>{{ m.gia }}K</i>
           {%- if m.phu and lang == "vi" %}<span class="phu">{{ m.phu | escape }}</span>{% endif %}
           {%- if mon_vi and m.phu == nil %}<span class="vi-giac">{{ mon_vi }}</span>{% endif %}
           {%- if m.ta %}<span class="ta">{{ m.ta | escape }}</span>{% endif %}
@@ -119,7 +108,7 @@
         <div class="face front {% if c == 'c' %}teal plain{% else %}cream{% endif %}">
           {%- for g in h.nhom %}{% if g.mat == c %}
           <section class="sec"><h3>{{ g.in | escape }}</h3><ul>
-            {%- for m in g.mon %}{% unless m.an %}<li><b>{{ m.ten | escape }}</b>{% if m.nong_da %}<span class="hc" title="Có nóng và đá" aria-label="có nóng và đá">❄︎ ♨︎</span>{% endif %}<i>{{ m.gia }}K</i><span>{{ m.ta | escape }}</span></li>{% endunless %}{% endfor -%}
+            {%- for m in g.mon %}{% unless m.an %}<li><b>{{ m.ten | escape }}{% if h.hay_goi contains m.id %}&ensp;<em class="goi">{{ L.mn.hay_goi }}</em>{% endif %}</b>{% if m.nong_da %}<span class="hc" title="Có nóng và đá" aria-label="có nóng và đá">❄︎ ♨︎</span>{% endif %}<i>{{ m.gia }}K</i><span>{{ m.ta | escape }}</span></li>{% endunless %}{% endfor -%}
           </ul></section>
           {%- endif %}{% endfor %}
           {%- if h.hinh[c] %}<img class="art bottom" src="/assets/menu/{{ h.hinh[c] }}.png" alt="" aria-hidden="true" loading="lazy">{% endif %}

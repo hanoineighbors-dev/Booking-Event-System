@@ -87,8 +87,7 @@ vi:
     ve_ba_nha: Ba căn nhà
   # ---------- Menu ----------
   mn:
-    lan_dau: Lần đầu ghé nhà?
-    lan_dau_p: Nếu chưa biết gọi gì, cứ để chúng mình gợi ý vài món nhé.
+    hay_goi: Hàng xóm hay gọi
     tim: Tìm món
     tim_goi_y: Tên món hoặc nguyên liệu
     tim_nhan: Tìm món trong menu nhà {nha}
@@ -302,8 +301,7 @@ en:
     khac: Visit the other houses
     ve_ba_nha: All three houses
   mn:
-    lan_dau: First time here?
-    lan_dau_p: Not sure what to order? Here are a few we'd start with.
+    hay_goi: Often ordered
     tim: Find a dish
     tim_goi_y: Dish or ingredient
     tim_nhan: Search the menu at {nha}

@@ -18,7 +18,7 @@
 #   thu_tu: thứ tự các phần giữa trang: chuyen, anh, hop, ban, sk, truoc
 #   Tiêu đề, mô tả trên Google và ảnh hiện khi gửi link: ở đầu file houses/<id>/index.html và en/houses/<id>/index.html
 #   hop_voi: 3 tới 5 dịp hợp với nhà · can_biet: quy định, chỉ ghi điều đã xác nhận
-#   Món ở "Trên bàn nhà này" lấy từ `lan_dau` trong _data/menu.yml
+#   Món ở "Trên bàn nhà này" lấy từ `tren_ban` trong _data/menu.yml
 - id: warm-hands
   name: Hanoi Neighbors Warm Hands
   title_html: Hanoi Neighbors<br>Warm Hands

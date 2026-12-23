@@ -111,13 +111,16 @@
   function fit() {
     root.style.setProperty('--bar', bar.offsetHeight - 1 + 'px');
     if (listView()) return;
+    tall(); centre(false);
+  }
+  function tall() {
+    if (listView()) return;
     document.querySelectorAll('.sheet').forEach(function (s) {
       s.style.removeProperty('--h');
       var max = 0;
       s.querySelectorAll('.face').forEach(function (f) { max = Math.max(max, f.scrollHeight); });
       if (max > s.getBoundingClientRect().height) s.style.setProperty('--h', Math.ceil(max) + 'px');
     });
-    centre(false);
   }
   // on a phone, keep the folded menu (the middle panel) in the middle of the screen
   function centre(smooth) {
@@ -273,6 +276,7 @@
   addEventListener('resize', fit);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   addEventListener('load', fit);
+  document.querySelectorAll('.sheet .art').forEach(function (i) { i.addEventListener('load', tall); }); // hình vẽ cuối cột tải sau, tải xong thì đo lại để không bị cắt chân
   fit(); ui(); spy();
   var target = listView() && group(location.hash);
   if (target) target.scrollIntoView();

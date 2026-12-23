@@ -20,7 +20,7 @@
   var TU_DIEN = Object.keys(DL.dich).sort(function (a, b) { return b.length - a.length; }).map(function (k) { return [new RegExp("(^|[^a-zà-ỹ])" + k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![a-zà-ỹ])", "g"), DL.dich[k]]; });
   function sangViet(s) { var o = []; s = s.toLowerCase(); TU_DIEN.forEach(function (d) { var moi = s.replace(d[0], "$1|"); if (moi !== s) { s = moi; o.push(d[1]); } }); return o.join(" "); }
   var MON = $$(".mi").map(function (li) {
-    var g = li.closest(".mg"), ten = $("b", li).textContent, phu = $(".phu", li), ta = $(".ta", li);
+    var g = li.closest(".mg"), ten = $("b a", li).textContent, phu = $(".phu", li), ta = $(".ta", li);
     var chu = [ten, phu ? phu.textContent : "", ta ? ta.textContent : "", $("h3", g).textContent];
     chu.push(sangViet(ten + ", " + chu[2]));
     var t = tu(thuong(chu.join(" ")));
@@ -109,7 +109,7 @@
   var ct = $("[data-ct]"), trong = $("[data-ct-in]"), dangXem = null;
   function dung(x) {
     var li = x.li, ghi = DL.ghi[x.m] || {}, id = "#" + x.h + "/" + x.m, t = {};
-    ["phu", "ta", "nd", "them", "nhan"].forEach(function (k) { var e = $("." + k, li); t[k] = e && e.textContent; });
+    ["phu", "ta", "nd", "them", "nhan", "goi"].forEach(function (k) { var e = $("." + k, li); t[k] = e && e.textContent; });
     dangXem = x; trong.textContent = "";
     var anh = $("img", li);
     if (anh) { var a = el("img", "ct-anh"); a.src = anh.src; a.alt = ""; a.width = a.height = 264; trong.appendChild(a); }
@@ -117,7 +117,7 @@
     if (t.phu) trong.appendChild(el("p", "ct-phu", t.phu));
     trong.appendChild(el("p", "ct-gia", dien(T.gia_o, { gia: x.gia, nha: tenNha(x.h) })));
     if (ghi.vi) trong.appendChild(el("p", "ct-vi", ghi.vi));
-    if (t.nhan) trong.appendChild(el("p", "ct-nhan", t.nhan));
+    if (t.nhan || t.goi) trong.appendChild(el("p", "ct-nhan", [t.goi, t.nhan].filter(Boolean).join(", ")));
     var d = el("dl");
     function muc(ten, chu) { if (!chu) return; var o = el("div"); o.appendChild(el("dt", "", ten)); [].concat(chu).forEach(function (c) { o.appendChild(typeof c === "string" ? el("dd", "", c) : c); }); d.appendChild(o); }
     muc(T.thanh_phan, [t.ta, t.nd, t.them].filter(Boolean).length ? [t.ta, t.nd, t.them].filter(Boolean) : null);
@@ -146,7 +146,7 @@
   function moMon(x, san) { dung(x); HOP.mo(ct, san ? { san: true, ve: "#" + x.h } : { url: "#" + x.h + "/" + x.m }); $("h2", trong).focus({ preventScroll: true }); }
   ct.addEventListener("hnb:dong", function () { dangXem = null; });
   document.addEventListener("click", function (e) {
-    var a = e.target.closest && e.target.closest('.mi a, .lan-dau a'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+    var a = e.target.closest && e.target.closest('.mi a'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
     var p = a.hash.slice(1).split("/"), x = tim1(p[0], p[1]); if (!x) return;
     e.preventDefault(); moMon(x);
   });

@@ -53,7 +53,9 @@ Nên ẩn thay vì xoá, vì xoá hẳn thì trong danh sách của khách món 
 
 ## Đổi món gợi ý
 
-Trong `_data/menu.yml`, ở đầu mỗi nhà có dòng `lan_dau:`. Thay `id` món, nhiều nhất 5 món. Dòng này dùng cho cả "Lần đầu ghé nhà?" ở menu và "Trên bàn nhà này" ở trang từng nhà.
+Món gợi ý có tag "Hàng xóm hay gọi" cạnh tên trong menu. Trong `_data/menu.yml`, ở đầu mỗi nhà có dòng `hay_goi:`, thay `id` món ở đó, nhiều nhất 6 món. Năm món ở "Trên bàn nhà này" của trang từng nhà là dòng `tren_ban:` ngay phía trên.
+
+Chọn theo file "HNB Dashboard Doanh Số", tab "Mặt hàng", trong khoảng bốn tuần gần nhất: mỗi loại (cà phê, trà, matcha, cacao, món ăn, bánh) lấy món bán nhiều nhất của nhà đó. Nên xem lại mỗi tháng hoặc khi đổi menu. Repo này ai cũng đọc được, nên chỉ ghi `id` món, đừng ghi số bán hay doanh thu.
 
 ## Duyệt câu tả vị
 
