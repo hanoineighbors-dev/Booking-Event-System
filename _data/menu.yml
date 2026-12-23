@@ -6,8 +6,8 @@
 #
 # Mỗi nhà:   nha: id trong locations.yml · hinh: hình vẽ cuối từng cột và ở mặt gấp của tờ gấp (assets/menu/*.png)
 #            tren_ban: 5 id món, hiện ở "Trên bàn nhà này" của trang từng nhà, theo thứ tự ở đây.
-#            hay_goi: tối đa 6 id món, hiện tag "Hàng xóm hay gọi" cạnh món trong menu.
-#                     Lấy món bán nhiều nhất của mỗi loại (cà phê, trà, matcha, cacao, món ăn, bánh) theo file HNB Dashboard Doanh Số. File này công khai, ĐỪNG ghi số bán vào đây.
+#            hay_goi: tối đa 7 id món, hiện tag "Hàng xóm hay gọi" cạnh món trong menu.
+#                     Lấy món bán nhiều nhất của mỗi loại (cà phê, trà, matcha, chocolate, món ăn, bánh) theo file HNB Dashboard Doanh Số. File này công khai, ĐỪNG ghi số bán vào đây.
 # Mỗi nhóm:  in: tên nhóm trên tờ gấp · ten: tên nhóm trong danh sách · mat: cột trên tờ gấp (a, b, c; bỏ trống = không in trên tờ gấp)
 #            ghi_chu: dòng nhỏ dưới tên nhóm (chỉ hiện trong danh sách)
 #            loai: nhãn cho bộ lọc, dùng chung cho cả nhóm. Các nhãn: ca-phe, tra, matcha, co-con, khong-con, mon-an, banh-ngot, khong-caffeine, khong-sua
@@ -17,15 +17,16 @@
 #            loai: ghi đè nhãn của nhóm, khi món khác loại với cả nhóm
 #            an: true        tạm ẩn món khỏi mọi nơi. Khách đã lưu món này sẽ thấy "tạm không còn trong menu".
 #            nong_da: true   món có cả nóng và đá
+#            chi_nong: true  món chỉ có nóng
 #            phu: tên tiếng Việt · anh: ảnh trong assets/menu/mon/ · nhan: nhãn nhỏ · them: món gọi thêm
 #            chi_to_gap: true (ở nhóm)   nhóm chỉ in trên tờ gấp, vì các món đã nằm trong nhóm khác của danh sách.
 #                                        Đổi giá món trong nhóm này thì sửa ở cả hai chỗ.
 
 - id: tt
   nha: warm-hands
-  hinh: { a: om, c: nhay-mua, gap: nam-nghi }
+  hinh: { a: om, gap: nam-nghi }
   tren_ban: [hoang-hon, matcha-com-rang, do-do-cung-tam-mam-xoi, em-em, sung-bo-thit-pho-mai]
-  hay_goi: [hong-hao-cung-xoai-dao, matcha-cha-cha, coldbrew-buoi-hong, khoai-tay-chien, cheese-chanh]
+  hay_goi: [hong-hao-cung-xoai-dao, matcha-cha-cha, choco-grandpa, coldbrew-buoi-hong, khoai-tay-chien, cheese-chanh]
   nhom:
     - in: "Coffee Special"
       ten: "Cà phê"
@@ -81,6 +82,24 @@
         loai: [tra, khong-con]
         gia: 75
         ta: "Hojicha Latte"
+    - in: "Chocolate"
+      ten: "Chocolate"
+      id: chocolate
+      loai: [khong-con]
+      mat: c
+      mon:
+      - ten: "Choco Grandpa"
+        id: choco-grandpa
+        gia: 90
+        ta: "Chocolate, milk, cream"
+        nong_da: true
+      - ten: "Choco Santa"
+        id: choco-santa
+        loai: [co-con]
+        gia: 100
+        ta: "Chocolate, milk, cream, Jim Beam whiskey"
+        chi_nong: true
+        nhan: "Có cồn, dành cho bạn từ 18 tuổi."
     - in: "Tea & Juice"
       ten: "Trà & nước quả"
       id: tra-nuoc-qua
@@ -187,9 +206,9 @@
 - id: nt
   nha: big-hug
   quyen_do_an: true
-  hinh: { a: om, c: nhay-mua, gap: nam-nghi }
+  hinh: { a: om, gap: nam-nghi }
   tren_ban: [hanoi-neighbors-burger, hanoi-bittersweet, midnight-tide-pasta, com-brulee, ca-phe-trung]
-  hay_goi: [midnight-tide-pasta, mala-french-fries, cheese-chanh, matcha-cha-cha, thanh-thanh-cung-o-mai, coldbrew-buoi-hong]
+  hay_goi: [midnight-tide-pasta, mala-french-fries, cheese-chanh, matcha-cha-cha, choco-grandpa, thanh-thanh-cung-o-mai, coldbrew-buoi-hong]
   nhom:
     - in: "Brunch"
       ten: "Salad & brunch"
@@ -412,6 +431,24 @@
         loai: [tra, khong-con]
         gia: 75
         ta: "Hojicha Latte"
+    - in: "Chocolate"
+      ten: "Chocolate"
+      id: chocolate
+      loai: [khong-con]
+      mat: c
+      mon:
+      - ten: "Choco Grandpa"
+        id: choco-grandpa
+        gia: 90
+        ta: "Chocolate, milk, cream"
+        nong_da: true
+      - ten: "Choco Santa"
+        id: choco-santa
+        loai: [co-con]
+        gia: 100
+        ta: "Chocolate, milk, cream, Jim Beam whiskey"
+        chi_nong: true
+        nhan: "Có cồn, dành cho bạn từ 18 tuổi."
     - in: "Tea & Juice"
       ten: "Trà & nước quả"
       id: tra-nuoc-qua
@@ -513,9 +550,9 @@
 
 - id: hc
   nha: sincerely
-  hinh: { c: om, gap: nhay-mua }
+  hinh: { gap: nhay-mua }
   tren_ban: [phe-phin-de-dua, coldbrew-khe-vai, chua-thom-cung-khe-coc, dai-ngan, cheese-dau-tam]
-  hay_goi: [mo-mang-cung-dao-tuoi, matcha-dua-deo-deo, coldbrew-buoi-hong, bazan, cheese-chanh, cay-gay-nong-bong]
+  hay_goi: [mo-mang-cung-dao-tuoi, matcha-dua-deo-deo, coldbrew-buoi-hong, choco-grandpa, cheese-chanh, cay-gay-nong-bong]
   nhom:
     - in: "Phê Phin"
       ten: "Phê phin"
@@ -557,13 +594,31 @@
       ten: "Theo mùa"
       id: theo-mua
       loai: [khong-con]
-      mat: a
+      mat: c
       mon:
       - ten: "Đại Ngàn"
         id: dai-ngan
         loai: [khong-con, khong-caffeine]
         gia: 85
         ta: "Pear, Pineapple, Lemon, Ginger, Rocket, Kale, Coconut Water"
+    - in: "Chocolate"
+      ten: "Chocolate"
+      id: chocolate
+      loai: [khong-con]
+      mat: a
+      mon:
+      - ten: "Choco Grandpa"
+        id: choco-grandpa
+        gia: 90
+        ta: "Chocolate, milk, cream"
+        nong_da: true
+      - ten: "Choco Santa"
+        id: choco-santa
+        loai: [co-con]
+        gia: 100
+        ta: "Chocolate, milk, cream, Jim Beam whiskey"
+        chi_nong: true
+        nhan: "Có cồn, dành cho bạn từ 18 tuổi."
     - in: "Cacao Origin"
       ten: "Cacao"
       id: cacao
@@ -623,11 +678,13 @@
         id: matcha-hanh-nhan
         gia: 75
         ta: "Fuji Matcha, Almond, Milk"
+        nong_da: true
       - ten: "Trà Rang Chuối Nướng"
         id: tra-rang-chuoi-nuong
         loai: [tra, khong-con]
         gia: 75
         ta: "Houjicha, Banana Puree, Milk"
+        nong_da: true
       - ten: "Trà Rang Sữa CaCao"
         id: tra-rang-sua-cacao
         loai: [tra, khong-con]
@@ -638,6 +695,7 @@
         loai: [tra, khong-con]
         gia: 70
         ta: "Houjicha, Milk"
+        nong_da: true
     - in: "Heartwarming"
       ten: "Ấm chén"
       id: am-chen

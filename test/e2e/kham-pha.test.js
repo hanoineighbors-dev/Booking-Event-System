@@ -110,7 +110,7 @@ const phan = (n, ten, f) => PHAN && PHAN !== String(n) ? 0 : run(ten, f);
 
     // 13: mạng chậm
     p = await M.page({ mobile: true, now: NOW, consent: 'no' }); const cdp = await p.context().newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 }); await p.route(/\.(js|webp|jpg|woff2)$/, async r => { await new Promise(z => setTimeout(z, 1200)); await r.fallback(); });
-    await p.goto(O + '/houses/big-hug/', { waitUntil: 'commit' }); await p.waitForSelector('.n-dau h1'); ok(await p.locator('.n-dau .btn.gold').isVisible(), '13 JS, ảnh chưa về: tên nhà, nút đã dùng được'); await p.goto(O + '/menu/#nt', { waitUntil: 'commit' }); await p.waitForSelector('.house .mi'); await p.waitForFunction(() => document.querySelector('.tab[aria-selected=true]').dataset.h === 'nt', null, { timeout: 15000 }); ok(true, '13 menu đúng nhà khi JS về muộn');
+    await p.goto(O + '/houses/big-hug/', { waitUntil: 'commit' }); await p.waitForSelector('.n-dau h1'); ok(await p.locator('.n-dau .btn.gold').isVisible(), '13 JS, ảnh chưa về: tên nhà, nút đã dùng được'); await p.goto(O + '/menu/#nt', { waitUntil: 'commit' }); await p.waitForSelector('.house.on .mi'); await p.waitForFunction(() => document.querySelector('.tab[aria-selected=true]').dataset.h === 'nt', null, { timeout: 15000 }); ok(true, '13 menu đúng nhà khi JS về muộn');
     ok.eq(S.errors, [], '14 không có lỗi console'); ok.eq(S.missing, [], '14 không thiếu file nào');
   });
 })();

@@ -50,6 +50,7 @@ vi:
   chon_nha: Chọn nhà
   nhom_mon: Nhóm món
   nong_da: Có nóng và đá
+  chi_nong: Chỉ có nóng
   o_nha: Ở nhà mình
   noi_quy:
     - Nhà chào đón thú cưng
@@ -267,6 +268,7 @@ en:
   chon_nha: Choose a house
   nhom_mon: Sections
   nong_da: Hot or iced
+  chi_nong: Hot only
   o_nha: House rules
   noi_quy:
     - Pets are welcome
@@ -398,6 +400,7 @@ en:
     Cold brew: Cold brew
     Theo mùa: Seasonal
     Cacao: Cacao
+    Chocolate: Chocolate
     Trà cold brew: Cold brew tea
     Matcha & houjicha: Matcha & houjicha
     Ấm chén: Teapot wine

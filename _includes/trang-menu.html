@@ -69,7 +69,7 @@
           {%- if m.phu and lang == "vi" %}<span class="phu">{{ m.phu | escape }}</span>{% endif %}
           {%- if mon_vi and m.phu == nil %}<span class="vi-giac">{{ mon_vi }}</span>{% endif %}
           {%- if m.ta %}<span class="ta">{{ m.ta | escape }}</span>{% endif %}
-          {%- if m.nong_da %}<span class="nd">{{ L.nong_da }}</span>{% endif %}
+          {%- if m.nong_da %}<span class="nd">{{ L.nong_da }}</span>{% elsif m.chi_nong %}<span class="nd">{{ L.chi_nong }}</span>{% endif %}
           {%- if m.them %}<span class="them">{% if L.dich %}{{ L.dich[m.them] | escape }}{% else %}{{ m.them | escape }}{% endif %}</span>{% endif %}
           {%- if m.nhan %}<span class="nhan">{% if L.dich %}{{ L.dich[m.nhan] | escape }}{% else %}{{ m.nhan | escape }}{% endif %}</span>{% endif %}</div></li>
         {%- endunless %}{% endfor %}
@@ -108,7 +108,7 @@
         <div class="face front {% if c == 'c' %}teal plain{% else %}cream{% endif %}">
           {%- for g in h.nhom %}{% if g.mat == c %}
           <section class="sec"><h3>{{ g.in | escape }}</h3><ul>
-            {%- for m in g.mon %}{% unless m.an %}<li><b>{{ m.ten | escape }}{% if h.hay_goi contains m.id %}&ensp;<em class="goi">{{ L.mn.hay_goi }}</em>{% endif %}</b>{% if m.nong_da %}<span class="hc" title="Có nóng và đá" aria-label="có nóng và đá">❄︎ ♨︎</span>{% endif %}<i>{{ m.gia }}K</i><span>{{ m.ta | escape }}</span></li>{% endunless %}{% endfor -%}
+            {%- for m in g.mon %}{% unless m.an %}<li><b>{{ m.ten | escape }}{% if h.hay_goi contains m.id %}&ensp;<em class="goi">{{ L.mn.hay_goi }}</em>{% endif %}</b>{% if m.nong_da %}<span class="hc" title="Có nóng và đá" aria-label="có nóng và đá">❄︎ ♨︎</span>{% elsif m.chi_nong %}<span class="hc" title="Chỉ có nóng" aria-label="chỉ có nóng">♨︎</span>{% endif %}<i>{{ m.gia }}K</i><span>{{ m.ta | escape }}</span></li>{% endunless %}{% endfor -%}
           </ul></section>
           {%- endif %}{% endfor %}
           {%- if h.hinh[c] %}<img class="art bottom" src="/assets/menu/{{ h.hinh[c] }}.png" alt="" aria-hidden="true" loading="lazy">{% endif %}
