@@ -12,6 +12,7 @@
    Quy tắc nằm ở HNB.eventState (dat-ve.js), ngày giờ và link backend ở _data/events.yml.
 
    <div data-ev-list="upcoming" data-on-past="move|hide">  hide: bỏ thẻ đã qua (trang chủ) · move: chuyển xuống danh sách đã diễn ra
+   thẻ có data-cho-lich (trang từng nhà): ẩn tới khi đọc được lịch thật và còn buổi sắp tới
    <div data-ev-list="past"> · <p data-ev-empty> hiện khi không còn sự kiện nào · <section data-ev-section> ẩn khi trống
    ===================================================================== */
 (function () {
@@ -68,6 +69,7 @@
     if (live.sessions) {
       var when = role(card, "when"), today = HNB.hanoiDate();
       var next = live.sessions.filter(function (s) { return s.iso >= today; }).sort(function (x, y) { return x.iso < y.iso ? -1 : 1; });
+      if (card.hasAttribute("data-cho-lich")) card.hidden = !next.length;
       if (!next.length) return set(when, T.none);
       var p = next[0].iso.split("-").map(Number);
       set(when, T.next + T.dow[new Date(p[0], p[1] - 1, p[2]).getDay()] + " " + p[2] + "/" + p[1] + "/" + p[0] + (next.length > 1 ? T.more.replace("{n}", next.length) : ""));
@@ -82,7 +84,7 @@
       });
       var empty = list.parentNode.querySelector("[data-ev-empty]"); if (empty) empty.hidden = !!list.querySelector(".ev");
     });
-    document.querySelectorAll("[data-ev-section]").forEach(function (s) { s.hidden = !s.querySelector(".ev"); });
+    document.querySelectorAll("[data-ev-section]").forEach(function (s) { s.hidden = !s.querySelector(".ev:not([hidden])"); });
   }
   var cards = [].slice.call(document.querySelectorAll(".ev"));
   function tick() { cards.forEach(function (c) { if (document.contains(c)) paint(c); }); move(); }
@@ -93,7 +95,7 @@
   var need = cards.filter(function (c) { return c.dataset.api && !c.classList.contains("is-past"); });
   if ("IntersectionObserver" in window) {
     var io = new IntersectionObserver(function (l) { l.forEach(function (x) { if (x.isIntersecting) { io.unobserve(x.target); ask(x.target); } }); }, { rootMargin: "300px" });
-    need.forEach(function (c) { io.observe(c); });
+    need.forEach(function (c) { if (c.hidden) addEventListener("load", function () { ask(c); }); else io.observe(c); }); // thẻ đang ẩn thì không bao giờ "vào màn hình"
   } else need.forEach(ask);
 
   /* ---------- "Báo mình": nhớ khách hỏi về sự kiện nào ---------- */

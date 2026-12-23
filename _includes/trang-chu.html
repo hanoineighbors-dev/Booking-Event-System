@@ -31,7 +31,11 @@
   <span id="co-so"></span><span id="ghe-choi"></span>
   <h2 class="h2" id="h-nha">{{ L.ba_nha }}</h2>
   {% include chon-dip.html %}
-  <p class="nha-quen" data-nha-quen hidden></p>
+  <p class="nha-quen" data-nha-quen hidden>
+    {%- for loc in site.data.locations %}{% assign lt = L.nho.loi_tat | replace: "{nha}", loc.short %}
+    <span data-ma="{{ loc.ma }}" hidden><a href="{{ L.goc | append: '/houses/' | append: loc.id | append: '/' | relative_url }}">{{ lt }}</a> <a href="{{ L.goc | append: loc.menu | relative_url }}">{{ L.xem_menu }}</a></span>
+    {%- endfor %}
+  </p>
   <div class="house-list">
     {%- for loc in site.data.locations %}{% assign t = loc %}{% if lang == "en" %}{% assign t = loc.en %}{% endif %}
     <article class="house" data-nha="{{ loc.id }}">

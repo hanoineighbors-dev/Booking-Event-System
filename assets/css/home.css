@@ -43,7 +43,6 @@
 .dip-muc label>span{position:relative;padding:8px 14px 8px 0;transition:color .2s,padding .3s}
 .dip-muc label:hover>span{color:var(--terracotta)}
 .dip-muc svg{position:absolute;inset:-1px -4px -1px 0;width:calc(100% + 4px);height:calc(100% + 2px);fill:none;stroke:var(--terracotta);stroke-width:2;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;opacity:0;overflow:visible;pointer-events:none}
-.dip-muc path{vector-effect:non-scaling-stroke}
 .dip-muc input:checked~span{padding-left:16px}
 .dip-muc input:checked~span svg{opacity:1;stroke-dashoffset:0;transition:stroke-dashoffset .6s ease}
 .dip-muc label:has(:focus-visible){outline:3px solid var(--gold);outline-offset:-3px}

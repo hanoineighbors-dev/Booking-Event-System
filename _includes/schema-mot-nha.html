@@ -1,0 +1,25 @@
+{%- comment %} Dữ liệu cho Google của một căn nhà (`loc`). Chỉ lấy điều đã xác nhận trong locations.yml: không có điểm đánh giá, không có toạ độ. {% endcomment %}
+  {
+    "@context": "https://schema.org",
+    "@type": "CafeOrCoffeeShop",
+    "@id": {{ '/houses/' | append: loc.id | append: '/#nha' | absolute_url | jsonify }},
+    "name": {{ loc.name | jsonify }},
+    "url": {{ L.goc | append: '/houses/' | append: loc.id | append: '/' | absolute_url | jsonify }},
+    "image": [{{ loc.photo | absolute_url | jsonify }}, {{ '/assets/home/nha/' | append: loc.anh_bia | append: '.webp' | absolute_url | jsonify }}],
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": {% if loc.floor %}{{ loc.floor | append: ", " | append: loc.street | jsonify }}{% else %}{{ loc.street | jsonify }}{% endif %},
+      "addressLocality": "Hà Nội",
+      "addressCountry": "VN"
+    },
+    "telephone": {{ loc.phone | remove: " " | slice: 1, 20 | prepend: "+84" | jsonify }},
+    "openingHoursSpecification": {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+      "opens": "{% if loc.mo_cua.size == 4 %}0{% endif %}{{ loc.mo_cua }}",
+      "closes": "{% if loc.dong_cua.size == 4 %}0{% endif %}{{ loc.dong_cua }}"
+    },
+    "menu": {{ L.goc | append: loc.menu | absolute_url | jsonify }},
+    "hasMap": {{ loc.map | jsonify }},
+    "parentOrganization": { "@type": "Organization", "name": "Hanoi Neighbors", "url": {{ site.url | append: "/" | jsonify }} }
+  }

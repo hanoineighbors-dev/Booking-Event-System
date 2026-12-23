@@ -1,6 +1,7 @@
 {%- comment -%}
   Thẻ một sự kiện. Dùng:
   {% include event-card.html event=e past=false variant="row" h=2 %}
+  cho_lich=true: sự kiện đặt theo buổi (kind: series) nằm ẩn tới khi đọc được là còn buổi sắp tới (trang từng nhà)
   variant: "row" (trang /events/, ảnh trái chữ phải) hoặc "tile" (trang chủ, ảnh trên).
   su-kien.js đọc các data-* để đổi nhãn và nút theo giờ thật, số chỗ thật.
 {%- endcomment -%}
@@ -10,7 +11,7 @@
 {%- assign variant = include.variant | default: "row" -%}
 {%- assign h = include.h | default: 3 -%}
 {%- capture link %}{{ e.url | relative_url }}{% if lang == "en" and e.song_ngu %}?lang=en{% endif %}{% endcapture -%}
-<article class="ev ev--{{ variant }}{% if include.past %} is-past{% endif %}" data-slug="{{ e.slug }}" data-url="{{ link }}" data-tag="{{ t.tag | escape }}" data-cta="{{ t.cta | escape }}"
+<article class="ev ev--{{ variant }}{% if include.past %} is-past{% endif %}"{% if include.cho_lich and e.kind == 'series' %} hidden data-cho-lich{% endif %} data-slug="{{ e.slug }}" data-url="{{ link }}" data-tag="{{ t.tag | escape }}" data-cta="{{ t.cta | escape }}"
    {%- if e.end %} data-ends="{{ e.end | date_to_xmlschema }}"{% endif %}
    {%- if e.open %} data-opens="{{ e.open | date_to_xmlschema }}"{% endif %}
    {%- if e.close %} data-closes="{{ e.close | date_to_xmlschema }}"{% endif %}

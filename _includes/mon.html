@@ -1,0 +1,11 @@
+{%- comment -%}
+  Tìm một món theo id. Dùng: {% include mon.html menu=hm id="hoang-hon" %}, rồi đọc:
+    mon       món trong menu.yml (nil nếu không có hoặc đang `an: true`)
+    mon_vi    câu tả vị theo thứ tiếng của trang (nil nếu chưa có, hoặc chưa duyệt mà hien_ban_nhap: false)
+{%- endcomment -%}
+{%- assign mon = nil -%}{%- assign mon_vi = nil -%}
+{%- for g_ in include.menu.nhom %}{% unless g_.chi_to_gap %}{% for m_ in g_.mon %}{% if m_.id == include.id and m_.an != true %}{% assign mon = m_ %}{% endif %}{% endfor %}{% endunless %}{% endfor -%}
+{%- if mon -%}
+  {%- assign tn_ = site.data.ghi_chu_mon.mon[include.id] -%}
+  {%- if tn_ %}{% if tn_.duyet or site.data.ghi_chu_mon.hien_ban_nhap %}{% assign mon_vi = tn_[lang] %}{% endif %}{% endif -%}
+{%- endif -%}

@@ -1,0 +1,38 @@
+{%- comment %}
+  "Rủ một người bạn" ở trang từng nhà. Tấm bưu thiếp vẽ ngay trên máy của khách (thiep.js), không gửi gì về máy chủ.
+{% endcomment -%}
+{%- assign R = L.ru -%}
+<section class="n-ru" aria-labelledby="h-ru">
+  <div class="wrap">
+    <div class="n-ru-mau" aria-hidden="true"><img src="{{ '/assets/home/nha/' | append: loc.anh_bia | append: '.webp' | relative_url }}" alt="" width="800" height="1000" loading="lazy"><p>{{ R.tren_thiep.mac_dinh }}</p><img class="n-ru-tem" src="{{ '/assets/thu/tem-' | append: loc.id | append: '.webp' | relative_url }}" alt="" width="240" height="300" loading="lazy"></div>
+    <div>
+      <h2 class="h2" id="h-ru">{{ R.h }}</h2>
+      <p class="n-ru-p">{{ R.p }}</p>
+      <button class="btn dark" type="button" data-thiep-mo>{{ R.nut }}</button>
+    </div>
+  </div>
+</section>
+<dialog class="thiep" data-thiep aria-labelledby="h-thiep"
+  data-ten="{{ loc.short }}" data-ma="{{ loc.id }}" data-dc="{% if loc.floor %}{{ t.floor }}, {% endif %}{{ loc.street }}, {% if lang == 'en' %}Hanoi{% else %}Hà Nội{% endif %}"
+  data-link="{{ page.url | absolute_url }}" data-anh="{{ '/assets/home/nha/' | append: loc.anh_bia | append: '.webp' | relative_url }}" data-tem="{{ '/assets/thu/tem-' | append: loc.id | append: '.webp' | relative_url }}">
+  <form class="thiep-in" autocomplete="off">
+    <canvas width="1080" height="1350" role="img" aria-label="{{ R.xem_truoc }}, {{ loc.short }}"></canvas>
+    <div class="thiep-chu">
+      <h2 id="h-thiep" tabindex="-1" autofocus>{{ R.h }}</h2>
+      <p class="thiep-o"><label for="thLoi">{{ R.loi }} <small>{{ R.khong_bat_buoc }}</small></label><textarea id="thLoi" rows="2" maxlength="120" placeholder="{{ R.loi_goi_y }}"></textarea></p>
+      <p class="thiep-o thiep-nua"><label for="thNgay">{{ R.ngay }} <small>{{ R.khong_bat_buoc }}</small></label><input id="thNgay" type="date"></p>
+      <p class="thiep-o thiep-nua"><label for="thGio">{{ R.gio }} <small>{{ R.khong_bat_buoc }}</small></label><input id="thGio" type="time" step="900"></p>
+      <p class="thiep-ghi">{{ R.ghi_chu }}</p>
+      <div class="thiep-nut">
+        <button class="btn primary" type="submit" data-gui>{{ R.gui }}</button>
+        <button class="btn line" type="button" data-chep>{{ R.chep }}</button>
+        <a class="btn line" data-tai download="hanoi-neighbors-{{ loc.id }}.jpg" href="#">{{ R.tai }}</a>
+      </div>
+      <p class="thiep-bao" role="status" data-bao></p>
+      <textarea class="thiep-tay" readonly rows="4" hidden data-tay aria-label="{{ R.chep_tay }}"></textarea>
+      <p class="thiep-rieng">{{ R.rieng }}</p>
+    </div>
+    <button class="hop-dong" type="button" data-dong>{{ R.dong }}</button>
+  </form>
+  <script type="application/json" data-chu>{{ R | jsonify }}</script>
+</dialog>
