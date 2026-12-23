@@ -46,7 +46,7 @@
     try { var c = JSON.parse(sessionStorage.getItem(K)); if (c && Date.now() - c.at < 12e4) return Promise.resolve(c.v); } catch (e) { }
     return HNB.fetchJson(url + (src ? "?action=getAll" : "?action=stats"), {}, 20000).then(function (r) {
       if (!r || r.ok === false) throw new Error("stats");
-      var v = src ? { sessions: src(r) } : { online: r.online, left: r.seats && r.seats.left, cap: r.seats && r.seats.cap };
+      var v = src ? { sessions: src(r) } : { online: r.online === false ? false : null, closes: r.closesAt, left: r.seats && r.seats.left, cap: r.seats && r.seats.cap };
       try { sessionStorage.setItem(K, JSON.stringify({ at: Date.now(), v: v })); } catch (e) { }
       return v;
     });
@@ -56,7 +56,7 @@
   function notifyUrl(slug) { return (EN ? "/en" : "") + "/events/?quan-tam=" + encodeURIComponent(slug) + "#bao-minh"; }
 
   function paint(card) {
-    var d = card.dataset, live = card.live || {}, st = HNB.eventState({ open: d.opens, close: d.closes, end: d.ends }, live);
+    var d = card.dataset, live = card.live || {}, st = HNB.eventState({ open: d.opens, close: live.closes || d.closes, end: d.ends }, live); // giờ đóng bán: Sheet trước, events.yml sau
     if (d.live && !card.live && st === "open") return; // đặt theo buổi mà chưa có lịch thật: giữ chữ có sẵn, không đoán
     if (card.classList.contains("is-past")) st = "past";
     d.state = st;
