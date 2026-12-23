@@ -18,7 +18,7 @@
 var TYPES = ['ve', 'nhom4', 'nhom6'];
 var ST = { WAIT: 'Chờ chuyển khoản', SENT: 'Khách báo đã chuyển', OK: 'Đã xác nhận', CANCEL: 'Đã huỷ', DOOR: 'Bán tại cửa' };
 var TK = { WAIT: 'Chờ', OK: 'Hợp lệ', USED: 'Đã dùng', CANCEL: 'Huỷ' };
-var ORDER_COLS = ['Mã đơn', 'Thời gian', 'Họ tên', 'Điện thoại', 'Email', 'Lời nhắn', 'Vé lẻ', 'Nhóm 4', 'Nhóm 6', 'Tổng tiền', 'Trạng thái', 'Giữ chỗ tới', 'Khách báo chuyển lúc', 'Xác nhận lúc', 'Ghi chú nội bộ', 'Gửi lại email (gõ x)', 'MoMo', 'MoMo mã giao dịch (hệ thống)'];
+var ORDER_COLS = ['Mã đơn', 'Thời gian', 'Họ tên', 'Điện thoại', 'Email', 'Lời nhắn', 'Vé lẻ', 'Nhóm 4', 'Nhóm 6', 'Tổng tiền', 'Trạng thái', 'Giữ chỗ tới', 'Khách báo chuyển lúc', 'Xác nhận lúc', 'Ghi chú nội bộ', 'Gửi lại email (gõ x)', 'MoMo', 'MoMo mã giao dịch (hệ thống)', 'Ngôn ngữ'];
 var TICKET_COLS = ['Mã vé', 'Mã đơn', 'Loại', 'Nhãn', 'Tên', 'Trạng thái', 'Token', 'Check-in lúc', 'Người check-in', 'Quà nhà mời'];
 var DEFAULT_CFG = [
   ['GIA', 350000, 'Giá một vé online (đồng)'],
@@ -57,7 +57,9 @@ var DEFAULT_CFG = [
   ['LINK_TRANG', 'https://hanoineighbors.com/events/countdown2027/', 'Địa chỉ trang đặt vé (để tạo link vé trong email)'],
   ['TEN_SU_KIEN', 'Countdown Party 2027 · A Hug Through The Year', ''],
   ['KHI_NAO', 'Thứ Năm 31.12.2026 · Mở cửa 20:30', ''],
-  ['O_DAU', 'Sincerely, Hanoi Neighbors · Tầng 6, 131 Hoàng Cầu, Hà Nội', '']
+  ['O_DAU', 'Sincerely, Hanoi Neighbors · Tầng 6, 131 Hoàng Cầu, Hà Nội', ''],
+  ['KHI_NAO_EN', 'Thursday, 31 Dec 2026 · Doors 8:30 pm', 'Dùng trong email vé tiếng Anh'],
+  ['O_DAU_EN', 'Sincerely, Hanoi Neighbors · 6th floor, 131 Hoàng Cầu, Hanoi', 'Dùng trong email vé tiếng Anh']
 ];
 
 /* ───────────── menu & cài đặt ───────────── */
@@ -129,11 +131,13 @@ function cfg_() {
     bank: { name: String(m.NGAN_HANG || ''), bin: String(m.BIN || ''), account: String(m.SO_TK || ''), holder: String(m.CHU_TK || '') },
     momo: /^(bật|bat|on|có|co|yes)$/i.test(String(m.MOMO || '').trim()), momoTest: String(m.MOMO_MA_THU || '').trim(),
     pin: String(m.PIN || '').trim(), adminPin: String(m.PIN_QUAN_LY || '').trim(), notify: String(m.EMAIL_BAO || '').trim(),
-    page: String(m.LINK_TRANG || ''), event: { name: m.TEN_SU_KIEN, when: m.KHI_NAO, where: m.O_DAU }
+    page: String(m.LINK_TRANG || ''), event: { name: m.TEN_SU_KIEN, when: m.KHI_NAO, where: m.O_DAU }, eventEn: { when: m.KHI_NAO_EN || dflt_('KHI_NAO_EN'), where: m.O_DAU_EN || dflt_('O_DAU_EN') }
   };
   cache.put('cfg', JSON.stringify(c), 60);
   return c;
 }
+
+function dflt_(k) { return DEFAULT_CFG.filter(function (r) { return r[0] === k; })[0][1]; } // Sheet cũ chưa có khoá này
 
 /* ───────────── web app ───────────── */
 function doGet(e) { return out_(route_(e.parameter || {})); }
@@ -157,6 +161,8 @@ function route_(p) {
       case 'paid': return withLock_(function () { return paid_(p); });
       case 'status': return status_(p);
       case 'ticket': return ticket_(p);
+      case 'lookup': return lookup_(p);
+      case 'myorders': return myOrders_(p);
       case 'staff': return staff_(p);
       case 'momo': return withLock_(function () { return momoCreate_(p); });
       case 'momoCheck': return withLock_(function () { return momoCheck_(p); });
@@ -164,13 +170,13 @@ function route_(p) {
     return { ok: false, error: 'Không rõ yêu cầu' };
   } catch (err) {
     console.error(err);
-    return { ok: false, error: 'Hệ thống đang bận, bạn thử lại sau ít phút nhé.' };
+    return { ok: false, code: 'SYS', error: 'Hệ thống đang bận, bạn thử lại sau ít phút nhé.' };
   }
 }
 function withLock_(fn) {
   var l = LockService.getScriptLock();
-  if (!l.tryLock(20000)) return { ok: false, error: 'Đang đông người đặt, bạn thử lại sau vài giây nhé.' };
-  try { return fn(); } finally { l.releaseLock(); }
+  if (!l.tryLock(20000)) return { ok: false, code: 'BUSY', error: 'Đang đông người đặt, bạn thử lại sau vài giây nhé.' };
+  try { return fn(); } finally { SpreadsheetApp.flush(); l.releaseLock(); } // ghi xong xuống Sheet rồi mới nhường khoá, để đơn sau đếm đúng số chỗ
 }
 
 /* ───────────── dữ liệu ───────────── */
@@ -179,7 +185,7 @@ function orders_() {
   for (var i = 1; i < v.length; i++) {
     var r = v[i]; if (!r[0]) continue;
     list.push({ row: i + 1, id: String(r[0]), at: r[1], name: r[2], phone: String(r[3]), email: r[4], note: r[5], items: { ve: +r[6] || 0, nhom4: +r[7] || 0, nhom6: +r[8] || 0 },
-      total: +r[9] || 0, status: r[10], hold: r[11] ? new Date(r[11]).getTime() : 0, momo: String(r[16] || ''), tries: String(r[17] || '') });
+      total: +r[9] || 0, status: r[10], hold: r[11] ? new Date(r[11]).getTime() : 0, momo: String(r[16] || ''), tries: String(r[17] || ''), lang: r[18] === 'en' ? 'en' : 'vi' });
   }
   return list;
 }
@@ -221,28 +227,30 @@ function info_(p) {
   var c = cfg_();
   var list = orders_();
   return { ok: true, tickets: stats_(c, list), seats: pool_(c, list), online: Date.now() < c.close, closesAt: new Date(c.close).toISOString(), maxPerOrder: maxes_(c), holdHours: c.hold, bank: c.bank,
-    momo: momoOpen_(c, p && p.momotest) ? { sandbox: momoKeys_().sandbox } : null, serverTime: new Date().toISOString() };
+    momo: momoOpen_(c, p && p.momotest) ? { sandbox: momoKeys_().sandbox } : null, lookup: true, serverTime: new Date().toISOString() };
 }
 
-function create_(p) {
-  var c = cfg_(), b = p.buyer || {};
+function create_(p) { return idem_(p, JSON.stringify([p.items, p.buyer]), function () { return make_(p); }); }
+function make_(p) {
+  var c = cfg_(), b = p.buyer || {}, en = p.lang === 'en';
   if (Date.now() >= c.close) return { ok: false, code: 'CLOSED', error: 'Cổng đặt vé online đã đóng. Hẹn bạn ở cửa nhé.' };
   var items = clean_(c, p.items);
-  if (!items) return { ok: false, error: 'Bạn chọn ít nhất một vé giúp chúng mình.' };
-  var name = String(b.name || '').trim().slice(0, 80), phone = String(b.phone || '').replace(/[^\d+]/g, '').slice(0, 15), email = String(b.email || '').trim().slice(0, 120);
-  if (name.length < 2 || phone.length < 9 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return { ok: false, error: 'Thông tin người đặt chưa đủ.' };
+  if (!items) return { ok: false, code: 'EMPTY', error: 'Bạn chọn ít nhất một vé giúp chúng mình.' };
+  var name = String(b.name || '').trim().slice(0, 80), phone = String(b.phone || '').replace(/[^\d+]/g, '').slice(0, 16), email = String(b.email || '').trim().slice(0, 120);
+  if (name.length < 2 || phone.length < 9 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return { ok: false, code: 'INPUT', error: 'Thông tin người đặt chưa đủ.' };
   var list = orders_(), pl = pool_(c, list);
   if (seatsOf_(c, items) > pl.left) return { ok: false, code: 'FULL', tickets: stats_(c, list), seats: pl, error: 'Nhà chỉ còn ' + pl.left + ' chỗ. Bạn chỉnh lại số lượng giúp nhé.' };
   var ids = {}; list.forEach(function (o) { ids[o.id] = 1; });
   var id; do { id = rid_(); } while (ids[id]);
   var now = new Date(), hold = new Date(Math.min(now.getTime() + c.hold * 36e5, c.close + 3 * 36e5)), amount = total_(c, items);
-  sheet_('Đơn').appendRow([id, now, safe_(name), "'" + phone, safe_(email), safe_(String(b.note || '').slice(0, 300)), items.ve, items.nhom4, items.nhom6, amount, ST.WAIT, hold, '', '', '']);
+  sheet_('Đơn').appendRow([id, now, safe_(name), "'" + phone, safe_(email), safe_(String(b.note || '').slice(0, 300)), items.ve, items.nhom4, items.nhom6, amount, ST.WAIT, hold, '', '', '', '', '', '', en ? 'en' : '']);
+  if (en) { var hd = sheet_('Đơn').getRange(1, 19); if (!hd.getValue()) hd.setValue('Ngôn ngữ'); } // Sheet cũ chưa có tiêu đề cột này
   return { ok: true, orderId: id, amount: amount, transferNote: id.replace('-', ''), holdUntil: hold.toISOString(), items: items, bank: c.bank };
 }
 
 function paid_(p) {
   var o = findOrder_(p.orderId);
-  if (!o) return { ok: false, error: 'Không tìm thấy đơn' };
+  if (!o) return { ok: false, code: 'NOT_FOUND', error: 'Không tìm thấy đơn' };
   if (oStatus_(o) === ST.CANCEL) return { ok: false, code: 'EXPIRED', error: 'Đơn đã quá hạn giữ chỗ.' };
   if (o.status === ST.WAIT) { var sh = sheet_('Đơn'); sh.getRange(o.row, 11).setValue(ST.SENT); sh.getRange(o.row, 13).setValue(new Date()); notify_(o); }
   return { ok: true, status: o.status === ST.WAIT ? ST.SENT : o.status };
@@ -269,17 +277,66 @@ function notify_(o) {
 
 function status_(p) {
   var o = findOrder_(p.orderId), c = cfg_();
-  if (!o) return { ok: false, error: 'Không tìm thấy đơn' };
-  var r = { ok: true, orderId: o.id, status: oStatus_(o), holdUntil: o.hold ? new Date(o.hold).toISOString() : '', amount: o.total, items: o.items, bank: c.bank };
+  if (!o) return { ok: false, code: 'NOT_FOUND', error: 'Không tìm thấy đơn' };
+  var r = { ok: true, orderId: o.id, status: oStatus_(o), expired: o.status === ST.WAIT && oStatus_(o) === ST.CANCEL, holdUntil: o.hold ? new Date(o.hold).toISOString() : '', amount: o.total, items: o.items, bank: c.bank };
   if (o.status === ST.OK) r.tickets = tickets_().filter(function (k) { return k.order === o.id; }).map(function (k) { return tOut_(k, true); });
   return r;
 }
 
 function ticket_(p) {
   var t = String(p.t || '');
-  if (t.length < 16) return { ok: false, error: 'Không tìm thấy vé' };
+  if (t.length < 16) return { ok: false, code: 'NOT_FOUND', error: 'Không tìm thấy vé' };
   var k = tickets_().filter(function (x) { return x.token === t; })[0];
-  return k ? { ok: true, ticket: tOut_(k, true), event: cfg_().event } : { ok: false, error: 'Không tìm thấy vé' };
+  return k ? { ok: true, ticket: tOut_(k, true), event: cfg_().event } : { ok: false, code: 'NOT_FOUND', error: 'Không tìm thấy vé' };
+}
+
+/* ───────────── tìm lại đơn qua email ─────────────
+ * lookup:   khách nhập email → nếu email đó có đơn thì gửi một link mở đơn (hạn 30 phút) về chính email đó.
+ *           Câu trả lời luôn giống nhau, không cho biết email nào đã đặt vé.
+ * myorders: trang mở từ link gửi mã trong link lên, nhận danh sách đơn của email đó.
+ * Giới hạn: mỗi email 3 lần một giờ, cả hệ thống 40 lần một giờ, và luôn chừa lại hạn mức email trong ngày cho email vé. */
+var FIND = { PER_EMAIL: 3, PER_HOUR: 40, KEEP_MAIL: 30, LIVE: 1800 };
+function email_(v) { return String(v || '').trim().toLowerCase().slice(0, 120); }
+function lookup_(p) {
+  var email = email_(p.email), en = p.lang === 'en', cache = CacheService.getScriptCache();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return { ok: false, code: 'EMAIL', error: 'Email chưa đúng, bạn xem lại giúp nhé.' };
+  var all = 'find_h' + Math.floor(Date.now() / 36e5), n = +cache.get(all) || 0;
+  if (n >= FIND.PER_HOUR || MailApp.getRemainingDailyQuota() <= FIND.KEEP_MAIL) return { ok: false, code: 'BUSY', error: 'Nhà đang nhận nhiều yêu cầu quá, bạn nhắn cho Xóm để được giúp ngay nhé.' };
+  var mine = 'find_' + email, m = +cache.get(mine) || 0;
+  if (m < FIND.PER_EMAIL) {
+    cache.put(all, String(n + 1), 3600); cache.put(mine, String(m + 1), 3600);
+    if (byEmail_(email).length) {
+      var tok = tok_(); cache.put('xem_' + tok, email, FIND.LIVE);
+      try { mailFind_(email, tok, en); } catch (e) { console.error(e); }
+    } else Utilities.sleep(600 + Math.floor(Math.random() * 700)); // trả lời chậm như lúc có gửi email
+  }
+  return { ok: true, sent: true, minutes: FIND.LIVE / 60 };
+}
+function byEmail_(email) { return orders_().filter(function (o) { return o.status !== ST.DOOR && email && email_(o.email) === email; }); }
+function myOrders_(p) {
+  var t = String(p.t || ''), email = /^[a-f0-9]{32}$/i.test(t) ? CacheService.getScriptCache().get('xem_' + t) : null;
+  if (!email) return { ok: false, code: 'LINK', error: 'Link đã hết hạn. Bạn nhập email để nhận link mới nhé.' };
+  return { ok: true, orders: byEmail_(email).sort(function (a, b) { return new Date(b.at) - new Date(a.at); }).slice(0, 20).map(function (o) {
+    return { orderId: o.id, status: oStatus_(o), amount: o.total, holdUntil: o.hold ? new Date(o.hold).toISOString() : '', at: o.at ? new Date(o.at).toISOString() : '', items: o.items };
+  }) };
+}
+function mailFind_(email, tok, en) {
+  var link = cfg_().page.replace(/\/?$/, '/') + '?xem=' + tok + (en ? '&lang=en' : ''), min = FIND.LIVE / 60;
+  var h = en ? ['Hi neighbor,', 'Here is the link to your ' + 'Countdown Party 2027' + ' booking. It works for ' + min + ' minutes.', 'Open my booking', 'Not you? Just ignore this email. Nothing has changed.', 'See you soon,<br>Hanoi Neighbors']
+    : ['Chào bạn,', 'Đây là link mở đơn ' + 'Countdown Party 2027' + ' của bạn. Link dùng được trong ' + min + ' phút.', 'Mở đơn của mình', 'Nếu không phải bạn yêu cầu thì cứ bỏ qua email này, không có gì thay đổi cả.', 'Hẹn gặp bạn,<br>Hanoi Neighbors'];
+  MailApp.sendEmail({ to: email, subject: (en ? 'Your booking · ' : 'Mở lại đơn · ') + 'Countdown Party 2027', name: 'Hanoi Neighbors',
+    htmlBody: '<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;color:#1A1A18;line-height:1.6"><p>' + h[0] + '</p><p>' + h[1] + '</p><p><a href="' + link + '" style="display:inline-block;background:#1A1A18;color:#FAF7F2;padding:14px 22px;text-decoration:none;font-weight:bold">' + h[2] + '</a></p><p style="color:#57524A">' + h[3] + '</p><p>' + h[4] + '</p></div>' });
+}
+
+/* ───────────── chống đơn trùng ─────────────
+ * Trang gửi kèm `key`, mã riêng của một lần đặt. Mạng rớt rồi khách bấm lại thì nhận lại đúng đơn đã tạo. */
+function idem_(p, sig, make) {
+  var k = String(p.key || ''); if (!/^[\w-]{16,64}$/.test(k)) return make();
+  var cache = CacheService.getScriptCache(), old = cache.get('dat_' + k);
+  if (old) { old = JSON.parse(old); if (old.sig === sig) return old.res; }
+  var res = make();
+  if (res.ok) cache.put('dat_' + k, JSON.stringify({ sig: sig, res: res }), 21600);
+  return res;
 }
 
 /* ───────────── phát vé khi xác nhận ───────────── */
@@ -352,20 +409,27 @@ function confirmCore_(row, sendMail) {
   return true;
 }
 function label_(x, units, u, s) { return x.seats > 1 ? x.name + (units > 1 ? ' #' + (u + 1) : '') + ' · khách ' + (s + 1) + '/' + x.seats : x.name; }
+function html_(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+// nhãn vé trong Sheet luôn là tiếng Việt; email tiếng Anh đổi lại cho khách đọc
+function labelEn_(k, x) { var m = /^.*?( #\d+)? · khách (\d+)\/(\d+)$/.exec(k.label); return m ? 'Group of ' + m[3] + (m[1] || '') + ' · guest ' + m[2] + '/' + m[3] : x && x.seats === 1 ? 'Single ticket' : k.label; }
 function mail_(o) {
   if (!o.email) return;
-  var c = cfg_(), list = tickets_().filter(function (k) { return k.order === o.id; });
-  var base = c.page.replace(/\/?$/, '/');
-  var links = list.map(function (k) { return '<li style="margin:6px 0"><a href="' + base + 've.html?t=' + k.token + '" style="color:#B85C38;font-weight:bold">' + k.label + '</a> · ' + k.id + (k.perk ? ' · kèm ' + k.perk + ' nhà mời' : '') + '</li>'; }).join('');
+  var c = cfg_(), en = o.lang === 'en', list = tickets_().filter(function (k) { return k.order === o.id; });
+  var base = c.page.replace(/\/?$/, '/'), ev = (en && c.eventEn) || c.event;
+  var links = list.map(function (k) { return '<li style="margin:6px 0"><a href="' + base + 've.html?t=' + k.token + (en ? '&lang=en' : '') + '" style="color:#B85C38;font-weight:bold">' + html_(en ? labelEn_(k, c.tickets[k.type]) : k.label) + '</a> · ' + k.id + (k.perk ? (en ? ' · with ' + html_(k.perk) + ' on the house' : ' · kèm ' + html_(k.perk) + ' nhà mời') : '') + '</li>'; }).join('');
+  var T = en ? { eye: 'HANOI NEIGHBORS · NEW YEAR\'S EVE', hi: 'Hi ' + html_(o.name) + ',', got: 'We have received your transfer for booking <b>' + o.id + '</b>. Here are your tickets, one QR code per person:',
+      when: 'When', where: 'Where', use: 'Send each ticket link to the person it is for, or have them open when you reach the door.', bye: 'See you on the last night of the year. Make yourself at home!<br>Your neighbors at Hanoi Neighbors', sub: 'Your Countdown Party 2027 tickets · booking ' + o.id }
+    : { eye: 'HANOI NEIGHBORS · GIAO THỪA', hi: 'Chào ' + html_(o.name) + ',', got: 'Chúng mình đã nhận được chuyển khoản cho đơn <b>' + o.id + '</b>. Vé của bạn đây, mỗi người một mã QR:',
+      when: 'Khi nào', where: 'Ở đâu', use: 'Bạn chuyển link vé cho từng người đi cùng, hoặc mở sẵn ở cửa là được.', bye: 'Hẹn bạn đêm cuối năm. Tự nhiên như ở nhà nhé!<br>Hàng xóm Hanoi Neighbors', sub: 'Vé Countdown Party 2027 · đơn ' + o.id };
   var html = '<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;color:#1A1A18">' +
-    '<p style="letter-spacing:3px;color:#9b7a4a;font-size:12px">HANOI NEIGHBORS · GIAO THỪA</p>' +
+    '<p style="letter-spacing:3px;color:#9b7a4a;font-size:12px">' + T.eye + '</p>' +
     '<h1 style="font-family:Arial Black,Arial,sans-serif;margin:4px 0 16px;color:#e2321f">A HUG THROUGH THE YEAR</h1>' +
-    '<p>Chào ' + o.name + ',</p><p>Chúng mình đã nhận được chuyển khoản cho đơn <b>' + o.id + '</b>. Vé của bạn đây, mỗi người một mã QR:</p>' +
+    '<p>' + T.hi + '</p><p>' + T.got + '</p>' +
     '<ul>' + links + '</ul>' +
-    '<p><b>Khi nào:</b> ' + c.event.when + '<br><b>Ở đâu:</b> ' + c.event.where + '</p>' +
-    '<p>Bạn chuyển link vé cho từng người đi cùng, hoặc mở sẵn ở cửa là được.</p>' +
-    '<p>Hẹn bạn đêm cuối năm. Tự nhiên như ở nhà nhé!<br>Hàng xóm Hanoi Neighbors</p></div>';
-  MailApp.sendEmail({ to: o.email, subject: 'Vé Countdown Party 2027 · đơn ' + o.id, htmlBody: html, name: 'Hanoi Neighbors' });
+    '<p><b>' + T.when + ':</b> ' + html_(ev.when) + '<br><b>' + T.where + ':</b> ' + html_(ev.where) + '</p>' +
+    '<p>' + T.use + '</p>' +
+    '<p>' + T.bye + '</p></div>';
+  MailApp.sendEmail({ to: o.email, subject: T.sub, htmlBody: html, name: 'Hanoi Neighbors' });
 }
 
 /* ───────────── nhân viên cửa ───────────── */
@@ -450,7 +514,7 @@ function momoCreate_(p) {
   var c = cfg_();
   if (!momoOpen_(c, p.momotest)) return { ok: false, code: 'OFF', error: 'Thanh toán MoMo đang tạm đóng, bạn chuyển khoản ngân hàng giúp chúng mình nhé.' };
   var o = findOrder_(p.orderId);
-  if (!o || o.status === ST.DOOR) return { ok: false, error: 'Không tìm thấy đơn' };
+  if (!o || o.status === ST.DOOR) return { ok: false, code: 'NOT_FOUND', error: 'Không tìm thấy đơn' };
   var st = oStatus_(o);
   if (st === ST.OK) return { ok: false, code: 'PAID', error: 'Đơn này đã xác nhận rồi.' };
   if (st === ST.CANCEL) return { ok: false, code: 'EXPIRED', error: 'Đơn đã quá hạn giữ chỗ.' };
@@ -475,7 +539,7 @@ function momoCreate_(p) {
 // khách quay lại từ MoMo (hoặc trang đang chờ): hỏi thẳng MoMo trạng thái các lần thử của đơn, rồi trả về như status_
 function momoCheck_(p) {
   var o = findOrder_(p.orderId), last = null;
-  if (!o) return { ok: false, error: 'Không tìm thấy đơn' };
+  if (!o) return { ok: false, code: 'NOT_FOUND', error: 'Không tìm thấy đơn' };
   if (o.status !== ST.OK && o.tries) last = momoSync_(o);
   var r = status_(p);
   if (last) r.momo = { resultCode: last.resultCode, message: last.message || '' };

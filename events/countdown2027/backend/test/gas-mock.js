@@ -56,12 +56,12 @@ function makeGas(opts = {}) {
     UrlFetchApp: { fetch: (url, o) => { fetches.push({ url, body: JSON.parse(o.payload) }); const r = (opts.momo || (() => ({ resultCode: 99, message: 'no mock' })))(url, JSON.parse(o.payload)); return { getContentText: () => JSON.stringify(r), getResponseCode: () => 200 }; } },
     ScriptApp: { getProjectTriggers: () => triggers, newTrigger: fn => ({ forSpreadsheet() { return this; }, onEdit() { this.kind = 'edit'; return this; }, create() { triggers.push({ getHandlerFunction: () => fn }); } }) },
     Utilities: {
-      getUuid: () => crypto.randomUUID(), Charset: { UTF_8: 'UTF-8' },
+      sleep() { }, getUuid: () => crypto.randomUUID(), Charset: { UTF_8: 'UTF-8' },
       // như Apps Script: trả mảng byte có dấu (-128..127)
       computeHmacSha256Signature: (v, k) => Array.from(crypto.createHmac('sha256', Buffer.from(k, 'utf8')).update(Buffer.from(v, 'utf8')).digest()).map(b => b > 127 ? b - 256 : b),
       formatDate: (d, tz, f) => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', hourCycle: 'h23' }).formatToParts(d).map(x => [x.type, x.value])); return p.hour + ':' + p.minute + ' ' + p.day + '/' + p.month; }
     },
-    MailApp: { sendEmail: o => mails.push(o) },
+    MailApp: { sendEmail: o => mails.push(o), getRemainingDailyQuota: () => (opts.quota == null ? 100 : opts.quota) - mails.length },
     ContentService: { createTextOutput: s => ({ s, setMimeType() { return this; } }), MimeType: { JSON: 'json' } },
     Logger: { log: m => logs.push('log:' + m) },
     Session: { getEffectiveUser: () => ({ getEmail: () => 'chu-sheet@example.com' }) },

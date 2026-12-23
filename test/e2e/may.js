@@ -4,7 +4,7 @@
    - Google Form, Analytics, Meta, VietQR: chặn lại và ghi vào `hits` để kiểm tra trang đã gửi gì.
    Cần Playwright cài sẵn toàn máy (npm i -g playwright). */
 const fs = require('fs'), path = require('path');
-const { execSync } = require('child_process');
+const { execSync, execFileSync } = require('child_process');
 let pw; try { pw = require('playwright'); } catch (e) { pw = require(path.join(execSync('npm root -g').toString().trim(), 'playwright')); }
 const ROOT = path.join(__dirname, '..', '..');
 const SITE = process.env.SITE || '/tmp/hnb-site';
@@ -29,6 +29,13 @@ function backend(k, cu) {
   G.expire = id => { const s = G.sheet('Đơn'), r = s.d.findIndex(x => x[0] === id); s.d[r][k === 'cd' ? 11 : 9] = new Date(Date.now() - 6e4); };
   G.orders = () => G.sheet('Đơn').d.slice(1).filter(r => r[0]);
   return G;
+}
+
+// phông chữ Google: tải một lần về /tmp để đo bố cục cho đúng. Không có mạng thì trang dùng phông dự phòng.
+function font(url) {
+  const f = '/tmp/hnb-fonts/' + require('crypto').createHash('md5').update(url).digest('hex');
+  if (!fs.existsSync(f)) { fs.mkdirSync('/tmp/hnb-fonts', { recursive: true }); try { execFileSync('curl', ['-sfL', '-m', '15', '-A', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/130.0 Safari/537.36', '-o', f, url]); } catch (e) { fs.writeFileSync(f, ''); } }
+  const b = fs.readFileSync(f); return b.length ? b : null;
 }
 
 async function open(o = {}) {
@@ -56,6 +63,7 @@ async function open(o = {}) {
         const res = k === 'dd' ? S.dd : q.method() === 'POST' ? S.gas[k].call(body) : S.gas[k].get(body);
         return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(res) });
       }
+      if (/^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)) { const b = font(u.href); return b ? r.fulfill({ status: 200, contentType: u.hostname === 'fonts.googleapis.com' ? 'text/css' : 'font/woff2', headers: { 'access-control-allow-origin': '*' }, body: b }) : r.abort(); }
       S.hits.push({ url: u.href, post: q.postData() });
       if (u.hostname === 'img.vietqr.io') return p.noqr ? r.abort() : r.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="280" height="280"><rect width="280" height="280" fill="#eee"/><path d="M30 30h70v70H30zM180 30h70v70h-70zM30 180h70v70H30zM130 130h40v40h-40zM190 190h50v50h-50z" fill="#222"/></svg>' });
       if (u.hostname === 'docs.google.com') return r.fulfill({ status: 200, body: 'ok' });
