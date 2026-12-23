@@ -30,7 +30,7 @@
         {%- if lang == 'en' %}{% assign i_title = item.en %}{% assign i_url = item.url_en %}{% else %}{% assign i_title = item.title %}{% assign i_url = item.url %}{% endif %}
         {% assign first4 = i_url | slice: 0, 4 %}<li><a href="{% if first4 == 'http' %}{{ i_url }}" target="_blank" rel="noopener{% else %}{{ i_url | relative_url }}{% endif %}">{{ i_title }}</a></li>
         {%- endif %}{% endfor %}
-        <li><a href="{{ page.ban_kia | default: "/en/" | relative_url }}" lang="{% if lang == 'en' %}vi{% else %}en{% endif %}">{% if lang == 'en' %}Tiếng Việt{% else %}English{% endif %}</a></li>
+        <li><a data-doi-tieng="{% if page.ban_kia %}cung-trang{% endif %}" href="{{ page.ban_kia | default: "/en/" | relative_url }}" lang="{% if lang == 'en' %}vi{% else %}en{% endif %}">{% if lang == 'en' %}Tiếng Việt{% else %}English{% endif %}</a></li>
       </ul>
     </nav>
     <p class="sf-copy">© {{ site.time | date: '%Y' }} Hanoi Neighbors · Hà Nội · <a href="#" data-do-luong style="color:inherit;display:inline-block;padding:12px 0">{{ L.cookie }}</a></p>

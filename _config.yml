@@ -36,6 +36,7 @@ exclude:
   - .gitignore
   - Gemfile
   - Gemfile.lock
+  - test
   - events/countdown2027/backend
   - events/jazzbenxom2026/backend
 

@@ -3,6 +3,7 @@
    1. Hiện dần các khối .rv khi cuộn tới
    2. Danh sách sự kiện: tự chuyển thẻ đã qua giờ kết thúc (data-ends)
    3. Trạng thái "live" của sự kiện đặt chỗ theo buổi (data-live)
+   4. Đổi tiếng Việt/Anh mà vẫn ở đúng chỗ đang xem (data-doi-tieng)
    ===================================================================== */
 (function () {
   "use strict";
@@ -111,5 +112,47 @@
         groups[k].forEach(function (card) { applyLive(card, sessions, LIVE[k]); });
       })
       .catch(function () { /* lỗi mạng: giữ nội dung tĩnh */ });
+  });
+
+  /* ---------- 4. Đổi tiếng ----------
+     Nút VI/EN trỏ sẵn sang trang tương ứng (`ban_kia` trong front matter). Đoạn này gắn thêm chỗ khách đang xem:
+     - giữ ?tham-số và #vị-trí. Trang nào biết rõ hơn địa chỉ (vd menu đang đọc nhóm món nào) thì khai báo window.hnbViTri().
+     - giữ chữ khách đang gõ dở: cất vào sessionStorage, trang bên kia điền lại rồi xoá.
+     Trang mới chỉ cần có `ban_kia` là dùng được, không phải viết thêm gì. */
+  var DIEN = "hnb_dien:";
+  try { sessionStorage.setItem("hnb_lang", EN ? "en" : "vi"); } catch (e) { } // trang sự kiện mở đúng thứ tiếng này
+  function oDien() {
+    return [].filter.call(document.querySelectorAll("main input, main textarea, main select"), function (o) {
+      return (o.id || o.name) && !/^(hidden|password|file|submit|button)$/.test(o.type) && o.tabIndex !== -1;
+    });
+  }
+  function khoa(o) { return (o.id || o.name) + (/^(radio|checkbox)$/.test(o.type) ? "=" + o.value : ""); }
+  function doiTieng(a, bam) {
+    var cung = a.getAttribute("data-doi-tieng") === "cung-trang", q = new URLSearchParams(location.search);
+    var o = oDien().filter(function (x) { return /^(radio|checkbox)$/.test(x.type) ? x.checked !== x.defaultChecked : x.value !== x.defaultValue && x.type !== "select-one"; });
+    if (!cung) { a.target = o.length ? "_blank" : ""; return; } // trang này chưa có bản kia: đang gõ dở thì mở trang mới bên cạnh
+    var u = new URL(a.href);
+    q.delete("lang"); u.search = q.toString();
+    u.hash = window.hnbViTri ? window.hnbViTri() : location.hash;
+    a.href = u.href;
+    if (bam && o.length) {
+      var d = {}; o.forEach(function (x) { d[khoa(x)] = /^(radio|checkbox)$/.test(x.type) ? true : x.value; });
+      try { sessionStorage.setItem(DIEN + u.pathname, JSON.stringify(d)); } catch (e) { }
+    }
+  }
+  ["pointerdown", "focusin", "click", "auxclick"].forEach(function (ev) {
+    document.addEventListener(ev, function (e) {
+      var a = e.target.closest && e.target.closest("a[data-doi-tieng]");
+      if (a) doiTieng(a, ev === "click" && !e.ctrlKey && !e.metaKey && !e.shiftKey);
+    }, true);
+  });
+  document.addEventListener("DOMContentLoaded", function () { // chạy sau mọi script defer, khi các ô đã được dựng xong
+    var d; try { d = JSON.parse(sessionStorage.getItem(DIEN + location.pathname)); sessionStorage.removeItem(DIEN + location.pathname); } catch (e) { }
+    if (!d) return;
+    oDien().forEach(function (o) {
+      var v = d[khoa(o)]; if (v == null) return;
+      if (v === true) o.checked = true; else o.value = v;
+      o.dispatchEvent(new Event("input", { bubbles: true })); o.dispatchEvent(new Event("change", { bubbles: true }));
+    });
   });
 })();

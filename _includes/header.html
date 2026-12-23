@@ -7,7 +7,7 @@
         {%- for item in site.data.navigation %}{% unless item.footer_only %}{% if lang == "vi" or item.en %}
         {%- if lang == "en" %}{% assign i_title = item.en %}{% assign i_url = item.url_en %}{% else %}{% assign i_title = item.title %}{% assign i_url = item.url %}{% endif %}
         {%- if item.cta %}
-        <li><a class="nav-link lang" href="{{ page.ban_kia | default: "/en/" | relative_url }}" hreflang="{% if lang == 'en' %}vi{% else %}en{% endif %}" lang="{% if lang == 'en' %}vi{% else %}en{% endif %}" aria-label="{{ L.doi_tieng_day_du }}">{{ L.doi_tieng }}</a></li>
+        <li><a class="nav-link lang" data-doi-tieng="{% if page.ban_kia %}cung-trang{% endif %}" href="{{ page.ban_kia | default: "/en/" | relative_url }}" hreflang="{% if lang == 'en' %}vi{% else %}en{% endif %}" lang="{% if lang == 'en' %}vi{% else %}en{% endif %}" aria-label="{{ L.doi_tieng_day_du }}">{{ L.doi_tieng }}</a></li>
         {%- endif %}
         {%- assign len = i_url | size %}
         {%- assign head = page.url | slice: 0, len %}
