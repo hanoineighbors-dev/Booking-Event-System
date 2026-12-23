@@ -11,7 +11,7 @@
 #
 # Nguồn bản nháp: "Kịch bản bán hàng 131 HC" trên Drive (món Hoàng Cầu) và dòng thành phần trong menu (món Tuệ Tĩnh, Nguyễn Thiếp).
 
-hien_ban_nhap: true
+hien_ban_nhap: false
 
 mon:
   # ---------- Ba câu trong brief Sprint 02 ----------
