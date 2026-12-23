@@ -8,7 +8,7 @@
    Backend chưa cập nhật (stats không có `lookup: true`): hướng dẫn tìm trong hộp thư và nhắn cho Xóm.
 
    Trang sự kiện: HNB.timVe({ nights: [{slug, name, subject, api}], don: <đối tượng HNB.donVe>, inbox })
-   Trang /events/: đọc từ thẻ sự kiện có data-api (site.js gọi giúp).
+   Trang /events/: đọc từ thẻ sự kiện có data-api (su-kien.js gọi giúp).
    ===================================================================== */
 (function () {
   "use strict";

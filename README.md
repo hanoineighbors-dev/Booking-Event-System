@@ -28,7 +28,14 @@ _layouts/default.html Khung chung của mọi trang chính
 _includes/            Các mảnh dùng lại: head, header, footer, thẻ sự kiện…
 assets/css/site.css   Giao diện dùng chung (màu, chữ, menu, nút, thẻ sự kiện, chân trang)
 assets/css/<trang>.css  Giao diện riêng từng trang (home, events, tuyendung)
-assets/js/site.js     Hiệu ứng, tự chuyển sự kiện đã qua, đọc lịch Drag Brunch
+assets/js/site.js     Hiệu ứng, đổi tiếng Việt/Anh mà vẫn ở đúng chỗ đang xem
+assets/js/su-kien.js  Thẻ sự kiện: tự đổi nhãn và nút theo giờ Hà Nội và số chỗ thật
+assets/js/dat-ve.js   Tính tiền, gợi ý vé nhóm, trạng thái sự kiện (hàm dùng chung, không có giá nào ghi sẵn)
+assets/js/ngon-ngu.js   Đổi tiếng tại chỗ trên trang đặt vé
+assets/js/don-ve.js     Tờ thanh toán và bốn trạng thái đơn
+assets/js/tim-ve.js     "Tìm lại vé của mình" qua email
+assets/js/do-luong.js   Google Analytics, Meta Pixel (chỉ chạy khi khách đồng ý)
+test/                   Bài kiểm tra tự động, không lên web
 assets/js/tuyendung.js  Dữ liệu vị trí và form tuyển dụng
 images/               Ảnh dùng chung
 events/<slug>/        Trang riêng của từng sự kiện (tự mang giao diện của mình)
@@ -47,7 +54,12 @@ File **có** phần `---` ở đầu (front matter) sẽ được Jekyll ghép v
 2. Mở `_data/events.yml`, chép một mục có sẵn, sửa nội dung rồi đặt lên **đầu** danh sách:
    - `kind: one-off` cho sự kiện một đêm. **Bắt buộc** có `end` (giờ kết thúc, ghi kèm `+07:00`).
    - `kind: series` cho loại đặt chỗ theo buổi.
-3. Lưu lại. Trang chủ và `/events/` tự hiện sự kiện mới. Qua giờ `end`, sự kiện tự chuyển sang "Đã diễn ra", không cần sửa gì thêm.
+3. Có mở bán và đóng bán thì ghi thêm `open`, `close`. Trang bán vé bằng Apps Script thì thêm mục `dat_ve` để thẻ tự báo số chỗ còn. Ý nghĩa từng mục ghi ở đầu file `events.yml`.
+4. Lưu lại. Trang chủ và `/events/` tự hiện sự kiện mới và tự đổi nút: *Nhắc mình khi mở bán → Đặt vé → Hết vé / Đã đóng bán trước → Xem lại sự kiện*. Không cần sửa gì khi qua ngày.
+
+### Trang đặt vé hai thứ tiếng
+
+Chép thư mục `events/countdown2027/` làm mẫu. Tiếng Việt nằm ngay trong `index.html`, chỗ nào cần dịch thì gắn `data-i18n="khoá"`. Bản tiếng Anh và các câu do JavaScript hiện nằm trong `js/chu.js`. Link bản tiếng Anh là `?lang=en`. Chạy `node test/chu.test.js` để biết còn thiếu câu nào.
 
 ### Thêm hoặc sửa cơ sở
 
@@ -103,3 +115,15 @@ jekyll serve
 ```
 
 rồi mở http://localhost:4000.
+
+## Kiểm tra trước khi merge
+
+Các bài test chạy trên Google Sheet giả lập và chặn mọi kết nối ra ngoài, nên không tạo đơn thật, không gửi email. Cần Node 18 trở lên, phần `e2e` cần thêm Playwright (`npm i -g playwright`).
+
+```
+node test/dat-ve.test.js && node test/chu.test.js && node test/backend.test.js
+node events/countdown2027/backend/test/test.js && node events/jazzbenxom2026/backend/test/test.js
+
+jekyll build -d /tmp/hnb-site
+for t in ngon-ngu su-kien dat-ve don do-luong man-hinh; do node test/e2e/$t.test.js; done
+```
