@@ -80,7 +80,7 @@
     - { file: sc-quay-bar, vi: "Quầy pha chế xanh giữa nhà", en: "The green bar in the middle of the house" }
     - { file: sc-canh-cua, vi: "Dãy cửa gỗ chạm mở ra hiên", en: "Carved wooden doors opening to the porch" }
     - { file: sc-tranh, vi: "Ghế dài dưới bốn bức tranh", en: "The long bench under four pictures" }
-    - { file: sc-san, vi: "Sân gạch lúc thành phố lên đèn", en: "The brick yard as the city lights come on" }
+    - { file: sc-san, vi: "Ghế mây nhìn ra sân gạch lúc chiều muộn", en: "A rattan chair facing the brick yard at dusk" }
   about: "Nhà ba gian khung gỗ lim trên tầng 6, sân gạch đỏ nhìn ra hồ Hoàng Cầu. Thỉnh thoảng có tàu điện chạy qua."
   parking_bike: "Hầm gửi xe của toà nhà, rồi đi thang máy lên tầng 6."
   parking_car: "Theo hướng dẫn của bảo vệ toà nhà."
