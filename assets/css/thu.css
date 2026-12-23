@@ -40,7 +40,7 @@
 .thu-dau h1 em{color:var(--gold)}
 .thu-dau p{margin:0;font-size:17px;color:#EADFCF;max-width:27em;text-wrap:pretty}
 .giay{--muc:#2E2A3D;--ke:#DCCFB8;position:relative;color:var(--muc);padding:40px 52px 44px;
-  background:linear-gradient(transparent calc(33.33% - 1px),rgba(120,92,52,.13) 33.33%,transparent calc(33.33% + 9px)),linear-gradient(transparent calc(66.66% - 1px),rgba(120,92,52,.13) 66.66%,transparent calc(66.66% + 9px)),#FBF5E8;
+  background:#FBF5E8;
   border-radius:3px;box-shadow:0 1px 0 #fff inset,0 30px 60px -20px rgba(0,0,0,.6)}
 .giay fieldset{border:0;margin:0;padding:0;min-width:0}
 .giay legend,.giay label{padding:0}
