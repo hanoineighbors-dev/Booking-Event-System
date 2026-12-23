@@ -1,6 +1,6 @@
 # Chữ trên giao diện, tiếng Việt (vi) và tiếng Anh (en). Trang chủ, Sự kiện, Menu, thanh trên cùng và chân trang đọc từ đây.
 # Trang tiếng Anh nằm ở /en/. Nội dung riêng của từng nhà, từng sự kiện: mục `en:` trong locations.yml và events.yml.
-# Sửa câu nào ở bản tiếng Việt thì sửa luôn câu cùng tên ở bản tiếng Anh.
+# Sửa câu nào ở bản tiếng Việt thì sửa luôn câu cùng tên ở bản tiếng Anh. Chữ trong ngoặc nhọn như {nha}, {n} là chỗ điền tự động, giữ nguyên.
 vi:
   goc: ""
   bo_qua: Bỏ qua, tới nội dung chính
@@ -61,6 +61,117 @@ vi:
   ba_can_nha: Ba căn nhà
   kham_pha: Khám phá
   cookie: Tuỳ chọn cookie
+  # ---------- Trang chủ: chọn theo dịp (dịp và gợi ý nằm ở _data/nhu_cau.yml) ----------
+  dip:
+    h: Hôm nay bạn muốn có một buổi như thế nào?
+    chon: Chọn một dịp
+    goi_y: "Nhà gợi ý:"
+    hoac: "Hoặc ghé"
+    kham_pha: Khám phá căn nhà
+    chon_lai: Chọn lại
+  xem_nha: Vào xem nhà
+  # ---------- Trang từng nhà (nội dung riêng của nhà nằm ở _data/locations.yml) ----------
+  tn:
+    mo: "Mở cửa {mo} đến {dong} mỗi ngày, kể cả Lễ Tết"
+    chuyen: Chuyện căn nhà
+    anh: Dạo một vòng quanh nhà
+    phong_to: Xem ảnh lớn
+    dong: Đóng
+    hop_voi: Căn nhà này hợp với
+    tren_ban: Trên bàn nhà này
+    xem_het: Xem cả menu
+    truoc: Trước khi ghé nhà
+    gio: Giờ mở cửa
+    sk: Những buổi hẹn sắp tới
+    khac: Ghé thêm nhà khác
+    ve_ba_nha: Ba căn nhà
+  # ---------- Menu ----------
+  mn:
+    lan_dau: Lần đầu ghé nhà?
+    lan_dau_p: Nếu chưa biết gọi gì, cứ để chúng mình gợi ý vài món nhé.
+    tim: Tìm món
+    tim_goi_y: Tên món hoặc nguyên liệu
+    tim_nhan: Tìm món trong menu nhà {nha}
+    xoa: Xoá chữ đang tìm
+    dong_tim: Đóng ô tìm
+    loc_nhan: Lọc món
+    bo_loc: Bỏ lọc
+    loc:
+      ca-phe: Cà phê
+      tra: Trà
+      matcha: Matcha
+      khong-caffeine: Không caffeine
+      khong-sua: Không sữa
+      co-con: Có cồn
+      khong-con: Không cồn
+      mon-an: Món ăn
+      banh-ngot: Bánh ngọt
+    co_n: "{n} món ở {nha}"
+    khong_co: "{nha} chưa có món này."
+    khong_dau: "Chưa nhà nào có món này. Bạn thử một nguyên liệu khác, hoặc hỏi Nhà nhé."
+    sang: "Xem {n} món ở {nha}"
+    chi_tiet: Xem kỹ món này
+    thanh_phan: Thành phần
+    luu_y: Bạn lưu ý
+    co_o: Có ở
+    dang_xem: đang xem
+    luu: Lưu món này
+    da_luu: Đã lưu
+    bo_luu: Bỏ lưu
+    gui: Gửi cho bạn
+    da_chep: Đã chép link
+    chep_tay: "Bạn chép link này nhé:"
+    gui_chu: "{mon} ở {nha}, Hanoi Neighbors"
+    mon_minh: Mấy món mình thích
+    trong: Bạn chưa lưu món nào. Mở một món rồi bấm Lưu món này, lần sau quay lại vẫn thấy.
+    het: Tạm không còn trong menu
+    het_link: Món trong link này tạm không còn trong menu. Bạn xem mấy món khác nhé.
+    gia_o: "{gia} ở {nha}"
+    mon_cu: Một món cũ
+    tren_may: Danh sách này nằm trên máy của bạn, không gửi về Nhà và không tự sang máy khác.
+    khong_nho: Trình duyệt đang chặn việc ghi nhớ, nên danh sách sẽ mất khi bạn đóng trang.
+    xoa_het: Xoá hết những gì đã nhớ
+    da_xoa: Đã xoá hết.
+    di_ung: Bạn dị ứng món gì thì nói với Nhà trước khi gọi nhé.
+  # ---------- Nhớ căn nhà quen ----------
+  nho:
+    nho: Nhớ căn nhà này giúp mình
+    dang_nho: Nhà quen của bạn
+    bo: Thôi không nhớ nữa
+    tiep: "Lần sau mở menu, Nhà sẽ mở sẵn {nha}. Điều này chỉ lưu trên máy của bạn."
+    loi_tat: "Nhà quen của bạn: {nha}"
+  # ---------- Lời mời viết thư ----------
+  moi_thu:
+    h: Bạn có điều gì muốn kể với Nhà không?
+    p: Một ly nước bạn thích, một góc ngồi bạn nhớ, hay một điều mà chúng mình có thể làm tốt hơn.
+    nut: Viết cho Nhà một lá thư
+  # ---------- Rủ một người bạn ----------
+  ru:
+    h: Rủ một người bạn
+    p: Viết vài chữ lên tấm bưu thiếp, rồi gửi cho người bạn muốn gặp.
+    nut: Viết tấm bưu thiếp
+    ngay: Ngày
+    gio: Giờ
+    loi: Lời nhắn
+    khong_bat_buoc: không bắt buộc
+    loi_goi_y: Lâu rồi mình chưa ngồi với nhau.
+    gui: Gửi tấm thiệp
+    chep: Chép lời hẹn
+    tai: Tải ảnh
+    da_chep: Đã chép, bạn dán vào tin nhắn nhé.
+    da_gui: Đã mở ứng dụng để gửi.
+    loi_gui: "Máy này chưa gửi thẳng được. Bạn tải ảnh hoặc chép lời hẹn nhé."
+    chep_tay: "Bạn chép đoạn này nhé:"
+    ghi_chu: Đây là lời hẹn giữa hai bạn, chưa phải xác nhận đặt bàn nhé.
+    rieng: Tấm thiệp được vẽ ngay trên máy của bạn. Nhà không nhận được ngày giờ hay lời nhắn này.
+    dong: Đóng
+    xem_truoc: Tấm bưu thiếp
+    tren_thiep:
+      moi: Hẹn bạn ở
+      khi: "{ngay}, {gio}"
+      mac_dinh: Ghé nhà ngồi với mình một lát nhé.
+      thu: [Chủ Nhật, Thứ Hai, Thứ Ba, Thứ Tư, Thứ Năm, Thứ Sáu, Thứ Bảy]
+      chu: "{loi}\nHẹn bạn ở {nha}, {dia_chi}.{khi}\n{link}"
   thu:
     h1: Viết cho Nhà <em>một lá thư</em>
     lead: Hôm ấy bạn ngồi góc nào, uống gì, có gì vui hay còn thiếu điều chi? Bạn cứ kể, chúng mình đọc từng lá.
@@ -98,7 +209,13 @@ vi:
       loi_lh: Bạn xem lại số điện thoại hoặc email giúp mình nhé.
       loi_gui: Chưa bỏ được thư vào hòm. Bạn thử lại, hoặc nhắn cho Xóm qua Messenger nhé.
       dang_gui: Đang bỏ thư...
+      # lời cảm ơn theo cảm giác khách chọn; `khac` khi khách không chọn
+      cam_on:
+        Ấm lòng: Chúng mình sẽ kể lại điều này cho cả nhà cùng nghe. Cảm ơn bạn đã ghé.
+        Bình thường: Cảm ơn bạn đã dành chút thời gian kể cho Nhà nghe. Hẹn bạn một ngày thật dễ chịu hơn.
+        Chưa vui: Cảm ơn bạn vì đã nói với chúng mình. Có những điều Nhà chỉ biết được khi bạn chịu kể.
       xong_co: Cảm ơn {ten}. Nhà đọc thư rồi sẽ hồi âm bạn qua {lh}.
+      co_lh: "Nếu cần hồi âm, Nhà sẽ nhắn qua {lh}."
       xong_khong: Cảm ơn {ten}. Hôm nào rảnh, bạn lại ghé Nhà nhé.
       ban: bạn
 
@@ -162,6 +279,111 @@ en:
   ba_can_nha: Three houses
   kham_pha: Explore
   cookie: Cookie settings
+  dip:
+    h: What kind of day are you after?
+    chon: Pick one
+    goi_y: "We'd say:"
+    hoac: "Or try"
+    kham_pha: See the house
+    chon_lai: Pick again
+  xem_nha: Step inside
+  tn:
+    mo: "Open {mo} to {dong} every day, holidays included"
+    chuyen: About the house
+    anh: Have a look around
+    phong_to: View larger
+    dong: Close
+    hop_voi: This house is good for
+    tren_ban: On the table here
+    xem_het: See the full menu
+    truoc: Before you come
+    gio: Opening hours
+    sk: Coming up at this house
+    khac: Visit the other houses
+    ve_ba_nha: All three houses
+  mn:
+    lan_dau: First time here?
+    lan_dau_p: Not sure what to order? Here are a few we'd start with.
+    tim: Find a dish
+    tim_goi_y: Dish or ingredient
+    tim_nhan: Search the menu at {nha}
+    xoa: Clear search
+    dong_tim: Close search
+    loc_nhan: Filter dishes
+    bo_loc: Clear filters
+    loc:
+      ca-phe: Coffee
+      tra: Tea
+      matcha: Matcha
+      khong-caffeine: Caffeine-free
+      khong-sua: Dairy-free
+      co-con: With alcohol
+      khong-con: Alcohol-free
+      mon-an: Food
+      banh-ngot: Sweets
+    co_n: "Found {n} at {nha}"
+    khong_co: "{nha} doesn't have this one."
+    khong_dau: "None of our houses has this one. Try another ingredient, or just ask us."
+    sang: "See {n} at {nha}"
+    chi_tiet: More about this
+    thanh_phan: What's in it
+    luu_y: Good to know
+    co_o: Find it at
+    dang_xem: you're here
+    luu: Save this
+    da_luu: Saved
+    bo_luu: Remove
+    gui: Send to a friend
+    da_chep: Link copied
+    chep_tay: "Copy this link:"
+    gui_chu: "{mon} at {nha}, Hanoi Neighbors"
+    mon_minh: My saved dishes
+    trong: Nothing saved yet. Open a dish, tap Save this, and it'll be here next time.
+    het: Off the menu for now
+    het_link: The dish in this link is off the menu for now. Have a look at the others.
+    gia_o: "{gia} at {nha}"
+    mon_cu: An older dish
+    tren_may: This list lives on your device. We never see it, and it won't follow you to another phone.
+    khong_nho: Your browser is blocking storage, so this list will be gone once you close the page.
+    xoa_het: Clear everything saved
+    da_xoa: All cleared.
+    di_ung: Allergic to something? Tell us before you order.
+  nho:
+    nho: Remember this house for me
+    dang_nho: Your usual house
+    bo: Forget it
+    tiep: "Next time you open the menu, we'll start with {nha}. This stays on your device."
+    loi_tat: "Your usual house: {nha}"
+  moi_thu:
+    h: Anything you'd like to tell us?
+    p: A drink you loved, a seat you still think about, or something we could do better.
+    nut: Write us a letter
+  ru:
+    h: Invite a friend
+    p: Write a few words on a postcard and send it to someone you'd like to see.
+    nut: Write a postcard
+    ngay: Date
+    gio: Time
+    loi: Your note
+    khong_bat_buoc: optional
+    loi_goi_y: It's been too long. Coffee?
+    gui: Send the postcard
+    chep: Copy the invite
+    tai: Save the picture
+    da_chep: Copied. Paste it into a message.
+    da_gui: Opened your apps to share.
+    loi_gui: "This device can't share directly. Save the picture or copy the invite instead."
+    chep_tay: "Copy this text:"
+    ghi_chu: This is a plan between the two of you, not a table booking.
+    rieng: The postcard is drawn on your device. We never receive the date, time or note.
+    dong: Close
+    xem_truoc: Your postcard
+    tren_thiep:
+      moi: Meet me at
+      khi: "{ngay}, {gio}"
+      mac_dinh: Come sit with me for a while.
+      thu: [Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday]
+      chu: "{loi}\nMeet me at {nha}, {dia_chi}.{khi}\n{link}"
   # Dịch tên nhóm, nhãn và ghi chú trong menu.yml. Tên món giữ nguyên như trên menu ở quán.
   dich:
     Cà phê: Coffee
@@ -224,6 +446,11 @@ en:
       loi_lh: Please check your email or phone number.
       loi_gui: The letter did not go through. Please try again, or message us on Messenger.
       dang_gui: Dropping it in...
+      cam_on:
+        Ấm lòng: We'll read this one out to the whole house. Thank you for coming by.
+        Bình thường: Thank you for taking the time to tell us. Here's to an easier day next time.
+        Chưa vui: Thank you for telling us. Some things we only learn when a neighbor says them out loud.
       xong_co: Thank you, {ten}. Once we have read it, we will write back to {lh}.
+      co_lh: "If you'd like a reply, we'll write to {lh}."
       xong_khong: Thank you, {ten}. Come by again when you have a free afternoon.
       ban: neighbor

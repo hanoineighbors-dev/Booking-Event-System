@@ -1,7 +1,8 @@
 /* Trang viết thư (/thu/, /en/letter/).
    Ba bước: viết thư -> gấp vào phong bì -> bỏ vào hòm thư trước cửa. Thư chỉ được gửi đi khi khách bỏ vào hòm.
    Gửi vào Google Form "Thư gửi Nhà (website)", địa chỉ và mã câu hỏi nằm ngay trên <form> trong _includes/trang-thu.html.
-   Mở trang với ?nha=warm-hands | big-hug | sincerely thì con tem của nhà đó được chọn sẵn (dùng cho mã QR ở quán). */
+   Có thu_api trong _config.yml thì thư đi qua thu/backend/Code.gs (vẫn vào chính Form đó) và trang biết chắc Nhà đã nhận.
+   Mở trang với ?house=tt | nt | hc thì con tem của nhà đó được chọn sẵn (dùng cho mã QR ở quán). Link cũ ?nha=warm-hands | big-hug | sincerely vẫn chạy. */
 (function () {
   "use strict";
   var thu = document.querySelector("[data-thu]");
@@ -33,7 +34,7 @@
     loi("loiTem", "");
   }
   form.addEventListener("change", datNha);
-  var san = new URLSearchParams(location.search).get("nha"), oSan = san && /^[a-z-]+$/.test(san) && form.querySelector('[data-nha="' + san + '"]');
+  var q = new URLSearchParams(location.search), san = q.get("house") || q.get("nha"), oSan = san && /^[a-z-]+$/.test(san) && form.querySelector('[data-ma="' + san + '"],[data-nha="' + san + '"]');
   if (oSan) oSan.checked = true;
   datNha(); gian();
 
@@ -169,11 +170,19 @@
   /* ---------- Bước 2 -> 3: bỏ thư vào hòm ---------- */
   nutBo.addEventListener("click", bo);
 
+  // Trả về true khi Nhà báo đã nhận, false khi chỉ biết là thư đã rời máy (gửi thẳng vào Google Form thì trình duyệt không đọc được câu trả lời)
+  var ma = ""; // mỗi lá thư một mã: gửi lại vì mạng rớt thì Nhà vẫn chỉ nhận một lá
   function gui() {
-    if (form.querySelector(".bay").value) return Promise.resolve();
-    var d = new URLSearchParams();
-    new FormData(form).forEach(function (v, k) { v = String(v).trim(); if (k.indexOf("entry.") === 0 && v) d.append(k, v); });
-    return fetch(form.action, { method: "POST", mode: "no-cors", body: d });
+    if (form.querySelector(".bay").value) return Promise.resolve(false);
+    var api = form.dataset.api, o = {}, d = new URLSearchParams(), dung = window.AbortController ? new AbortController() : null;
+    new FormData(form).forEach(function (v, k) { v = String(v).trim(); if (k.indexOf("entry.") === 0 && v) { d.append(k, v); o[k.slice(6)] = v; } });
+    if (!ma) { var b = new Uint8Array(16); crypto.getRandomValues(b); ma = [].map.call(b, function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""); }
+    var hen = setTimeout(function () { if (dung) dung.abort(); }, 25000), lua = { method: "POST", signal: dung ? dung.signal : undefined };
+    if (api) lua.body = JSON.stringify({ key: ma, o: o }); else { lua.mode = "no-cors"; lua.body = d; }
+    return fetch(api || form.action, lua).then(function (r) {
+      if (!api) return false;
+      return r.json().then(function (x) { if (!x || !x.ok) throw new Error("khong nhan"); return true; });
+    }).then(function (x) { clearTimeout(hen); return x; }, function (e) { clearTimeout(hen); throw e; });
   }
 
   function bo() {
@@ -187,13 +196,17 @@
     pb.style.transformOrigin = "0 0";
     var bay = tinh ? Promise.resolve() : xong(chay(pb, [{ transform: tu }, { transform: tren }], 700));
 
-    Promise.all([gui(), bay]).then(function () {
+    var chac = false;
+    Promise.all([gui(), bay]).then(function (kq) {
+      chac = kq[0]; ma = "";
       if (tinh) return;
       return xong(chay(pb, [{ transform: tren, clipPath: "inset(-30px -30px 0 -30px)" }, { transform: trong, clipPath: "inset(-30px -30px 100% -30px)" }], 650, "ease-in"));
     }).then(function () {
       pb.hidden = true; thu.classList.remove("mo-nap");
       var t = ten.value.trim(), l = lh.value.trim();
-      $("[data-xong]").textContent = (l ? T.xong_co : T.xong_khong).replace("{ten}", t || T.ban).replace("{lh}", l);
+      var cg = form.querySelector(".hom-ay input:checked"), on = cg && T.cam_on[cg.value]; // lời cảm ơn theo cảm giác khách chọn
+      $("[data-xong]").textContent = on ? on + (l ? " " + T.co_lh.replace("{lh}", l) : "") : (l ? T.xong_co : T.xong_khong).replace("{ten}", t || T.ban).replace("{lh}", l);
+      if (chac && window.hnbDo) window.hnbDo("submit_feedback_letter", { house_id: nha().dataset.nha });
       if (!tinh) $("#cHomThu").animate([{ translate: "0 0" }, { translate: "0 5px" }, { translate: "0 -2px" }, { translate: "0 0" }], { duration: 380, delay: 120 });
       thu.classList.add("sang");
       document.dispatchEvent(new Event("hnb:thu"));

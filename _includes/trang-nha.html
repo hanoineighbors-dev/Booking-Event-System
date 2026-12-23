@@ -1,0 +1,140 @@
+{%- comment %}
+  Trang riêng của một căn nhà, dùng chung cho cả ba nhà và hai thứ tiếng. `page.nha` là id trong _data/locations.yml.
+  Ba nhà cùng một bộ khối, khác nhau ở thứ tự khối (`thu_tu` trong locations.yml) và nhịp trình bày (.nha--<id> trong nha.css).
+{% endcomment -%}
+{% assign lang = page.lang | default: "vi" %}{% assign L = site.data.chu[lang] %}{% assign N = L.tn -%}
+{% assign loc = site.data.locations | where: "id", page.nha | first %}{% assign t = loc %}{% if lang == "en" %}{% assign t = loc.en %}{% endif -%}
+{% assign hm = site.data.menu | where: "id", loc.ma | first -%}
+{% assign menu_url = L.goc | append: loc.menu | relative_url -%}
+{% assign menu_goc = L.goc | append: "/menu/" | relative_url -%}
+{%- capture mo %}{% if lang == "en" %}{{ loc.mo_cua }} am{% else %}{{ loc.mo_cua }}{% endif %}{% endcapture -%}
+{%- capture dong %}{% if lang == "en" and loc.dong_cua == "0:00" %}midnight{% else %}{{ loc.dong_cua }}{% endif %}{% endcapture -%}
+{%- assign gio = N.mo | replace: "{mo}", mo | replace: "{dong}", dong -%}
+{% include events-split.html %}
+<div class="nha nha--{{ loc.id }}" data-nha="{{ loc.id }}" data-trang-nha>
+<section class="n-dau">
+  <img class="n-dau-anh" src="{{ '/assets/home/nha/' | append: loc.anh_bia | append: '.webp' | relative_url }}" alt="{% for a in loc.photos %}{% if a.file == loc.anh_bia %}{{ a[lang] | escape }}{% endif %}{% endfor %}, {{ loc.short }}" width="800" height="1000" fetchpriority="high">
+  <div class="wrap">
+    <h1>{{ loc.short }}</h1>
+    <p class="n-dc">{% if loc.floor %}{{ t.floor }}, {% endif %}{{ loc.street }}, {{ loc.district }}</p>
+    <p class="n-cau">{{ t.cau }}</p>
+    <div class="btns">
+      <a class="btn gold" href="{{ loc.map }}" target="_blank" rel="noopener">{{ L.chi_duong }}</a>
+      <a class="btn ghost" href="{{ menu_url }}">{{ L.xem_menu }}</a>
+    </div>
+    <p class="n-gio">{{ gio }}<br><a href="#gui-xe" data-gui-xe>{{ L.gui_xe }}</a></p>
+    <div class="n-nho" data-nho-hop hidden>
+      {%- assign nho_co = L.nho.bo %}
+      <button type="button" data-nho-nha="{{ loc.ma }}" data-chua="{{ L.nho.nho | escape }}" data-co="{{ nho_co | escape }}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2 12 4.5l8 6.7M6.4 9.6V19h11.2V9.6"/><path class="tim" d="M12 16.4c-2-1.3-3-2.3-3-3.5 0-1.7 2.2-2.2 3-.7.8-1.5 3-1 3 .7 0 1.2-1 2.2-3 3.5z"/></svg><span data-chu>{{ L.nho.nho }}</span></button>
+      {%- assign nho_tiep = L.nho.tiep | replace: "{nha}", loc.short %}
+      <p data-nho-loi role="status" hidden>{{ nho_tiep }}</p>
+    </div>
+  </div>
+</section>
+
+{%- for khoi in loc.thu_tu %}
+{%- comment %} event-card.html dùng lại tên biến `t`, nên mỗi khối lấy lại cho đúng nhà {% endcomment %}
+{%- assign t = loc %}{% if lang == "en" %}{% assign t = loc.en %}{% endif %}
+{%- case khoi %}
+
+{%- when "chuyen" %}
+<section class="n-chuyen wrap" aria-labelledby="h-chuyen">
+  <h2 id="h-chuyen">{{ N.chuyen }}</h2>
+  <p>{{ t.chuyen }}</p>
+</section>
+
+{%- when "hop" %}
+<section class="n-hop wrap" aria-labelledby="h-hop">
+  <h2 class="h2" id="h-hop">{{ N.hop_voi }}</h2>
+  <ul>
+    {%- for x in t.hop_voi %}
+    <li>{{ x }}</li>
+    {%- endfor %}
+  </ul>
+</section>
+
+{%- when "anh" %}
+<section class="n-anh" aria-labelledby="h-anh">
+  <div class="wrap">
+    <h2 class="h2" id="h-anh">{{ N.anh }}</h2>
+    <ul class="n-luoi" data-album>
+      <li class="n-dau-luoi"><a href="{{ loc.photo | relative_url }}" aria-label="{{ N.phong_to }}: {{ t.photo_alt | escape }}"><img src="{{ loc.photo | relative_url }}" alt="{{ t.photo_alt | escape }}" width="{{ loc.photo_rong }}" height="{{ loc.photo_cao }}" loading="lazy" style="object-position:{{ loc.photo_position }}"></a><p>{{ t.photo_cap }}</p></li>
+      {%- for a in loc.photos %}{% unless a.file == loc.anh_bia %}
+      {%- assign u = '/assets/home/nha/' | append: a.file | append: '.webp' | relative_url %}
+      <li><a href="{{ u }}" aria-label="{{ N.phong_to }}: {{ a[lang] | escape }}"><img src="{{ u }}" alt="{{ a[lang] | escape }}" width="800" height="1000" loading="lazy"></a><p>{{ a[lang] }}</p></li>
+      {%- endunless %}{% endfor %}
+    </ul>
+  </div>
+</section>
+
+{%- when "ban" %}
+<section class="n-ban" aria-labelledby="h-ban">
+  <div class="wrap">
+    <div class="n-ban-dau">
+      <h2 class="h2" id="h-ban">{{ N.tren_ban }}</h2>
+      <a class="more-link" href="{{ menu_url }}">{{ N.xem_het }} <span aria-hidden="true">→</span></a>
+    </div>
+    <ul class="n-mon">
+      {%- for i in hm.lan_dau limit:5 %}{% include mon.html menu=hm id=i %}{% if mon %}
+      <li><a href="{{ menu_goc }}#{{ hm.id }}/{{ mon.id }}">
+        {%- if mon.anh %}<img src="{{ '/assets/menu/mon/' | append: mon.anh | append: '.webp' | relative_url }}" alt="" width="264" height="264" loading="lazy">{% endif -%}
+        <b>{{ mon.ten | escape }}</b><i>{{ mon.gia }}K</i>
+        {%- if mon.phu and lang == "vi" %}<span class="phu">{{ mon.phu | escape }}</span>{% endif %}
+        {%- if mon_vi %}<span>{{ mon_vi }}</span>{% endif %}</a></li>
+      {%- endif %}{% endfor %}
+    </ul>
+  </div>
+</section>
+
+{%- when "sk" %}
+{%- assign sk_nha = upcoming | where: "location", loc.id %}{% assign sk_dem = sk_nha | where: "kind", "one-off" %}
+{%- if sk_nha.size > 0 %}
+<section class="n-sk wrap" aria-labelledby="h-sk" data-ev-section{% if sk_dem.size == 0 %} hidden{% endif %}>
+  <h2 class="h2" id="h-sk">{{ N.sk }}</h2>
+  <div class="n-sk-hang" data-ev-list="upcoming" data-on-past="hide">
+    {%- for e in sk_nha %}
+    {% include event-card.html event=e variant="tile" h=3 cho_lich=true %}
+    {%- endfor %}
+  </div>
+</section>
+{%- endif %}
+
+{%- when "truoc" %}
+<section class="n-truoc wrap" aria-labelledby="h-truoc">
+  <h2 class="h2" id="h-truoc">{{ N.truoc }}</h2>
+  <dl>
+    <div><dt>{{ N.gio }}</dt><dd>{{ gio }}.</dd></div>
+    <div id="gui-xe"><dt>{{ L.gui_xe }}</dt><dd><b>{{ L.xe_may }}</b> {{ t.parking_bike }}</dd><dd><b>{{ L.o_to }}</b> {{ t.parking_car }}</dd><dd><a href="{{ loc.map }}" target="_blank" rel="noopener">{{ L.chi_duong }}</a></dd></div>
+    {%- for x in t.can_biet %}
+    <div><dt>{{ x.h }}</dt><dd>{{ x.p }}</dd></div>
+    {%- endfor %}
+    {%- for x in L.hoi offset:1 %}
+    <div><dt>{{ x.q }}</dt><dd>{{ x.a }}</dd></div>
+    {%- endfor %}
+    <div><dt>{{ L.goi }} {{ loc.short }}</dt><dd><a href="{% include tel.html %}">{% if lang == 'en' %}+84 {{ loc.phone | slice: 1, 20 }}{% else %}{{ loc.phone }}{% endif %}</a></dd></div>
+  </dl>
+</section>
+
+{%- endcase %}
+{%- endfor %}
+
+{% include thiep.html %}
+
+<section class="n-thu"><div class="wrap">{% include moi-thu.html loc=loc %}</div></section>
+</div>
+
+<nav class="n-khac wrap" aria-labelledby="h-khac">
+  <h2 class="h2" id="h-khac">{{ N.khac }}</h2>
+  <ul>
+    {%- for o in site.data.locations %}{% unless o.id == loc.id %}{% assign ot = o %}{% if lang == "en" %}{% assign ot = o.en %}{% endif %}
+    <li data-nha="{{ o.id }}"><a href="{{ L.goc | append: '/houses/' | append: o.id | append: '/' | relative_url }}"><img src="{{ '/assets/home/nha/' | append: o.anh_bia | append: '.webp' | relative_url }}" alt="" width="800" height="1000" loading="lazy"><b>{{ o.short }}</b><span>{% if o.floor %}{{ ot.floor }}, {% endif %}{{ o.street }}</span><span class="n-khac-cau">{{ ot.cau }}</span></a></li>
+    {%- endunless %}{% endfor %}
+  </ul>
+</nav>
+
+<dialog class="album" data-album-hop aria-label="{{ N.anh }}, {{ loc.short }}">
+  <div class="album-dai" tabindex="0"></div>
+  <div class="album-duoi"><button type="button" data-di="-1" aria-label="{{ L.anh_truoc }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span data-so aria-live="polite"></span><button type="button" data-di="1" aria-label="{{ L.anh_sau }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <button class="hop-dong" type="button" data-dong>{{ N.dong }}</button>
+</dialog>
+{% include schema-nha.html %}

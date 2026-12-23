@@ -32,6 +32,39 @@
 .houses .h2{margin-bottom:30px}
 .house-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
 .house{min-width:0}
+/* Chọn theo dịp (_includes/chon-dip.html) */
+.dip{margin:0 0 64px}
+.dip fieldset{border:0;margin:0;padding:0;min-width:0}
+.dip legend{padding:0;margin:0 0 14px;font-size:17px;font-weight:600;line-height:1.5}
+.dip-hang{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:32px;border-top:1px solid var(--stone)}
+.dip-muc{display:contents}
+.dip-muc label{position:relative;display:flex;align-items:center;min-height:66px;border-bottom:1px solid var(--line);font:italic 500 21px/1.3 var(--serif);cursor:pointer}
+.dip-muc input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.dip-muc label>span{position:relative;padding:8px 14px 8px 0;transition:color .2s,padding .3s}
+.dip-muc label:hover>span{color:var(--terracotta-chu)}
+.dip-muc svg{position:absolute;inset:-7px -4px -5px 0;width:calc(100% + 4px);height:calc(100% + 12px);fill:none;stroke:var(--terracotta);stroke-width:2;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;opacity:0;overflow:visible;pointer-events:none}
+.dip-muc input:checked~span{padding-left:16px}
+.dip-muc input:checked~span svg{opacity:1;stroke-dashoffset:0;transition:stroke-dashoffset .6s ease}
+.dip-muc label:has(:focus-visible){outline:3px solid var(--gold);outline-offset:-3px}
+.dip-kq{order:1;grid-column:1/-1;display:none;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:48px;align-items:center;padding:36px 0 0}
+.dip-muc:has(input:checked) .dip-kq{display:grid}
+.dip-muc.chon .dip-kq{display:grid}
+.dip-anh img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:6px;background:var(--line)}
+.dip-goi{margin:0 0 4px;color:var(--ink-soft);font-size:15px}
+.dip-kq h3{font-family:var(--serif);font-weight:500;font-size:clamp(34px,4.6vw,54px);line-height:1.08;margin:0 0 6px}
+.dip-dc{margin:0 0 16px;font-weight:600}
+.dip-vi{margin:0 0 24px;font-size:19px;line-height:1.6;max-width:30em;text-wrap:pretty}
+.dip .acts{max-width:420px}
+.dip-phu{display:flex;gap:28px;margin:10px 0 0}
+.dip-phu a,.dip-phu button{appearance:none;border:0;background:none;margin:0;padding:12px 0;font:600 15px/1.4 var(--sans);color:var(--terracotta-chu);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.dip-phu button{color:var(--ink-soft)}
+.dip-khac{list-style:none;margin:18px 0 0;padding:16px 0 0;border-top:1px solid var(--line);font-size:15px;color:var(--ink-soft);max-width:36em;display:grid;gap:8px}
+.dip-khac a{color:var(--charcoal);font-weight:600;text-underline-offset:3px}
+.dip-phu :focus-visible,.dip-khac a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.nha-quen{margin:-36px 0 40px;font-size:15px;color:var(--ink-soft)}
+.nha-quen[hidden]{display:none}
+.nha-quen a{color:var(--charcoal);font-weight:600;text-underline-offset:4px;display:inline-block;padding:10px 0;margin-right:18px}
+
 /* Dải ảnh từng nhà: vuốt ngang, không cần JS. Nút qua lại do nha.js bật. */
 .shots{position:relative}
 .shots-row{list-style:none;margin:0;padding:0;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:6px}
@@ -49,13 +82,15 @@
 .shots-nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .house-body{padding-top:20px}
 .house h3{font-family:var(--serif);font-weight:500;font-size:32px;line-height:1.15;margin:0 0 4px}
+.house h3 a{color:inherit;text-decoration:none}
+.house h3 a:hover{color:var(--terracotta-chu)}
+.vao-nha{display:block;margin-top:10px;padding:11px 0;font-weight:600;color:var(--charcoal);text-decoration:none}
+.vao-nha:hover{color:var(--terracotta-chu)}
 .house .addr{margin:0 0 12px;font-weight:600}
 .house .about{margin:0 0 20px;color:var(--ink-soft)}
 .acts{display:flex;gap:10px}
 .acts .btn{width:auto;flex:1;justify-content:center;padding:15px 12px}
-.btn.line{box-shadow:inset 0 0 0 1.5px var(--charcoal);color:var(--charcoal)}
-.btn.line:hover{background:var(--charcoal);color:var(--cream)}
-.house .tel{display:inline-block;margin-top:10px;padding:10px 0;font-weight:600;color:var(--terracotta);text-underline-offset:4px}
+.house .tel{display:inline-block;margin-top:0;padding:10px 0;font-weight:600;color:var(--terracotta-chu);text-underline-offset:4px}
 .house details{border-top:1px solid var(--line)}
 .house summary{padding:13px 0;font-weight:600;cursor:pointer;font-size:15px}
 .house details p{margin:0 0 10px;font-size:15px;line-height:1.55;color:var(--ink-soft)}
@@ -72,6 +107,9 @@
 .story h2{font-family:var(--serif);font-weight:500;font-size:clamp(30px,4.2vw,54px);line-height:1.15;margin:0 0 12px;max-width:15em;text-wrap:balance}
 .story h2 em{color:var(--gold)}
 .story p{margin:0;font-size:18px;color:#E6DED1}
+
+/* ---------- Lời mời viết thư trước chân trang ---------- */
+.cuoi-nha{padding-top:88px;padding-bottom:88px}
 
 @media (min-width:761px) and (max-width:1000px){
   .hero::before{background:linear-gradient(rgba(12,10,8,.72),rgba(12,10,8,.62) 80px,transparent 170px),linear-gradient(90deg,rgba(12,10,8,.7) 45%,transparent 66%)}
@@ -108,6 +146,15 @@
   .soon .ev-cta{padding:10px 16px;font-size:14px}
   .soon-list{gap:14px}
   .houses{padding-top:60px;padding-bottom:60px}
+  .dip{margin-bottom:52px}
+  .dip-hang{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px}
+  .dip-muc label{font-size:18px;min-height:62px}
+  .dip-kq{grid-template-columns:1fr;gap:20px;padding-top:24px}
+  .dip-anh img{aspect-ratio:5/4;object-position:50% 60%}
+  .dip-vi{font-size:17px;margin-bottom:20px}
+  .dip-phu{margin-top:6px}
+  .nha-quen{margin:-32px 0 32px}
+  .cuoi-nha{padding-top:60px;padding-bottom:60px}
   .house-list{grid-template-columns:1fr;gap:44px}
   .shots{margin-right:-16px}
   .shots-row{border-radius:6px 0 0 6px;padding-right:16px}

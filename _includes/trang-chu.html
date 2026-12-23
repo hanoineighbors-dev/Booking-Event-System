@@ -2,7 +2,8 @@
 {% assign lang = page.lang | default: "vi" %}{% assign L = site.data.chu[lang] -%}
 {% include events-split.html %}
 <section class="hero">
-  <img class="hero-pic" src="{{ '/assets/home/ngo.jpg' | relative_url }}?v=2" alt="{{ L.hero_alt }}" width="1000" height="1501" fetchpriority="high">
+  {%- comment %} Đổi ảnh đầu trang: thay cả ba file ngo.jpg, ngo-1000.webp, ngo-720.webp {% endcomment %}
+  <picture><source type="image/webp" srcset="{{ '/assets/home/ngo-720.webp' | relative_url }} 720w, {{ '/assets/home/ngo-1000.webp' | relative_url }} 1000w" sizes="(max-width:760px) 100vw, 560px"><img class="hero-pic" src="{{ '/assets/home/ngo.jpg' | relative_url }}?v=2" alt="{{ L.hero_alt }}" width="1000" height="1501" fetchpriority="high"></picture>
   <div class="wrap">
     <h1>{{ L.hero_h1 }}</h1>
     <p class="lead">{{ L.hero_lead }}</p>
@@ -30,6 +31,12 @@
 <section class="houses wrap" id="ba-can-nha" aria-labelledby="h-nha">
   <span id="co-so"></span><span id="ghe-choi"></span>
   <h2 class="h2" id="h-nha">{{ L.ba_nha }}</h2>
+  {% include chon-dip.html %}
+  <p class="nha-quen" data-nha-quen hidden>
+    {%- for loc in site.data.locations %}{% assign lt = L.nho.loi_tat | replace: "{nha}", loc.short %}
+    <span data-ma="{{ loc.ma }}" hidden><a href="{{ L.goc | append: '/houses/' | append: loc.id | append: '/' | relative_url }}">{{ lt }}</a> <a href="{{ L.goc | append: loc.menu | relative_url }}">{{ L.xem_menu }}</a></span>
+    {%- endfor %}
+  </p>
   <div class="house-list">
     {%- for loc in site.data.locations %}{% assign t = loc %}{% if lang == "en" %}{% assign t = loc.en %}{% endif %}
     <article class="house" data-nha="{{ loc.id }}">
@@ -48,13 +55,14 @@
         </div>
       </div>
       <div class="house-body">
-        <h3>{{ loc.short }}</h3>
+        <h3><a href="{{ L.goc | append: '/houses/' | append: loc.id | append: '/' | relative_url }}">{{ loc.short }}</a></h3>
         <p class="addr">{% if loc.floor %}{{ t.floor }}, {% endif %}{{ loc.street }}, {{ loc.district }}</p>
         <p class="about">{{ t.about }}</p>
         <div class="acts">
           <a class="btn dark" href="{{ loc.map }}" target="_blank" rel="noopener" aria-label="{{ L.chi_duong }}: {{ loc.short }}">{{ L.chi_duong }}</a>
           <a class="btn line" href="{{ L.goc | append: loc.menu | relative_url }}" aria-label="{{ L.xem_menu }}: {{ loc.short }}">{{ L.xem_menu }}</a>
         </div>
+        <a class="vao-nha" href="{{ L.goc | append: '/houses/' | append: loc.id | append: '/' | relative_url }}">{{ L.xem_nha }}<span class="an">: {{ loc.short }}</span> <span aria-hidden="true">→</span></a>
         <a class="tel" href="{% include tel.html %}">{{ L.goi }} {% if lang == 'en' %}+84 {{ loc.phone | slice: 1, 20 }}{% else %}{{ loc.phone }}{% endif %}</a>
         <details>
           <summary>{{ L.gui_xe }}</summary>
@@ -79,4 +87,5 @@
     <p>{{ L.chuyen_p }}</p>
   </div>
 </section>
+<section class="wrap cuoi-nha">{% include moi-thu.html %}</section>
 {% include schema-locations.html %}

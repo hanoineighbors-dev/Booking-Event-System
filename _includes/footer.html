@@ -17,7 +17,7 @@
       <h2 class="sf-h">{{ L.ba_can_nha }}</h2>
       <ul class="sf-list">
         {%- for loc in site.data.locations %}
-        <li data-nha="{{ loc.id }}"><a href="{{ loc.map }}" target="_blank" rel="noopener"><b>{{ loc.short }}</b> · {% if loc.floor %}{% if lang == 'en' %}{{ loc.en.floor }}{% else %}{{ loc.floor }}{% endif %}, {% endif %}{{ loc.street }}{% if loc.district != "" %}, {{ loc.district }}{% endif %}</a><a class="sf-tel" href="{% include tel.html %}">{% if lang == 'en' %}+84 {{ loc.phone | slice: 1, 20 }}{% else %}{{ loc.phone }}{% endif %}</a></li>
+        <li data-nha="{{ loc.id }}"><a href="{{ L.goc | append: '/houses/' | append: loc.id | append: '/' | relative_url }}"><b>{{ loc.short }}</b> · {% if loc.floor %}{% if lang == 'en' %}{{ loc.en.floor }}{% else %}{{ loc.floor }}{% endif %}, {% endif %}{{ loc.street }}{% if loc.district != "" %}, {{ loc.district }}{% endif %}</a><a class="sf-tel" href="{% include tel.html %}">{% if lang == 'en' %}+84 {{ loc.phone | slice: 1, 20 }}{% else %}{{ loc.phone }}{% endif %}</a></li>
         {%- endfor %}
       </ul>
       <p class="sf-hours">{{ L.gio }}.</p>

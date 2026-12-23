@@ -199,6 +199,7 @@
     c.addEventListener('click', function (e) {
       var a = e.target.closest('a'); if (!a) return;
       e.preventDefault();
+      if (M.boLoc) M.boLoc(); // nhóm món có thể đang ẩn vì khách đang lọc
       document.getElementById(a.hash.slice(1)).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
       try { history.replaceState(null, '', a.hash); } catch (x) {}
     });
@@ -212,10 +213,15 @@
     fit(); ui(); lastSpy = null; spy();
     scrollTo({ top: 0, behavior: 'instant' });
   }
-  document.querySelectorAll('.swap').forEach(function (b) { b.addEventListener('click', function () {
+  document.querySelectorAll('.swap[data-to]').forEach(function (b) { b.addEventListener('click', function () {
     view(b.getAttribute('data-to'));
     try { sessionStorage.setItem('hnb_xem', b.getAttribute('data-to')); } catch (e) {}
   }); });
+
+  // Món (#nt/hot-chick-burger), ô tìm và danh sách đã lưu nằm ở tim-mon.js, gắn vào đây qua window.hnbMenu
+  var MA = /^#(tt|nt|hc)([-\/]|$)/, goc = tabs[0].getAttribute('data-h');
+  if (window.hnbNho && window.hnbNho.nha()) goc = window.hnbNho.nha(); // khách nhờ nhớ một căn nhà: /menu/ mở nhà đó. Link có # luôn được ưu tiên
+  var M = window.hnbMenu = { nha: function () { return document.querySelector('.tab[aria-selected="true"]').getAttribute('data-h'); }, doi: function (h, push) { pick(document.querySelector('.tab[data-h="' + h + '"]'), push); }, xem: view, danhSach: listView, bar: bar, khiDoi: null, mo: null, boLoc: null, viTri: null };
 
   function track(name) { if (window.hnbDo) window.hnbDo(name, { house_id: cur.getAttribute('data-nha') }); } // đo lường, xem do-luong.js
   function pick(t, push) {
@@ -232,25 +238,30 @@
       sheet().setAttribute('data-state', 'closed');
       if (cur.querySelector('.duo')) choose('none');
       fit(); ui();
+      if (M.khiDoi) M.khiDoi();
       if (push) try { history.pushState(null, '', '#' + t.getAttribute('data-h')); } catch (e) {}
       if (push) { track('change_house'); track('view_menu'); }
   }
   tabs.forEach(function (t) { t.addEventListener('click', function () { pick(t, true); }); });
   // /menu/#tt, #nt, #hc mở đúng nhà; #nt-mon-no mở đúng nhà và cuộn tới nhóm món.
-  // Không có # thì là căn nhà đầu tiên (dùng khi khách bấm Back về đầu trang).
-  function tabOf(hash) { return document.querySelector('.tab[data-h="' + (/^#(tt|nt|hc)(-|$)/.test(hash) ? hash.slice(1, 3) : tabs[0].getAttribute('data-h')) + '"]'); }
+  // Không có # thì là căn nhà khách nhờ nhớ, chưa nhờ thì căn nhà đầu tiên (dùng cả khi khách bấm Back về đầu trang).
+  function tabOf(hash) { return document.querySelector('.tab[data-h="' + (MA.test(hash) ? hash.slice(1, 3) : goc) + '"]'); }
   function group(hash) { var g = hash.length > 3 && document.getElementById(hash.slice(1)); return g && g.classList.contains('mg') ? g : null; }
   pick(tabOf(location.hash), false);
   // Back, Forward, hoặc sửa # trên thanh địa chỉ: mở lại đúng nhà của địa chỉ đó
-  addEventListener('popstate', function () {
+  addEventListener('popstate', function (e) {
     var h = location.hash, g = group(h);
-    if (h && !/^#(tt|nt|hc)(-|$)/.test(h)) return;
+    if (h && !MA.test(h)) { if (M.mo) M.mo(h); return; }
     pick(tabOf(h), false);
+    if (e.hnbHop) scrollTo({ top: e.hnbY, behavior: 'instant' }); // vừa đóng một món: về đúng chỗ đang đọc
+    if (h.charAt(3) === '/') { if (M.mo) M.mo(h); return; }
+    if (e.hnbHop) return;
     if (h === '#nt-do-an') choose('food');
     if (g && listView()) g.scrollIntoView(); else if (listView()) toTop();
   });
   // Nút đổi tiếng (site.js) hỏi: khách đang xem nhà nào, nhóm món nào?
   window.hnbViTri = function () {
+    var v = M.viTri && M.viTri(); if (v) return v;
     var h = '#' + document.querySelector('.tab[aria-selected="true"]').getAttribute('data-h');
     if (!listView()) return cur.getAttribute('data-pick') === 'food' ? '#nt-do-an' : h;
     return lastSpy && cur.contains(lastSpy) && lastSpy !== cur.querySelector('.mg') ? '#' + lastSpy.id : h;

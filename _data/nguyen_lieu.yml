@@ -1,0 +1,111 @@
+# Từ điển để tìm món bằng tiếng Việt: menu in ghi thành phần bằng tiếng Anh, khách hay gõ tiếng Việt.
+# Bên trái: chữ tiếng Anh như trong dòng `ta` của menu.yml (viết thường). Bên phải: các cách gọi tiếng Việt, cách nhau bằng dấu phẩy.
+# Món mới có thành phần chưa có ở đây thì thêm một dòng.
+coffee: cà phê, cafe
+coldbrew: cold brew, cà phê ủ lạnh
+cold brew: coldbrew, ủ lạnh
+espresso: cà phê
+robusta: cà phê
+catimor: cà phê
+cream: kem
+milk: sữa
+condensed milk: sữa đặc
+caramel: caramen
+cream cheese: kem phô mai
+sour cream: kem chua
+apricot: mơ, ô mai
+pomelo: bưởi
+raspberry: mâm xôi, phúc bồn tử
+raspberries: mâm xôi
+mulberry: dâu tằm
+orange: cam
+almond: hạnh nhân
+almonds: hạnh nhân
+matcha: trà xanh
+hojicha: houjicha, trà rang
+houjicha: hojicha, trà rang
+pandan: lá dứa
+coconut: dừa
+earlgrey: trà đen, bá tước, earl grey
+oolong: ô long, trà
+hibiscus: dâm bụt, hibicus
+jasmine: nhài, lài
+osmanthus: quế hoa, hoa mộc
+lychee: vải
+lemon: chanh vàng, chanh
+lime: chanh
+mango: xoài
+peach: đào
+strawberry: dâu tây
+strawberries: dâu tây
+cranberry: nam việt quất
+star fruit: khế
+ambarella: cóc
+pear: lê
+pineapple: dứa, thơm
+ginger: gừng
+rocket: rau rocket, xà lách rocket
+kale: cải xoăn
+mint: bạc hà
+cacao: ca cao, socola
+cantaloupe: dưa lưới, dưa vàng
+banana: chuối
+pistachio: hạt dẻ cười, dẻ
+honey: mật ong
+cinnamon: quế
+whisky: rượu
+gin: rượu
+wine: rượu
+rice: gạo, cơm rượu
+absinthe: rượu
+beer: bia
+croissant: bánh sừng bò
+onion: hành
+onions: hành
+jambon: thịt nguội, giăm bông
+bacon: thịt xông khói, ba chỉ
+ham: thịt nguội
+fries: khoai tây chiên
+french fries: khoai tây chiên
+rosemary: hương thảo
+cheese: phô mai
+cheese cake: bánh phô mai
+cheddar: phô mai
+mozzarella: phô mai
+parmesan: phô mai
+cake: bánh
+tomato: cà chua
+tomatoes: cà chua
+basil: húng quế
+garlic: tỏi
+walnut: óc chó
+mugwort: ngải cứu
+chicken: gà
+avocado: bơ
+goose: ngỗng
+plum: mận
+shrimp: tôm
+carrot: cà rốt
+rice paddy herb: ngò om, rau ngổ
+squid ink: mực đen
+pasta: mỳ ý, mì ý, mỳ
+mushroom: nấm
+mushrooms: nấm
+truffle: nấm truffle
+beef: bò, thịt bò
+perilla: tía tô
+chili: ớt
+chilli: ớt
+bell pepper: ớt chuông
+bell peppers: ớt chuông
+cabbage: bắp cải
+corn: ngô, bắp
+egg: trứng
+butter: bơ
+maple syrup: siro phong
+ice cream: kem
+pancake: bánh kếp
+toast: bánh mì nướng
+"pâté": pate, pa tê
+tea: trà
+juice: nước ép

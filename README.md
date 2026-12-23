@@ -2,10 +2,16 @@
 
 Website của Hanoi Neighbors. Chạy trên **GitHub Pages**: mỗi khi nhánh `main` thay đổi, GitHub tự build site bằng **Jekyll** (khoảng 1–2 phút) rồi đưa lên hanoineighbors.com. Không cần cài đặt hay server gì thêm.
 
+> Đổi giá, thêm món, đổi giờ, đổi ảnh: xem [HUONG-DAN-CAP-NHAT.md](HUONG-DAN-CAP-NHAT.md).
+
 ## Sơ đồ site
 
 ```
-/                       Trang chủ: giới thiệu, sự kiện, tuyển dụng, cơ sở
+/                       Trang chủ: giới thiệu, chọn căn nhà theo dịp, sự kiện, ba căn nhà
+├── /houses/<nhà>/      Trang riêng: warm-hands, big-hug, sincerely
+├── /menu/              Menu ba căn nhà. #nt là Big Hug, #nt/hot-chick-burger là một món
+├── /thu/               Viết thư cho Nhà. ?house=tt|nt|hc dán sẵn tem
+├── /en/…               Bản tiếng Anh của các trang trên (trang thư là /en/letter/)
 ├── /events/            Danh sách sự kiện: "Sắp diễn ra" và "Đã diễn ra"
 │   ├── /events/dragbrunch/             Trang đặt chỗ Dập Dìu Drag Brunch (trang riêng)
 │   ├── /events/jazzbenxom2026/         Jazz Bên Xóm 24.12.2026 (trang riêng)
@@ -22,7 +28,12 @@ Luồng điều hướng: menu trên cùng (Sự kiện · Cơ sở · Tuyển d
 _config.yml           Cấu hình chung: tên site, mô tả, ảnh chia sẻ, link mạng xã hội
 _data/
   navigation.yml      Menu trên cùng và chân trang
-  locations.yml       Các cơ sở (tên, địa chỉ, link chỉ đường)
+  locations.yml       Các cơ sở: địa chỉ, giờ, gửi xe, quy định, ảnh, chuyện từng nhà
+  menu.yml            Món, giá, nhãn lọc, món gợi ý
+  ghi_chu_mon.yml     Câu tả vị, lưu ý của món (chờ đội sản phẩm duyệt)
+  nguyen_lieu.yml     Từ điển nguyên liệu Anh Việt cho ô tìm món
+  nhu_cau.yml         Dịp ghé và căn nhà gợi ý
+  chu.yml             Chữ giao diện hai thứ tiếng
   events.yml          Danh sách sự kiện, dùng cho trang chủ và /events/
 _layouts/default.html Khung chung của mọi trang chính
 _includes/            Các mảnh dùng lại: head, header, footer, thẻ sự kiện…
@@ -31,6 +42,11 @@ assets/css/<trang>.css  Giao diện riêng từng trang (home, events, tuyendung
 assets/js/site.js     Hiệu ứng, đổi tiếng Việt/Anh mà vẫn ở đúng chỗ đang xem
 assets/js/su-kien.js  Thẻ sự kiện: tự đổi nhãn và nút theo giờ Hà Nội và số chỗ thật
 assets/js/dat-ve.js   Tính tiền, gợi ý vé nhóm, trạng thái sự kiện (hàm dùng chung, không có giá nào ghi sẵn)
+assets/js/nho.js      Căn nhà quen và món đã lưu, chỉ nằm trên máy khách (localStorage hnb_nho)
+assets/js/hop.js      Hộp thoại đóng được bằng nút Back
+assets/js/menu.js, tim-mon.js   Trang menu; tìm, lọc, xem kỹ, lưu món
+assets/js/chon-dip.js, trang-nha.js, thiep.js   Chọn dịp, trang từng nhà, tấm thiệp rủ bạn
+assets/js/thu.js, thu/backend/   Trang thư; người nhận thư có xác nhận (cách bật ghi ở đầu Code.gs)
 assets/js/ngon-ngu.js   Đổi tiếng tại chỗ trên trang đặt vé
 assets/js/don-ve.js     Tờ thanh toán và bốn trạng thái đơn
 assets/js/tim-ve.js     "Tìm lại vé của mình" qua email
@@ -121,9 +137,12 @@ rồi mở http://localhost:4000.
 Các bài test chạy trên Google Sheet giả lập và chặn mọi kết nối ra ngoài, nên không tạo đơn thật, không gửi email. Cần Node 18 trở lên, phần `e2e` cần thêm Playwright (`npm i -g playwright`).
 
 ```
-node test/dat-ve.test.js && node test/chu.test.js && node test/backend.test.js
+node test/dat-ve.test.js && node test/chu.test.js && node test/backend.test.js && node test/thu.test.js
 node events/countdown2027/backend/test/test.js && node events/jazzbenxom2026/backend/test/test.js
 
 jekyll build -d /tmp/hnb-site
-for t in ngon-ngu su-kien dat-ve don do-luong man-hinh; do node test/e2e/$t.test.js; done
+node test/du-lieu.test.js
+for t in ngon-ngu su-kien dat-ve don do-luong kham-pha man-hinh; do node test/e2e/$t.test.js; done
 ```
+
+Trang Jazz trên `main` còn là bản cũ, bản mới chờ đợt 2 của Sprint 01. Vì vậy `chu`, `backend`, và phần Jazz trong `don`, `su-kien` báo lỗi cho tới khi `git revert b4e557b`. Đã thử ghép commit đó vào nhánh này, các bài đều đạt.

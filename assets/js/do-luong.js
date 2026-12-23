@@ -9,6 +9,10 @@
      view_house · click_directions · click_call · click_message · view_menu · change_house · switch_language
      view_event · select_ticket · accept_group_offer · begin_checkout · booking_created · payment_confirmed
      ticket_retrieved · event_notification_signup
+     select_visit_mood · view_recommended_house · view_house_detail · select_favorite_house · remove_favorite_house
+     menu_search · menu_filter · view_menu_item · save_menu_item · remove_saved_item · share_menu_item
+     create_invitation · share_invitation · open_feedback_letter · submit_feedback_letter · click_parking_info
+   menu_search chỉ có số kết quả, không có chữ khách gõ. submit_feedback_letter chỉ gửi khi Nhà báo đã nhận thư (cần thu_api trong _config.yml).
    Chỉ gửi đúng tên và tham số có trong hai danh sách DO, THAM_SO bên dưới, thứ khác bị bỏ, để thông tin của khách không lọt vào đây.
    booking_created là vừa giữ chỗ, CHƯA trả tiền. payment_confirmed chỉ có khi Nhà đã xác nhận, mỗi đơn một lần trên một máy. */
 (function () {
@@ -68,8 +72,8 @@
     } catch (e) { }
   }
 
-  var DO = /^(view_house|click_directions|click_call|click_message|view_menu|change_house|switch_language|view_event|select_ticket|accept_group_offer|begin_checkout|booking_created|payment_confirmed|ticket_retrieved|event_notification_signup)$/;
-  var THAM_SO = ["house_id", "event_id", "language", "ticket_type", "ticket_quantity", "order_value", "currency", "source_page"];
+  var DO = /^(view_house|click_directions|click_call|click_message|view_menu|change_house|switch_language|view_event|select_ticket|accept_group_offer|begin_checkout|booking_created|payment_confirmed|ticket_retrieved|event_notification_signup|select_visit_mood|view_recommended_house|view_house_detail|select_favorite_house|remove_favorite_house|menu_search|menu_filter|view_menu_item|save_menu_item|remove_saved_item|share_menu_item|create_invitation|share_invitation|open_feedback_letter|submit_feedback_letter|click_parking_info)$/;
+  var THAM_SO = ["house_id", "event_id", "language", "ticket_type", "ticket_quantity", "order_value", "currency", "source_page", "item_id", "category_id", "filter_type", "result_count", "mood_id"];
   var cho = []; // khách đang xem gì lúc chưa trả lời bảng cookie: gửi sau khi đồng ý, bỏ đi nếu không
   function hnbDo(name, p) {
     if (!DO.test(name)) return false;
@@ -103,6 +107,7 @@
     if (el.hasAttribute("data-do-luong")) { e.preventDefault(); ask(); return; }
     var h = el.getAttribute("href");
     var nha = el.closest("[data-nha]"), o = nha ? { house_id: nha.getAttribute("data-nha") } : window.EV_SLUG ? { event_id: window.EV_SLUG } : {};
+    if (el.hasAttribute("data-mo-thu")) hnbDo("open_feedback_letter", o);
     if (/^https?:\/\/(m\.me|www\.messenger\.com)\//.test(h)) { track("contact", "Contact", { method: "messenger" }); hnbDo("click_message", o); }
     else if (/^tel:/.test(h)) { track("contact", "Contact", { method: "phone" }); hnbDo("click_call", o); }
     else if (/google\.[a-z.]+\/maps|maps\.app\.goo\.gl/.test(h)) { track("get_directions"); hnbDo("click_directions", o); }
@@ -112,6 +117,12 @@
   document.addEventListener("hnb:thu", function () { track("letter_sent"); });
   document.addEventListener("hnb:bao-minh", function () { track("sign_up", "CompleteRegistration", { method: "bao_minh" }); });
   document.addEventListener("hnb:bao-minh", function (e) { hnbDo("event_notification_signup", { event_id: e.detail || "" }); });
+
+  // Khách mở phần gửi xe của một căn nhà ở trang chủ
+  document.addEventListener("toggle", function (e) {
+    var h = e.target.open && e.target.matches && e.target.matches(".house details") && e.target.closest("[data-nha]");
+    if (h) hnbDo("click_parking_info", { house_id: h.getAttribute("data-nha") });
+  }, true);
 
   // Trang chủ: khách dừng ở căn nhà nào · Trang menu: đang xem menu nhà nào
   if ("IntersectionObserver" in window) {

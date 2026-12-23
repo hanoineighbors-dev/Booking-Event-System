@@ -1,0 +1,79 @@
+# "Hôm nay bạn muốn có một buổi như thế nào?" ở trang chủ: mỗi dịp gợi ý căn nhà nào.
+# Đổi gợi ý, đổi câu, thêm hay bớt dịp thì chỉ sửa file này. Bỏ một dịp = xoá cả mục.
+#
+#   id: mã ngắn, dùng cho đo lường (mood_id). Đặt rồi thì đừng đổi, để số liệu các tháng so được với nhau.
+#   vi, en: chữ khách bấm
+#   nha: một hoặc nhiều căn nhà. Mục ĐẦU TIÊN là gợi ý chính, các mục sau hiện ở dòng "Hoặc ghé".
+#     id: id trong locations.yml
+#     vi, en: vì sao hợp. Chỉ kể điều có thật ở nhà đó. Đừng hứa còn bàn, đừng hứa yên tĩnh.
+#     nhom: (không bắt buộc) mở menu đúng nhóm món, lấy `id` của nhóm trong menu.yml
+
+- id: solo
+  vi: Một mình một chút
+  en: A little time alone
+  nha:
+    - id: warm-hands
+      vi: "Ở Tuệ Tĩnh có mấy chiếc ghế cạnh cửa sổ, đủ cho một cuốn sách và một buổi chiều của riêng bạn."
+      en: "On Tuệ Tĩnh there are a few seats by the window. Just enough for a book and an afternoon of your own."
+    - id: sincerely
+      vi: "Hiên trên tầng sáu có ghế mây, ngồi nhìn trời cũng hết một ly."
+      en: "Up on the sixth floor there's a rattan chair on the porch, and a lot of sky."
+
+- id: date
+  vi: Một cuộc hẹn hai người
+  en: A date for two
+  nha:
+    - id: warm-hands
+      vi: "Hai chiếc ghế cạnh lò sưởi cũ ở Tuệ Tĩnh vừa đủ gần để nghe nhau kể chuyện."
+      en: "Two armchairs by the old fireplace on Tuệ Tĩnh, set just close enough to hear each other's stories."
+    - id: sincerely
+      vi: "Hiên nhà nhìn ra hồ, hợp với những câu chuyện chưa muốn kết thúc."
+      en: "A porch facing the lake, for conversations you're not ready to end."
+
+- id: friends
+  vi: Tụ tập cùng hội bạn
+  en: Catching up with friends
+  nha:
+    - id: big-hug
+      vi: "Nguyễn Thiếp có gian dài nhiều sofa và khoảng sân gạch bông, cả hội ngồi quây lại vẫn thoải mái."
+      en: "On Nguyễn Thiếp there's a long room full of sofas and a tiled courtyard, with space for the whole gang to gather round."
+    - id: sincerely
+      vi: "Sân gạch đỏ trên tầng sáu, cả hội cùng ngồi ngoài trời."
+      en: "A red-brick yard on the sixth floor, for sitting outside together."
+
+- id: eat
+  vi: Ăn một bữa thật ngon
+  en: A really good meal
+  nha:
+    - id: big-hug
+      nhom: mon-no
+      vi: "Bếp ở Nguyễn Thiếp đang chờ bạn, với những đĩa brunch, pasta và burger."
+      en: "The kitchen on Nguyễn Thiếp is waiting for you, with plates of brunch, pasta and burgers."
+
+- id: sunset
+  vi: Ngắm chiều xuống
+  en: Watching the day end
+  nha:
+    - id: sincerely
+      vi: "Trên tầng sáu có một khoảng hiên nhìn ra hồ. Nếu đi đúng chiều trời đẹp, bạn sẽ hiểu vì sao."
+      en: "There's a porch on the sixth floor that looks out over the lake. Catch it on a clear evening and you'll see why."
+    - id: warm-hands
+      vi: "Tầng thượng ở Tuệ Tĩnh có ghế mây và gió."
+      en: "The rooftop on Tuệ Tĩnh has rattan chairs and a breeze."
+
+- id: evening-drink
+  vi: Nhâm nhi một ly buổi tối
+  en: A slow drink in the evening
+  nha:
+    - id: sincerely
+      nhom: am-chen
+      vi: "Hoàng Cầu có mấy ấm chén rượu lên men để rót chậm từng ngụm, khi thành phố đã lên đèn. Dành cho bạn từ 18 tuổi."
+      en: "Hoàng Cầu serves fermented wine by the pot, for pouring slowly once the city lights are on. For neighbors 18 and over."
+    - id: warm-hands
+      nhom: cocktail
+      vi: "Vài ly cocktail và một ngọn đèn bàn ở Tuệ Tĩnh."
+      en: "A few cocktails and a table lamp on Tuệ Tĩnh."
+    - id: big-hug
+      nhom: cocktail
+      vi: "Vẫn những ly cocktail ấy, thêm một gian bếp ngay bên cạnh."
+      en: "The same cocktails, with a kitchen right next door."
