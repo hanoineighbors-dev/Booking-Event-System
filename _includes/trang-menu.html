@@ -2,12 +2,12 @@
 {% assign lang = page.lang | default: "vi" %}{% assign L = site.data.chu[lang] -%}
 <script>
   // Điện thoại đọc danh sách, màn hình rộng mở tờ gấp. Đặt trước khi vẽ trang để không bị nháy.
-  // Khách đã tự chọn cách xem trong lượt này thì giữ cách đó; link chỉ tới một nhóm món (#hc-am-chen) thì mở danh sách.
+  // Khách đã tự chọn cách xem trong lượt này thì giữ cách đó; link chỉ tới một nhóm món (#hc-am-chen) hay một món (#hc/dai-ngan) thì mở danh sách.
   (function () {
     var ds = {% if lang == "en" %}true{% else %}matchMedia("(max-width: 760px)").matches, chon = null;
     try { chon = sessionStorage.getItem("hnb_xem"); } catch (e) { }
     if (chon) ds = chon === "danh-sach";
-    if (/^#(tt|nt|hc)-/.test(location.hash) && location.hash !== "#nt-do-an") ds = true{% endif %};
+    if (/^#(tt|nt|hc)[-\/]/.test(location.hash) && location.hash !== "#nt-do-an") ds = true{% endif %};
     document.documentElement.setAttribute("data-xem", ds ? "danh-sach" : "to-gap");
   })();
 </script>
@@ -22,16 +22,50 @@
     {%- endfor %}
   </div>
   {%- for h in site.data.menu %}
-  <nav class="chips" data-for="{{ h.id }}" aria-label="{{ L.nhom_mon }}"{% unless forloop.first %} hidden{% endunless %}><div>
+  <nav class="chips" data-for="{{ h.id }}" aria-label="{{ L.nhom_mon }}"{% unless forloop.first %} hidden{% endunless %}><button class="chips-tim" type="button" data-toi-tim hidden aria-label="{{ L.mn.tim }}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button><div>
     {%- for g in h.nhom %}{% unless g.chi_to_gap %}<a href="#{{ h.id }}-{{ g.id }}">{% if L.dich %}{{ L.dich[g.ten] | escape }}{% else %}{{ g.ten | escape }}{% endif %}</a>{% endunless %}{% endfor -%}
   </div></nav>
   {%- endfor %}
 </div>
-{% if lang == "vi" %}<button class="swap swap-top" type="button" data-to="danh-sach">Xem dạng danh sách</button>{% endif %}
+<div class="m-dau" data-m-dau>
+  {%- if lang == "vi" %}
+  <button class="swap swap-top" type="button" data-to="danh-sach">Xem dạng danh sách</button>
+  {%- endif %}
+  <button class="swap swap-tim" type="button" data-toi-tim hidden>{{ L.mn.tim }}</button>
+  <button class="swap swap-luu" type="button" data-mo-luu hidden>{{ L.mn.mon_minh }} <span data-dem-luu></span></button>
+</div>
+<div class="m-tim" data-m-tim hidden>
+  <div class="m-tim-o" role="search">
+    <label class="sr" for="timMon" data-tim-nhan>{{ L.mn.tim }}</label>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+    <input id="timMon" type="search" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="{{ L.mn.tim_goi_y }}">
+    <button type="button" data-xoa-tim hidden aria-label="{{ L.mn.xoa }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="m-loc" role="group" aria-label="{{ L.mn.loc_nhan }}">
+    {%- for l in L.mn.loc %}
+    <button type="button" data-loc="{{ l[0] }}" aria-pressed="false">{{ l[1] }}</button>
+    {%- endfor %}
+  </div>
+  <button class="ct-chu m-luu" type="button" data-mo-luu hidden>{{ L.mn.mon_minh }} <span data-dem-luu></span></button>
+  <p class="m-bao" role="status" data-m-bao></p>
+  <div class="m-sang" data-m-sang></div>
+</div>
 
 {% for h in site.data.menu %}{% assign loc = site.data.locations | where: "id", h.nha | first %}
 <article class="house{% if forloop.first %} on{% endif %}" id="m-{{ h.id }}" data-nha="{{ loc.id }}" aria-labelledby="t-{{ h.id }}"{% unless forloop.first %} hidden{% endunless %}>
   <h2 class="sr" id="t-{{ h.id }}">Menu {{ loc.short }}, {% if loc.floor %}{% if lang == "en" %}{{ loc.en.floor }}{% else %}{{ loc.floor }}{% endif %}, {% endif %}{{ loc.street }}</h2>
+
+  {%- if h.lan_dau.size > 0 %}
+  <section class="lan-dau" aria-labelledby="ld-{{ h.id }}">
+    <h3 id="ld-{{ h.id }}">{{ L.mn.lan_dau }}</h3>
+    <p>{{ L.mn.lan_dau_p }}</p>
+    <ul>
+      {%- for i in h.lan_dau limit:5 %}{% include mon.html menu=h id=i %}{% if mon %}
+      <li><a href="#{{ h.id }}/{{ mon.id }}" data-mon="{{ mon.id }}"><b>{{ mon.ten | escape }}</b><i>{{ mon.gia }}K</i>{% if mon_vi %}<span>{{ mon_vi }}</span>{% elsif mon.phu and lang == "vi" %}<span>{{ mon.phu | escape }}</span>{% endif %}</a></li>
+      {%- endif %}{% endfor %}
+    </ul>
+  </section>
+  {%- endif %}
 
   <div class="mlist">
     {%- for g in h.nhom %}{% unless g.chi_to_gap %}
@@ -41,14 +75,15 @@
       <p class="mg-note">{% if L.dich %}{{ L.dich[g.ghi_chu] }}{% else %}{{ g.ghi_chu }}{% endif %}</p>
       {%- endif %}
       <ul>
-        {%- for m in g.mon %}
-        <li class="mi">{% if m.anh %}<img src="{{ '/assets/menu/mon/' | append: m.anh | append: '.webp' | relative_url }}" alt="" width="84" height="84" loading="lazy">{% endif %}<div><b>{{ m.ten | escape }}</b><i>{{ m.gia }}K</i>
+        {%- for m in g.mon %}{% unless m.an %}{% include mon.html menu=h id=m.id %}
+        <li class="mi" id="{{ h.id }}/{{ m.id }}" data-mon="{{ m.id }}" data-loai="{{ m.loai | default: g.loai | join: ' ' }}">{% if m.anh %}<img src="{{ '/assets/menu/mon/' | append: m.anh | append: '.webp' | relative_url }}" alt="" width="84" height="84" loading="lazy">{% endif %}<div><b><a href="#{{ h.id }}/{{ m.id }}">{{ m.ten | escape }}</a></b><i>{{ m.gia }}K</i>
           {%- if m.phu and lang == "vi" %}<span class="phu">{{ m.phu | escape }}</span>{% endif %}
-          {%- if m.ta %}<span>{{ m.ta | escape }}</span>{% endif %}
-          {%- if m.nong_da %}<span>{{ L.nong_da }}</span>{% endif %}
-          {%- if m.them %}<span>{% if L.dich %}{{ L.dich[m.them] | escape }}{% else %}{{ m.them | escape }}{% endif %}</span>{% endif %}
+          {%- if mon_vi and m.phu == nil %}<span class="vi-giac">{{ mon_vi }}</span>{% endif %}
+          {%- if m.ta %}<span class="ta">{{ m.ta | escape }}</span>{% endif %}
+          {%- if m.nong_da %}<span class="nd">{{ L.nong_da }}</span>{% endif %}
+          {%- if m.them %}<span class="them">{% if L.dich %}{{ L.dich[m.them] | escape }}{% else %}{{ m.them | escape }}{% endif %}</span>{% endif %}
           {%- if m.nhan %}<span class="nhan">{% if L.dich %}{{ L.dich[m.nhan] | escape }}{% else %}{{ m.nhan | escape }}{% endif %}</span>{% endif %}</div></li>
-        {%- endfor %}
+        {%- endunless %}{% endfor %}
       </ul>
     </section>
     {%- endunless %}{% endfor %}
@@ -68,6 +103,7 @@
     <button class="swap" type="button" data-to="to-gap">Lật menu giấy như ở quán</button>
     {%- endif %}
   </div>
+  <div class="thu-cuoi">{% include moi-thu.html loc=loc %}</div>
 
   <div class="duo" role="group" aria-label="Chọn menu ở {{ loc.short }}">
     <button class="pick" data-pick="drink" type="button"><span class="pick-cv cv-fold"><img src="/assets/menu/logo-menu.png" alt=""></span><b>{% if h.quyen_do_an %}Menu đồ uống{% else %}Menu nhà {{ loc.short }}{% endif %}</b><span>Tờ gấp ba</span></button>
@@ -83,7 +119,7 @@
         <div class="face front {% if c == 'c' %}teal plain{% else %}cream{% endif %}">
           {%- for g in h.nhom %}{% if g.mat == c %}
           <section class="sec"><h3>{{ g.in | escape }}</h3><ul>
-            {%- for m in g.mon %}<li><b>{{ m.ten | escape }}</b>{% if m.nong_da %}<span class="hc" title="Có nóng và đá" aria-label="có nóng và đá">❄︎ ♨︎</span>{% endif %}<i>{{ m.gia }}K</i><span>{{ m.ta | escape }}</span></li>{% endfor -%}
+            {%- for m in g.mon %}{% unless m.an %}<li><b>{{ m.ten | escape }}</b>{% if m.nong_da %}<span class="hc" title="Có nóng và đá" aria-label="có nóng và đá">❄︎ ♨︎</span>{% endif %}<i>{{ m.gia }}K</i><span>{{ m.ta | escape }}</span></li>{% endunless %}{% endfor -%}
           </ul></section>
           {%- endif %}{% endfor %}
           {%- if h.hinh[c] %}<img class="art bottom" src="/assets/menu/{{ h.hinh[c] }}.png" alt="" aria-hidden="true" loading="lazy">{% endif %}
@@ -113,3 +149,28 @@
 </div>
 
 <dialog class="zoom" aria-label="Xem rõ trang"><button class="zoom-x" type="button">Đóng</button><div class="zoom-in"></div></dialog>
+
+<dialog class="ct" data-ct aria-labelledby="ctTen">
+  <div class="ct-in" data-ct-in></div>
+  <button class="hop-dong" type="button" data-dong>{{ L.tn.dong }}</button>
+</dialog>
+<dialog class="ct luu" data-luu aria-labelledby="luuTen">
+  <div class="ct-in">
+    <h2 id="luuTen" tabindex="-1" autofocus>{{ L.mn.mon_minh }}</h2>
+    <ul class="luu-ds" data-luu-ds></ul>
+    <p class="luu-trong" data-luu-trong hidden>{{ L.mn.trong }}</p>
+    <p class="luu-nha" data-luu-nha hidden></p>
+    <p class="ct-nho">{{ L.mn.tren_may }}</p>
+    <p class="ct-nho" data-khong-nho hidden>{{ L.mn.khong_nho }}</p>
+    <button class="ct-chu" type="button" data-xoa-het>{{ L.mn.xoa_het }}</button>
+    <p class="ct-bao" role="status" data-luu-bao></p>
+  </div>
+  <button class="hop-dong" type="button" data-dong>{{ L.tn.dong }}</button>
+</dialog>
+{%- comment %} Dữ liệu cho tim-mon.js: tên và giá món đọc thẳng từ danh sách ở trên, ở đây chỉ có phần danh sách không hiện {% endcomment %}
+<script type="application/json" data-menu-dl>{
+  "chu": {{ L.mn | jsonify }}, "nho": {{ L.nho | jsonify }}, "nong_da": {{ L.nong_da | jsonify }}, "dich": {% if lang == "vi" %}{{ site.data.nguyen_lieu | jsonify }}{% else %}{}{% endif %},
+  "nha": { {%- for h in site.data.menu %}{% assign loc = site.data.locations | where: "id", h.nha | first %}"{{ h.id }}": { "ten": {{ loc.short | jsonify }}, "id": "{{ loc.id }}", "url": "{{ L.goc | append: '/houses/' | append: loc.id | append: '/' | relative_url }}" }{% unless forloop.last %}, {% endunless %}{% endfor -%} },
+  "ghi": { {%- for x in site.data.ghi_chu_mon.mon %}"{{ x[0] }}": { "vi": {% if x[1].duyet or site.data.ghi_chu_mon.hien_ban_nhap %}{{ x[1][lang] | jsonify }}{% else %}null{% endif %}{% if x[1].luu_y %}, "luu_y": {{ x[1].luu_y[lang] | jsonify }}, "luu_y_nha": {{ x[1].luu_y.nha | jsonify }}{% endif %} }{% unless forloop.last %}, {% endunless %}{% endfor -%} },
+  "an": { {%- assign dau = true %}{% for h in site.data.menu %}{% for g in h.nhom %}{% for m in g.mon %}{% if m.an and m.id %}{% unless dau %}, {% endunless %}{% assign dau = false %}"{{ h.id }}/{{ m.id }}": {{ m.ten | jsonify }}{% endif %}{% endfor %}{% endfor %}{% endfor -%} }
+}</script>

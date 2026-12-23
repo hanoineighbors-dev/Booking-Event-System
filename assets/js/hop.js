@@ -6,7 +6,7 @@
    Đóng xong trang ở đúng chỗ khách đang đọc, con trỏ bàn phím về lại nút đã bấm. Hộp phát sự kiện `hnb:dong`. */
 (function () {
   "use strict";
-  var dang = null; // { hop, them, ve, nut, y }
+  var lui = null, dang = null; // { hop, them, ve, nut, y }
   function that(d) { // đóng thật, không đụng tới lịch sử
     dang = null;
     document.documentElement.classList.remove("co-hop"); document.body.style.paddingRight = "";
@@ -32,10 +32,14 @@
   }
   function dong(hop) {
     var d = dang; if (!d || d.hop !== hop) return;
-    if (d.them) { that(d); history.back(); return; }
+    if (d.them) { that(d); lui = d; history.back(); return; }
     if (d.ve) try { history.replaceState(null, "", d.ve); } catch (e) { }
     that(d);
   }
-  addEventListener("popstate", function () { if (dang) that(dang); });
+  addEventListener("popstate", function (e) { // e.hnbHop: bước lùi này chỉ là đóng hộp, các file khác đừng cuộn trang
+    var d = dang || lui; lui = null; if (!d) return;
+    e.hnbHop = true; e.hnbY = d.y;
+    if (dang) that(dang);
+  });
   window.hnbHop = { mo: mo, dong: dong, get dang() { return dang && dang.hop; } };
 })();

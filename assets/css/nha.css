@@ -93,6 +93,7 @@
 .thiep canvas{width:100%;height:auto;display:block;box-shadow:0 1px 3px rgba(60,45,25,.3)}
 .thiep-chu{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:start;padding-top:22px}
 .thiep-chu>*{grid-column:1/-1;margin:0}
+.thiep h2:focus{outline:none}
 .thiep h2{font:500 32px/1.2 var(--serif);padding-right:90px}
 .thiep .thiep-nua{grid-column:auto;min-width:0}
 .thiep label{display:block;font-weight:600;font-size:15px;margin-bottom:6px}

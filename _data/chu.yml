@@ -109,8 +109,7 @@ vi:
     co_n: "{n} món ở {nha}"
     khong_co: "{nha} chưa có món này."
     khong_dau: "Chưa nhà nào có món này. Bạn thử một nguyên liệu khác, hoặc hỏi Nhà nhé."
-    nha_khac: "Nhà {nha} có {n} món"
-    sang: "Xem ở {nha}"
+    sang: "Xem {n} món ở {nha}"
     chi_tiet: Xem kỹ món này
     thanh_phan: Thành phần
     luu_y: Bạn lưu ý
@@ -126,6 +125,8 @@ vi:
     mon_minh: Mấy món mình thích
     trong: Bạn chưa lưu món nào. Mở một món rồi bấm Lưu món này, lần sau quay lại vẫn thấy.
     het: Tạm không còn trong menu
+    het_link: Món trong link này tạm không còn trong menu. Bạn xem mấy món khác nhé.
+    gia_o: "{gia} ở {nha}"
     mon_cu: Một món cũ
     tren_may: Danh sách này nằm trên máy của bạn, không gửi về Nhà và không tự sang máy khác.
     khong_nho: Trình duyệt đang chặn việc ghi nhớ, nên danh sách sẽ mất khi bạn đóng trang.
@@ -320,11 +321,10 @@ en:
       khong-con: Alcohol-free
       mon-an: Food
       banh-ngot: Sweets
-    co_n: "{n} at {nha}"
+    co_n: "Found {n} at {nha}"
     khong_co: "{nha} doesn't have this one."
     khong_dau: "None of our houses has this one. Try another ingredient, or just ask us."
-    nha_khac: "{nha} has {n}"
-    sang: "See it at {nha}"
+    sang: "See {n} at {nha}"
     chi_tiet: More about this
     thanh_phan: What's in it
     luu_y: Good to know
@@ -340,6 +340,8 @@ en:
     mon_minh: My saved dishes
     trong: Nothing saved yet. Open a dish, tap Save this, and it'll be here next time.
     het: Off the menu for now
+    het_link: The dish in this link is off the menu for now. Have a look at the others.
+    gia_o: "{gia} at {nha}"
     mon_cu: An older dish
     tren_may: This list lives on your device. We never see it, and it won't follow you to another phone.
     khong_nho: Your browser is blocking storage, so this list will be gone once you close the page.

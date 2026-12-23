@@ -48,12 +48,12 @@
     ds = ds || dong(loiNhan(), 700, 9).slice(0, 4); co += 4;
     ds.forEach(function (t, i) { c.fillText(t, L, 850 + i * co * 1.28); });
     c.strokeStyle = "#C8BFAF"; c.lineWidth = 2; c.beginPath(); c.moveTo(L, 1082); c.lineTo(W - L, 1082); c.stroke();
-    c.fillStyle = "#57524A"; c.font = "500 27px " + M; c.fillText(T.tren_thiep.moi, L, 1140);
+    c.fillStyle = "#57524A"; c.font = "500 31px " + M; c.fillText(T.tren_thiep.moi, L, 1138);
     c.fillStyle = "#1A1A18"; c.font = "500 70px " + S; c.fillText(D.ten, L, 1212);
-    c.font = "500 27px " + M; c.fillStyle = "#57524A"; c.fillText(D.dc, L, 1264);
+    c.font = "500 31px " + M; c.fillStyle = "#57524A"; c.fillText(D.dc, L, 1266);
     var k = khi();
     if (k) { c.textAlign = "right"; c.fillStyle = "#A34D2C"; c.font = "italic 500 42px " + S; c.fillText(k, W - L, 1208); c.textAlign = "left"; }
-    c.textAlign = "right"; c.fillStyle = "#57524A"; c.font = "500 24px " + M; c.fillText("hanoineighbors.com", W - L, 1264); c.textAlign = "left";
+    c.textAlign = "right"; c.fillStyle = "#57524A"; c.font = "500 27px " + M; c.fillText("hanoineighbors.com", W - L, 1266); c.textAlign = "left";
     if (anh.tem) tem(870, 700, 176, 220);
   }
   function tem(x, y, w, h) { // con tem răng cưa, đè lên mép ảnh như đã dán. Răng cưa đục trên một tấm riêng để không thủng ảnh bên dưới
@@ -81,7 +81,7 @@
     if (san) return;
     san = true; lam();
     var f = document.fonts;
-    Promise.all([taiAnh(D.anh), taiAnh(D.tem), f && f.load ? Promise.all(['italic 500 58px "Playfair Display"', '500 70px "Playfair Display"', "500 27px Montserrat"].map(function (x) { return f.load(x, D.ten + "ắếộ"); })).catch(function () { }) : 0])
+    Promise.all([taiAnh(D.anh), taiAnh(D.tem), f && f.load ? Promise.all(['italic 500 58px "Playfair Display"', '500 70px "Playfair Display"', "500 31px Montserrat"].map(function (x) { return f.load(x, D.ten + "ắếộ"); })).catch(function () { }) : 0])
       .then(function (r) { anh.nha = r[0]; anh.tem = r[1]; lam(); });
   });
   [loi, ngay, gio].forEach(function (o) { o.addEventListener("input", function () { clearTimeout(cho); cho = setTimeout(lam, 120); }); });
