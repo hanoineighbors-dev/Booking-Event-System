@@ -48,7 +48,7 @@ Cập nhật từ bản đang chạy: dán đè `Code.gs`, lưu, rồi triển k
 ## 4. Đêm sự kiện: cửa
 
 - Nhân viên mở `hanoineighbors.com/events/countdown2027/checkin.html` trên điện thoại, nhập PIN (tab Cấu hình).
-- **Quét**: bật camera, quét QR trên vé. Xanh = mời vào, đỏ = đã vào rồi / không hợp lệ.
+- **Quét**: bật camera, quét QR trên vé. Kết quả hiện thành pop-up: xanh = mời vào, vàng = chưa xác nhận chuyển khoản (gọi quản lý), đỏ = đã vào rồi / đã huỷ / không có vé. Bấm **Quét vé tiếp** để quét khách sau, camera vẫn bật. Mạng lỗi thì bấm **Thử lại**, không cần quét lại.
 - **Tìm**: khách quên vé thì tìm theo tên, số điện thoại hoặc mã vé, bấm "Cho vào".
 - Vé đầu tiên của mỗi Nhóm 6 có ghi **Nachos Xá Xíu Hầm**: quét tới vé đó, màn hình nhắc mang Nachos ra bàn. Tab Số liệu có tổng số đĩa phải ra.
 - **Bán cửa**: thu tiền xong mới bấm xác nhận.

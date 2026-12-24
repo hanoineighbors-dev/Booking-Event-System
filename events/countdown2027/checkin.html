@@ -49,6 +49,26 @@ label{display:block;font-size:13px;color:var(--mist);margin:12px 0 6px;font-weig
 .tabs button{border:0;background:transparent;color:var(--muted);padding:12px 4px;font:inherit;font-size:13px;font-weight:700}
 .tabs button.on{color:var(--gold)}
 .demo{position:fixed;top:6px;left:50%;transform:translateX(-50%);background:var(--terra);color:#fff;font-size:11px;font-weight:800;padding:3px 10px;border-radius:99px;z-index:9}
+/* pop-up kết quả quét: che cả màn hình để nhân viên không bấm nhầm phía sau */
+.pop{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,10,9,.82);overflow:auto}
+.pop .card{width:min(440px,100%);margin:auto;border-radius:24px;overflow:hidden;background:var(--char2);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:popIn .16s ease-out}
+@keyframes popIn{from{transform:scale(.95);opacity:0}}
+@media (prefers-reduced-motion:reduce){.pop .card{animation:none}}
+.pop .top{padding:22px 18px 20px;background:var(--char3);color:var(--cream)}
+.pop .ic{width:72px;height:72px;margin:0 auto 10px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.18);font-size:42px;font-weight:900;line-height:1}
+.pop .big{font-size:36px;font-weight:900;line-height:1.1}
+.pop.ok .top{background:#4E7D45;color:#fff}.pop.bad .top{background:#A84A2A;color:#fff}.pop.warn .top{background:var(--gold);color:var(--char)}
+.pop.warn .ic{background:rgba(26,26,24,.14)}
+.pop.load .ic{border:6px solid var(--line);border-top-color:var(--gold);background:none;animation:quay 1s linear infinite}
+@keyframes quay{to{transform:rotate(360deg)}}
+.pop .body{padding:18px}
+.pop .who{font-size:26px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.pop .lab{font-size:18px;font-weight:700;color:var(--gold);margin-top:4px}
+.pop .meta{color:var(--mist);font-size:15px;margin-top:6px}
+.pop .perk{display:block;margin-top:14px;font-size:19px;padding:12px 14px;background:var(--cream);color:var(--char)}
+.pop .note{color:var(--cream);font-size:17px;margin-top:12px}
+.pop .btn{min-height:58px;font-size:18px;margin-top:10px}
+.pop .body>.btn:first-of-type{margin-top:18px}
 .hint{color:var(--muted);font-size:13px;text-align:center;margin-top:10px}
 </style>
 </head>
@@ -98,13 +118,14 @@ label{display:block;font-size:13px;color:var(--mist);margin:12px 0 6px;font-weig
   <button data-p="pDoor" type="button">Bán cửa</button>
   <button data-p="pStats" type="button">Số liệu</button>
 </nav>
+<div class="pop" id="pop" role="alertdialog" aria-modal="true" aria-labelledby="popT" aria-describedby="popB" hidden></div>
 <script src="js/config.js?v=20261223c"></script>
 <script src="js/api.js?v=20261223c"></script>
 <script src="js/vendor/html5-qrcode.min.js"></script>
 <script>
 (function(){
 var API=CD_API,$=function(s){return document.querySelector(s)},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
-var S={pin:sessionStorage.getItem('cd27_pin')||'',staff:localStorage.getItem('cd27_staff')||'',tickets:null},cam=null,busy=false,lastCode='',lastAt=0,door={};
+var S={pin:sessionStorage.getItem('cd27_pin')||'',staff:localStorage.getItem('cd27_staff')||'',tickets:null},cam=null,lastCode='',lastAt=0,door={};
 if(API.demo){var d=document.createElement('div');d.className='demo';d.textContent='BẢN THỬ · PIN '+CD_CONFIG.DEMO.PIN;document.body.appendChild(d)}
 function money(n){return Number(n||0).toLocaleString('vi-VN').replace(/,/g,'.')+'đ'}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -130,28 +151,55 @@ $('#tabs').addEventListener('click',function(e){var b=e.target.closest('button')
 /* quét */
 function startCam(){
   if(cam)return stopCam();
+  $('#scanRes').innerHTML='';
   cam=new Html5Qrcode('reader');
   cam.start({facingMode:'environment'},{fps:10,qrbox:{width:240,height:240}},onCode,function(){}).then(function(){$('#camBtn').textContent='Tắt camera'}).catch(function(e){cam=null;$('#scanRes').innerHTML='<div class="res bad"><div class="big">Không mở được camera</div><div class="meta">'+esc(e&&e.message||e)+'</div></div>'});
 }
 function stopCam(){if(cam){var c=cam;cam=null;c.stop().catch(function(){}).then(function(){try{c.clear()}catch(e){}});$('#camBtn').textContent='Bật camera'}}
 $('#camBtn').addEventListener('click',startCam);
 function onCode(text){
-  if(busy||(text===lastCode&&Date.now()-lastAt<4000))return;
-  busy=true;lastCode=text;lastAt=Date.now();
-  call('scan',{code:text}).then(function(r){showRes('#scanRes',r)}).catch(function(){$('#scanRes').innerHTML='<div class="res bad"><div class="big">Mạng lỗi</div><div class="meta">Quét lại nhé</div></div>'}).then(function(){setTimeout(function(){busy=false},1200)});
+  // Mã vừa quét còn nằm trước camera thì bỏ qua, nếu không vừa đóng pop-up là vé hợp lệ lại báo "đã vào rồi".
+  // Đưa mã ra khỏi khung 2,5 giây rồi đưa lại thì quét được như thường.
+  var now=Date.now(),same=text===lastCode&&now-lastAt<2500;
+  if(text===lastCode)lastAt=now;
+  if(same||popOn())return;
+  lastCode=text;lastAt=now;
+  check('scan',{code:text},'scan');
 }
-function showRes(el,r){
-  if(!r||!r.ok){$(el).innerHTML='<div class="res bad"><div class="big">'+esc((r&&r.error)||'Lỗi')+'</div></div>';vib([80,60,80]);return}
-  var k=r.ticket||{},m={
-    ok:['ok','MỜI VÀO','Chúc mừng năm mới!'],
-    used:['bad','ĐÃ VÀO RỒI','Vé này check-in lúc '+esc(k.checkinAt)],
-    pending:['warn','CHƯA XÁC NHẬN','Đơn chưa được xác nhận chuyển khoản. Gọi quản lý kiểm tra.'],
-    cancelled:['bad','VÉ ĐÃ HUỶ',''],
-    notfound:['bad','KHÔNG CÓ VÉ NÀY','Mã không đúng của Countdown 2027']
-  }[r.result]||['bad','?',''];
-  $(el).innerHTML='<div class="res '+m[0]+'"><div class="big">'+m[1]+'</div>'+(k.name?'<div class="who">'+esc(k.name)+'</div><div class="meta">'+esc(k.label)+' · '+esc(k.id)+'</div>':'')+(k.perk&&r.result==='ok'?'<div class="perk">Nhớ mang ra: '+esc(k.perk)+'</div>':'')+(m[2]?'<div class="meta">'+m[2]+'</div>':'')+'</div>';
-  vib(r.result==='ok'?120:[80,60,80]);
-  if(r.result==='ok')S.statsDirty=true;
+
+/* pop-up kết quả, dùng chung cho quét QR và bấm "Cho vào" ở tab Tìm */
+var WAIT=25000,dropped={};
+function popOn(){return !$('#pop').hidden}
+function openPop(kind,icon,title,body,btns){
+  var p=$('#pop');p.className='pop '+kind;
+  p.innerHTML='<div class="card"><div class="top"><div class="ic" aria-hidden="true">'+icon+'</div><div class="big" id="popT">'+title+'</div></div><div class="body"><div id="popB">'+body+'</div></div></div>';
+  btns.forEach(function(x,i){var b=document.createElement('button');b.type='button';b.className='btn'+(i?' ghost':'');b.textContent=x[0];b.addEventListener('click',x[1]);p.querySelector('.body').appendChild(b)});
+  p.hidden=false;$('main').inert=$('#tabs').inert=true;
+  var f=p.querySelector('.btn');if(f)f.focus({preventScroll:true});
+}
+function closePop(){$('#pop').hidden=true;$('#pop').innerHTML='';lastAt=Date.now();$('main').inert=$('#tabs').inert=false}
+function check(op,x,from,done){
+  var key=x.code||x.id,late;
+  function end(){closePop();if(done)done()}
+  var next=[from==='scan'?'Quét vé tiếp':'Xong',end],find=['Tìm theo tên',function(){end();show('pFind');$('#q').focus()}];
+  openPop('load','','Đang kiểm tra vé','<div class="meta">Chờ một chút nhé</div>',[]);
+  Promise.race([call(op,x),new Promise(function(_,no){late=setTimeout(no,WAIT)})]).then(function(r){
+    if(!r||!r.ok){vib([80,60,80]);openPop('bad','!',r&&r.code==='PIN'?'SAI MÃ PIN':'CHƯA KIỂM TRA ĐƯỢC','<div class="note">'+esc(r&&r.code==='PIN'?'Mã PIN đã đổi. Bấm vào ca lại và nhập mã mới.':(r&&r.error)||'Hệ thống trả lời lỗi, thử lại nhé.')+'</div>',r&&r.code==='PIN'?[['Vào ca lại',function(){sessionStorage.removeItem('cd27_pin');location.reload()}]]:[['Thử lại',function(){check(op,x,from,done)}],['Đóng',end]]);return}
+    var k=r.ticket||{},ok=r.result==='ok',m={
+      ok:['ok','✓','MỜI VÀO','Chúc mừng năm mới!'],
+      used:['bad','✕','ĐÃ VÀO RỒI',(k.checkinAt?'Vé này check-in lúc <b>'+esc(k.checkinAt)+'</b>.':'')+(dropped[key]?' Lần kiểm tra trước bị rớt mạng: nếu giờ này là vừa xong thì chính là khách này, mời vào.':'')],
+      pending:['warn','!','CHƯA XÁC NHẬN','Đơn chưa được xác nhận chuyển khoản. Gọi quản lý kiểm tra.'],
+      cancelled:['bad','✕','VÉ ĐÃ HUỶ','Vé này không còn dùng được. Gọi quản lý nếu khách thắc mắc.'],
+      notfound:['bad','✕','KHÔNG CÓ VÉ NÀY','Mã không đúng của Countdown 2027.']
+    }[r.result]||['bad','?','KHÔNG RÕ KẾT QUẢ','Gọi quản lý kiểm tra.'];
+    delete dropped[key];
+    openPop(m[0],m[1],m[2],(k.name?'<div class="who">'+esc(k.name)+'</div><div class="lab">'+esc(k.label)+'</div><div class="meta">'+esc(k.id)+'</div>':'')+(k.perk&&ok?'<div class="perk">Nhớ mang ra: '+esc(k.perk)+'</div>':'')+(m[3]?'<div class="note">'+m[3]+'</div>':''),
+      from==='scan'&&r.result==='notfound'?[next,find]:[next]);
+    vib(ok?120:[80,60,80]);
+  },function(){
+    dropped[key]=true;vib([80,60,80]);
+    openPop('bad','!','MẠNG LỖI','<div class="note">Chưa biết vé này đã được ghi nhận hay chưa. Bấm thử lại.</div>',[['Thử lại',function(){check(op,x,from,done)}],['Đóng',end]]);
+  }).then(function(){clearTimeout(late)});
 }
 
 /* tìm */
@@ -167,7 +215,7 @@ function search(v){
     }).join(''):'<p class="hint">Không thấy ai khớp.</p>';
   });
 }
-$('#found').addEventListener('click',function(e){var b=e.target.closest('button[data-id]');if(!b)return;b.disabled=true;call('checkin',{id:b.dataset.id}).then(function(r){var box=document.createElement('div');b.parentNode.parentNode.insertBefore(box,b.parentNode.nextSibling);box.id='tmpRes';showRes('#tmpRes',r);box.removeAttribute('id');search($('#q').value.trim())})});
+$('#found').addEventListener('click',function(e){var b=e.target.closest('button[data-id]');if(b)check('checkin',{id:b.dataset.id},'find',function(){search($('#q').value.trim())})});
 
 /* bán cửa */
 function renderDoor(){
