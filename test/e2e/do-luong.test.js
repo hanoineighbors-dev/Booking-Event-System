@@ -1,5 +1,5 @@
 /* Đo lường (Task 09): đúng sự kiện, đúng tham số, không có thông tin khách, tôn trọng lựa chọn cookie.
-   Chạy: jekyll build -d /tmp/hnb-site && node test/e2e/do-luong.test.js */
+   Chạy: jekyll build --config _config.yml,test/ngay.yml -d /tmp/hnb-site && node test/e2e/do-luong.test.js */
 const { run } = require('./may.js');
 run('Đo lường', async (ok, start) => {
   const m = await start(), S = m.S, G = S.gas.cd;

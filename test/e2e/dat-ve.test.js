@@ -1,5 +1,5 @@
 /* Đặt vé Countdown: chọn vé, gợi ý vé nhóm, hai thứ tiếng, chống đơn trùng, hết chỗ, mạng lỗi, bản backend cũ.
-   Chạy: jekyll build -d /tmp/hnb-site && node test/e2e/dat-ve.test.js */
+   Chạy: jekyll build --config _config.yml,test/ngay.yml -d /tmp/hnb-site && node test/e2e/dat-ve.test.js */
 const { run } = require('./may.js');
 const U = '/events/countdown2027/', MO = '2026-12-23T10:00:00+07:00';
 const khach = async (p, e = 'thu@example.com', sdt = '0912 345 678') => { await p.fill('#bName', 'Khách Thử'); await p.fill('#bPhone', sdt); await p.fill('#bEmail', e); };

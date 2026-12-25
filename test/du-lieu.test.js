@@ -1,4 +1,4 @@
-// Chạy: jekyll build -d /tmp/hnb-site && node test/du-lieu.test.js
+// Chạy: jekyll build --config _config.yml,test/ngay.yml -d /tmp/hnb-site && node test/du-lieu.test.js
 // Dữ liệu món và nhà có khớp nhau không: id trùng, món gợi ý hay câu tả vị trỏ vào món không có, thiếu ảnh, hai thứ tiếng lệch nhau.
 const fs = require('fs'), path = require('path'), SITE = process.env.SITE || '/tmp/hnb-site';
 let fails = 0; const ok = (c, m, x) => { if (!c) fails++; console.log(c ? '  ✓' : '  ✗', m, !c && x !== undefined ? JSON.stringify(x) : ''); };

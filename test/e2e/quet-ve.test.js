@@ -1,5 +1,5 @@
 /* Trang quét vé ở cửa Countdown: pop-up kết quả. Camera được thay bằng hàm __quet(mã), phần còn lại là trang thật + Code.gs thật.
-   Chạy: jekyll build -d /tmp/hnb-site && node test/e2e/quet-ve.test.js   (ANH=/thư/mục để lưu ảnh từng pop-up) */
+   Chạy: jekyll build --config _config.yml,test/ngay.yml -d /tmp/hnb-site && node test/e2e/quet-ve.test.js   (ANH=/thư/mục để lưu ảnh từng pop-up) */
 const { run, backend } = require('./may.js');
 run('Quét vé Countdown', async (ok, start) => {
   const G = backend('cd'); G.setCfg('PIN', '2027');

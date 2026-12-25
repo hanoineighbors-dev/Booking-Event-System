@@ -1,5 +1,5 @@
 /* Vòng đời đơn và tìm lại vé, cả Countdown lẫn Jazz.
-   Chạy: jekyll build -d /tmp/hnb-site && node test/e2e/don.test.js */
+   Chạy: jekyll build --config _config.yml,test/ngay.yml -d /tmp/hnb-site && node test/e2e/don.test.js */
 const { run } = require('./may.js');
 const DEM = { cd: { u: '/events/countdown2027/', n: 2, chon: p => p.evaluate(() => { const b = document.querySelector('.tk[data-k=ve] [data-d="1"]'); b.click(); b.click(); }) }, jz: { u: '/events/jazzbenxom2026/', n: 2, chon: p => p.click('#plus') } };
 const dien = async (p, e) => { await p.fill('#bName', 'Khách Thử'); await p.fill('#bPhone', '0912 345 678'); await p.fill('#bEmail', e); };

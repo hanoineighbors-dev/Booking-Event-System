@@ -2,6 +2,8 @@
    - Trang, ảnh, css, js: đọc từ thư mục build (mặc định /tmp/hnb-site, đổi bằng biến SITE).
    - Apps Script: chạy Code.gs thật trên Google Sheet giả lập (backend/test/gas-mock.js). Không đụng Sheet thật, không gửi email.
    - Google Form, Analytics, Meta, VietQR: chặn lại và ghi vào `hits` để kiểm tra trang đã gửi gì.
+   - Giờ: mọi thứ (trang, Apps Script giả lập) chạy như đang lúc NGAY, mặc định 10:00 23/12/2026 khi cả Jazz lẫn Countdown còn bán.
+     Nhờ vậy sự kiện qua rồi thì bài thử vẫn đạt. Bản build cũng phải dựng theo ngày đó: jekyll build --config _config.yml,test/ngay.yml
    Cần Playwright cài sẵn toàn máy (npm i -g playwright). */
 const fs = require('fs'), path = require('path');
 const { execSync, execFileSync } = require('child_process');
@@ -15,6 +17,9 @@ const API = {
   jz: /AKfycbwK9DZAUCwFwpydFp0tuAkzYDtNlvZ1Qc0J1-85_HKKiDlKVZ0wJrlzkpvzM7WXd8PyfQ/,
   dd: /AKfycbxFRpS-6EYa1KXFCIzGk5kS311b3jS5J7nF-qTgAx2E_TYsQDW8LJoiXwJQ5S34orVvpw/
 };
+const NGAY = process.env.NGAY || '2026-12-23T10:00:00+07:00', LECH = new Date(NGAY) - Date.now();
+const lechGio = lech => { const D = Date; globalThis.Date = class Date extends D { constructor(...a) { super(...(a.length ? a : [D.now() + lech])); } static now() { return D.now() + lech; } }; };
+class Gio extends Date { constructor(...a) { super(...(a.length ? a : [Date.now() + LECH])); } static now() { return Date.now() + LECH; } }
 const SLUG = { cd: 'countdown2027', jz: 'jazzbenxom2026' };
 
 // cu: true = chạy Code.gs đang nằm trên main (bản backend cũ), để chắc trang mới vẫn chạy khi quán chưa cập nhật Apps Script
@@ -22,11 +27,11 @@ function backend(k, cu) {
   const { makeGas } = require(path.join(ROOT, 'events', SLUG[k], 'backend/test/gas-mock.js'));
   let code = path.join(ROOT, 'events', SLUG[k], 'backend/Code.gs');
   if (cu) { code = '/tmp/hnb-Code-' + k + '-cu.gs'; fs.writeFileSync(code, execSync('git show ' + (process.env.CU || '829631d') + ':events/' + SLUG[k] + '/backend/Code.gs', { cwd: ROOT })); }
-  const G = makeGas({ code, editor: true }); G.g.setup();
+  const G = makeGas({ code, editor: true }); G.g.Date = Gio; G.g.setup();
   G.setCfg = (key, v) => { const c = G.sheet('Cấu hình'), i = c.d.findIndex(r => r[0] === key); if (i < 0) c.appendRow([key, v]); else c.d[i][1] = v; G.cache.delete('cfg'); };
   G.confirm = id => { const s = G.sheet('Đơn'), r = s.d.findIndex(x => x[0] === id) + 1; G.edit('Đơn', r, k === 'cd' ? 11 : 9, 'Đã xác nhận'); };
   G.set = (id, st) => { const s = G.sheet('Đơn'), r = s.d.findIndex(x => x[0] === id) + 1; G.edit('Đơn', r, k === 'cd' ? 11 : 9, st); };
-  G.expire = id => { const s = G.sheet('Đơn'), r = s.d.findIndex(x => x[0] === id); s.d[r][k === 'cd' ? 11 : 9] = new Date(Date.now() - 6e4); };
+  G.expire = id => { const s = G.sheet('Đơn'), r = s.d.findIndex(x => x[0] === id); s.d[r][k === 'cd' ? 11 : 9] = new Gio(Gio.now() - 6e4); };
   G.orders = () => G.sheet('Đơn').d.slice(1).filter(r => r[0]);
   return G;
 }
@@ -70,7 +75,7 @@ async function open(o = {}) {
       return r.abort();
     });
     const pg = await ctx.newPage();
-    if (p.now) await pg.clock.setFixedTime(new Date(p.now));
+    if (p.now) await pg.clock.setFixedTime(new Date(p.now)); else await ctx.addInitScript(lechGio, LECH);
     pg.on('pageerror', e => S.errors.push(pg.url() + ' :: ' + e.message));
     pg.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED|Failed to load resource|net::/.test(m.text())) S.errors.push(pg.url() + ' :: ' + m.text()); });
     pg.goto_ = (u, w) => pg.goto(O + u, { waitUntil: w || 'load' });

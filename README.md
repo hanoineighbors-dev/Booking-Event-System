@@ -140,9 +140,9 @@ Các bài test chạy trên Google Sheet giả lập và chặn mọi kết nố
 node test/dat-ve.test.js && node test/chu.test.js && node test/backend.test.js && node test/thu.test.js
 node events/countdown2027/backend/test/test.js && node events/jazzbenxom2026/backend/test/test.js
 
-jekyll build -d /tmp/hnb-site
+jekyll build --config _config.yml,test/ngay.yml -d /tmp/hnb-site
 node test/du-lieu.test.js
 for t in ngon-ngu su-kien dat-ve don do-luong kham-pha man-hinh quet-ve; do node test/e2e/$t.test.js; done
 ```
 
-Trang Jazz trên `main` còn là bản cũ, bản mới chờ đợt 2 của Sprint 01. Vì vậy `chu`, `backend`, và phần Jazz trong `don`, `su-kien` báo lỗi cho tới khi `git revert b4e557b`. Đã thử ghép commit đó vào nhánh này, các bài đều đạt.
+Bài `e2e` chạy như đang là sáng 23/12/2026 (xem `NGAY` trong `test/e2e/may.js`), nên không hỏng khi sự kiện đã qua.

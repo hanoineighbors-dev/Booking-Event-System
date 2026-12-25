@@ -1,5 +1,5 @@
 /* Sprint 02: 14 hành trình nghiệm thu, cộng phần tìm món, trang món, món đã lưu, thư, đo lường.
-   Chạy: jekyll build -d /tmp/hnb-site && node test/e2e/kham-pha.test.js [1|2|3]   (không ghi số thì chạy cả ba phần) */
+   Chạy: jekyll build --config _config.yml,test/ngay.yml -d /tmp/hnb-site && node test/e2e/kham-pha.test.js [1|2|3]   (không ghi số thì chạy cả ba phần) */
 const { run, O } = require('./may.js'), PHAN = process.argv[2], NOW = '2026-12-23T19:00:00+07:00';
 const rel = p => p.url().replace(O, ''), nghi = (p, t = 250) => p.waitForTimeout(t);
 const nhaMenu = p => p.evaluate(() => document.querySelector('.tab[aria-selected=true]').dataset.h), thay = p => p.$$eval('.house.on .mi', l => l.filter(e => e.offsetParent).map(e => e.dataset.mon));

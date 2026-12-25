@@ -1,5 +1,5 @@
 /* Trạng thái sự kiện (Task 07), báo mình, Drag Brunch, tìm lại vé ở trang danh sách.
-   Chạy: jekyll build -d /tmp/hnb-site && node test/e2e/su-kien.test.js */
+   Chạy: jekyll build --config _config.yml,test/ngay.yml -d /tmp/hnb-site && node test/e2e/su-kien.test.js */
 const { run, O } = require('./may.js');
 const MO = '2026-12-23T10:00:00+07:00';
 run('Trạng thái sự kiện', async (ok, start) => {
