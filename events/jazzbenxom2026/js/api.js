@@ -6,7 +6,7 @@
     var url = C.API_URL, o = { redirect: 'follow' };
     if (method === 'GET') url += '?' + Object.keys(p).map(function (k) { return k + '=' + encodeURIComponent(p[k]); }).join('&');
     else { o.method = 'POST'; o.headers = { 'Content-Type': 'text/plain;charset=utf-8' }; o.body = JSON.stringify(p); } // text/plain để tránh preflight CORS với Apps Script
-    return fetch(url, o).then(function (r) { return r.json(); });
+    return g.HNB && g.HNB.fetchJson ? g.HNB.fetchJson(url, o) : fetch(url, o).then(function (r) { return r.json(); }); // trang vé, trang đặt có giới hạn thời gian chờ
   }
 
   /* ───── backend giả, cùng cách trả lời với Code.gs ───── */
