@@ -17,6 +17,7 @@
 .n-dau .wrap>*{max-width:min(500px,50vw)}
 .n-dau h1{font-family:var(--serif);font-weight:500;font-size:clamp(52px,7.6vw,108px);line-height:1;letter-spacing:-.02em;margin:0 0 14px;overflow-wrap:break-word}
 .n-dc{margin:0 0 20px;font-weight:600;color:var(--gold)}
+.n-dc span{font-weight:500;color:#E6DED1}
 .n-cau{font:italic 500 clamp(21px,2.1vw,27px)/1.4 var(--serif);margin:0 0 30px;text-wrap:balance}
 .btn.gold{background:var(--gold);color:var(--charcoal)}
 .btn.gold:hover{background:#E3C79E}

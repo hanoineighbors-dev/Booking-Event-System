@@ -16,7 +16,7 @@
   <img class="n-dau-anh" src="{{ '/assets/home/nha/' | append: loc.anh_bia | append: '.webp' | relative_url }}" alt="{% for a in loc.photos %}{% if a.file == loc.anh_bia %}{{ a[lang] | escape }}{% endif %}{% endfor %}, {{ loc.short }}" width="800" height="1000" fetchpriority="high">
   <div class="wrap">
     <h1>{{ loc.short }}</h1>
-    <p class="n-dc">{% if loc.floor %}{{ t.floor }}, {% endif %}{{ loc.street }}, {{ loc.district }}</p>
+    <p class="n-dc">{% if loc.floor %}{{ t.floor }}, {% endif %}{{ loc.street }}, {{ loc.district }}<br><span>{% assign tu_nam = L.tu_nam | replace: "{nam}", loc.tu_nam %}{{ tu_nam }}</span></p>
     <p class="n-cau">{{ t.cau }}</p>
     <div class="btns">
       <a class="btn gold" href="{{ loc.map }}" target="_blank" rel="noopener">{{ L.chi_duong }}</a>

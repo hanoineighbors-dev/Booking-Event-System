@@ -34,6 +34,7 @@ _data/
   nguyen_lieu.yml     Từ điển nguyên liệu Anh Việt cho ô tìm món
   nhu_cau.yml         Dịp ghé và căn nhà gợi ý
   chu.yml             Chữ giao diện hai thứ tiếng
+  con_so.yml          Vài con số của xóm ở trang chủ
   events.yml          Danh sách sự kiện, dùng cho trang chủ và /events/
 _layouts/default.html Khung chung của mọi trang chính
 _includes/            Các mảnh dùng lại: head, header, footer, thẻ sự kiện…

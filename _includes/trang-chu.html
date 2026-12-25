@@ -28,6 +28,8 @@
   </div>
 </section>
 
+{% include con-so.html %}
+
 <section class="houses wrap" id="ba-can-nha" aria-labelledby="h-nha">
   <span id="co-so"></span><span id="ghe-choi"></span>
   <h2 class="h2" id="h-nha">{{ L.ba_nha }}</h2>
@@ -57,6 +59,7 @@
       <div class="house-body">
         <h3><a href="{{ L.goc | append: '/houses/' | append: loc.id | append: '/' | relative_url }}">{{ loc.short }}</a></h3>
         <p class="addr">{% if loc.floor %}{{ t.floor }}, {% endif %}{{ loc.street }}, {{ loc.district }}</p>
+        <p class="tu-nam">{% assign tu_nam = L.tu_nam | replace: "{nam}", loc.tu_nam %}{{ tu_nam }}</p>
         <p class="about">{{ t.about }}</p>
         <div class="acts">
           <a class="btn dark" href="{{ loc.map }}" target="_blank" rel="noopener" aria-label="{{ L.chi_duong }}: {{ loc.short }}">{{ L.chi_duong }}</a>

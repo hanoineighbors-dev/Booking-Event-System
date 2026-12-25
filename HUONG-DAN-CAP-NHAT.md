@@ -76,6 +76,14 @@ Chỉ dùng ảnh thật của Nhà.
 3. `index.html` và `en/index.html`: dòng `description` có nhắc giờ, để Google hiện đúng.
 4. Nhớ đổi cả Google Maps, Facebook, Instagram và "Bảng trả lời chuẩn online".
 
+## Đổi các con số ở trang chủ
+
+"Xóm mình qua vài con số" nằm ở `_data/con_so.yml`. Sửa cả phần `vi` và `en`, rồi sửa tháng ở `ghi_chu`. Nên xem lại ba tháng một lần.
+
+- Chỉ ghi số có nguồn và làm tròn về phía thấp hơn. Không ghi doanh thu, số hoá đơn, số bán.
+- Lượt chấm 5 sao: mở Google Maps của ba nhà, cộng số lượt 5 sao.
+- Năm mở cửa của từng nhà: `tu_nam` trong `_data/locations.yml`.
+
 ## Đổi quy định, chỗ gửi xe
 
 Trong `_data/locations.yml`, ở đúng nhà:

@@ -27,6 +27,20 @@
 .soon .ev--tile .ev-pic{aspect-ratio:auto;min-height:270px}
 .soon .ev-tag{left:10px;top:10px;font-size:11.5px;letter-spacing:0;padding:5px 10px}
 
+/* ---------- Vài con số (_data/con_so.yml): số đầu to nhất, ba số còn lại xếp hàng bên phải ---------- */
+.con-so{padding-top:88px}
+.con-so ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(32px,5vw,64px);border-top:1px solid var(--stone)}
+.con-so li{grid-column:2;display:grid;grid-template-columns:clamp(172px,17vw,200px) minmax(0,1fr);gap:20px;align-items:baseline;padding:20px 0;border-bottom:1px solid var(--line)}
+.con-so li:last-child{border-bottom:0}
+.con-so span{text-wrap:pretty}
+.con-so b{font:500 40px/1.1 var(--serif);font-variant-numeric:lining-nums;white-space:nowrap}
+.con-so small{font:italic 500 18px/1 var(--serif);color:var(--ink-soft)}
+.con-so li:first-child{grid-column:1;grid-row:1/span 3;display:block;padding:26px 0;border-bottom:0}
+.con-so li:first-child b{display:block;font-size:clamp(84px,11.4vw,136px);line-height:1;letter-spacing:-.03em;color:var(--terracotta-chu)}
+.con-so li:first-child small{display:block;font-size:24px;letter-spacing:0;margin-bottom:6px}
+.con-so li:first-child span{display:block;margin-top:14px;font:italic 500 clamp(20px,2.1vw,25px)/1.4 var(--serif)}
+.con-so>p{margin:18px 0 0;font-size:14px;color:var(--ink-soft)}
+
 /* ---------- Ba căn nhà ---------- */
 .houses{padding-top:88px;padding-bottom:88px;scroll-margin-top:-20px}
 .houses .h2{margin-bottom:30px}
@@ -87,6 +101,7 @@
 .vao-nha{display:block;margin-top:10px;padding:11px 0;font-weight:600;color:var(--charcoal);text-decoration:none}
 .vao-nha:hover{color:var(--terracotta-chu)}
 .house .addr{margin:0 0 12px;font-weight:600}
+.house .tu-nam{margin:-8px 0 12px;font-size:15px;color:var(--terracotta-chu)}
 .house .about{margin:0 0 20px;color:var(--ink-soft)}
 .acts{display:flex;gap:10px}
 .acts .btn{width:auto;flex:1;justify-content:center;padding:15px 12px}
@@ -145,6 +160,15 @@
   .soon .ev-where{margin-bottom:14px}
   .soon .ev-cta{padding:10px 16px;font-size:14px}
   .soon-list{gap:14px}
+  .con-so{padding-top:60px}
+  .con-so ul{grid-template-columns:minmax(0,1fr)}
+  .con-so li,.con-so li:first-child{grid-column:1;grid-row:auto}
+  .con-so li{grid-template-columns:132px minmax(0,1fr);gap:16px;padding:16px 0}
+  .con-so b{font-size:30px}
+  .con-so small{font-size:15px}
+  .con-so li:first-child{padding:20px 0 22px;border-bottom:1px solid var(--line)}
+  .con-so li:first-child b{font-size:clamp(80px,26vw,120px)}
+  .con-so li:first-child small{font-size:20px}
   .houses{padding-top:60px;padding-bottom:60px}
   .dip{margin-bottom:52px}
   .dip-hang{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px}

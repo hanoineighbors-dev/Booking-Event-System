@@ -1,0 +1,26 @@
+# "Xóm mình qua vài con số" ở trang chủ (tiếng Việt và /en/). Khối nằm ở _includes/con-so.html.
+# - Mục đầu tiên hiện to nhất. `truoc` là chữ nhỏ đứng trước con số (khoảng, hơn, gần), bỏ trống cũng được.
+# - Chỉ ghi số có nguồn, làm tròn về phía thấp hơn. Đừng ghi doanh thu, số hoá đơn hay số bán ở đây.
+# - Đổi số thì đổi cả `vi` lẫn `en`, rồi sửa tháng ở `ghi_chu`.
+# - Năm mở cửa của từng nhà: `tu_nam` trong _data/locations.yml.
+# Nguồn từng số:
+#   luot-khach  ước tính từ số bàn, số ly mỗi tháng của ba nhà (tháng 11, 12/2026)
+#   mo-cua      Brand Guidelines mục 1.1
+#   su-kien     Brand Guidelines mục 1.1
+#   google      số lượt chấm 5 sao của ba nhà trên Google Maps, đếm ngày 25/12/2026
+vi:
+  h: Xóm mình qua vài con số
+  so:
+    - { id: luot-khach, truoc: Khoảng, so: "15.000", chu: "lượt hàng xóm ghé ba căn nhà mỗi tháng." }
+    - { id: mo-cua, so: "12/2023", chu: "Căn nhà đầu tiên mở cửa, ở 114 Tuệ Tĩnh." }
+    - { id: su-kien, truoc: Hơn, so: "20", chu: "buổi hẹn đã cùng nhau: đêm nhạc, chiếu phim, hội chợ, Pride, Halloween." }
+    - { id: google, truoc: Gần, so: "1.000", chu: "lượt chấm 5 sao trên Google cho cả ba nhà." }
+  ghi_chu: Số tính tới tháng 12/2026. Lượt ghé nhà là ước tính từ số bàn và số ly mỗi tháng.
+en:
+  h: The neighborhood in numbers
+  so:
+    - { id: luot-khach, truoc: Around, so: "15,000", chu: "visits across our three houses every month." }
+    - { id: mo-cua, so: "Dec 2023", chu: "Our first house opened its door, at 114 Tuệ Tĩnh." }
+    - { id: su-kien, truoc: Over, so: "20", chu: "get-togethers so far: live music, film nights, fairs, Pride, Halloween." }
+    - { id: google, truoc: Nearly, so: "1,000", chu: "five-star ratings on Google, all three houses together." }
+  ghi_chu: As of December 2026. Monthly visits are an estimate based on tables and drinks served.

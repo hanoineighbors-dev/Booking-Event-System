@@ -1,0 +1,11 @@
+{%- comment %} Vài con số của xóm, ở trang chủ. Số và chữ: _data/con_so.yml. Mục đầu hiện to nhất. {% endcomment -%}
+{% assign cs = site.data.con_so[lang] -%}
+<section class="con-so wrap" aria-labelledby="h-con-so">
+  <h2 class="h2" id="h-con-so">{{ cs.h }}</h2>
+  <ul>
+    {%- for x in cs.so %}
+    <li><b>{% if x.truoc %}<small>{{ x.truoc }}</small> {% endif %}{{ x.so }}</b> <span>{{ x.chu }}</span></li>
+    {%- endfor %}
+  </ul>
+  <p>{{ cs.ghi_chu }}</p>
+</section>

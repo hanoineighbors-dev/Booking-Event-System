@@ -12,6 +12,7 @@
 #
 # Phần dành cho trang từng nhà:
 #   ma: mã ngắn dùng trong link menu và link thư (/menu/#tt, /thu/?house=tt). ĐỪNG đổi.
+#   tu_nam: năm nhà bắt đầu mở cửa đón khách
 #   mo_cua, dong_cua: giờ mở cửa của riêng nhà đó, viết "8:30", "0:00" (0:00 là nửa đêm)
 #   anh_bia: ảnh lớn đầu trang, tên một file trong assets/home/nha/ (ảnh này không lặp lại trong phần dạo quanh nhà)
 #   cau: câu dưới tên nhà · chuyen: chuyện của nhà, 60 tới 100 chữ
@@ -44,6 +45,7 @@
   parking_bike: "Bãi đối diện 25 Nguyễn Đình Chiểu, bên trái cổng Công viên Thống Nhất. Mang hoá đơn của nhà, vé còn 5k."
   parking_car: "Trước 19h gửi ở Công viên Thống Nhất, sau 19h gửi ở phố Thể Giao."
   ma: tt
+  tu_nam: 2023
   mo_cua: "8:30"
   dong_cua: "0:00"
   anh_bia: wh-cua-so
@@ -108,6 +110,7 @@
   parking_bike: "Miễn phí, ngay đối diện nhà. Bạn mang theo hoá đơn khi ra về."
   parking_car: "22 Nguyễn Trung Trực, cách nhà khoảng 100m."
   ma: nt
+  tu_nam: 2025
   mo_cua: "8:30"
   dong_cua: "0:00"
   anh_bia: bh-san-gach
@@ -174,6 +177,7 @@
   parking_bike: "Hầm gửi xe của toà nhà, rồi đi thang máy lên tầng 6."
   parking_car: "Theo hướng dẫn của bảo vệ toà nhà."
   ma: hc
+  tu_nam: 2026
   mo_cua: "8:30"
   dong_cua: "0:00"
   anh_bia: sc-san

@@ -17,6 +17,7 @@ vi:
   sap_dien_ra: Sắp diễn ra
   tat_ca_su_kien: Tất cả sự kiện
   ba_nha: Ba căn nhà, một khu phố
+  tu_nam: "Đón hàng xóm từ năm {nam}"
   chi_duong: Chỉ đường
   anh_nha: Ảnh không gian
   anh_truoc: Ảnh trước
@@ -235,6 +236,7 @@ en:
   sap_dien_ra: Coming up
   tat_ca_su_kien: All events
   ba_nha: Three houses, one neighborhood
+  tu_nam: "Welcoming neighbors since {nam}"
   chi_duong: Directions
   anh_nha: Photos of the space
   anh_truoc: Previous photo
