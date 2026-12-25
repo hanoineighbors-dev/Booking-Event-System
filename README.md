@@ -50,6 +50,7 @@ assets/js/thu.js, thu/backend/   Trang thư; người nhận thư có xác nhậ
 assets/js/ngon-ngu.js   Đổi tiếng tại chỗ trên trang đặt vé
 assets/js/don-ve.js     Tờ thanh toán và bốn trạng thái đơn
 assets/js/tim-ve.js     "Tìm lại vé của mình" qua email
+assets/js/nguon.js      Đoán khách tới từ đâu, ghi vào cột "Nguồn khách" của đơn (Countdown)
 assets/js/do-luong.js   Google Analytics, Meta Pixel (chỉ chạy khi khách đồng ý)
 test/                   Bài kiểm tra tự động, không lên web
 assets/js/tuyendung.js  Dữ liệu vị trí và form tuyển dụng
@@ -142,7 +143,7 @@ node events/countdown2027/backend/test/test.js && node events/jazzbenxom2026/bac
 
 jekyll build --config _config.yml,test/ngay.yml -d /tmp/hnb-site
 node test/du-lieu.test.js
-for t in ngon-ngu su-kien dat-ve don do-luong kham-pha man-hinh quet-ve; do node test/e2e/$t.test.js; done
+for t in ngon-ngu su-kien dat-ve don do-luong kham-pha man-hinh quet-ve nguon; do node test/e2e/$t.test.js; done
 ```
 
 Bài `e2e` chạy như đang là sáng 23/12/2026 (xem `NGAY` trong `test/e2e/may.js`), nên không hỏng khi sự kiện đã qua.

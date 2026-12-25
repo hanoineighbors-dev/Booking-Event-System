@@ -18,7 +18,7 @@
 var TYPES = ['ve', 'nhom4', 'nhom6'];
 var ST = { WAIT: 'Chờ chuyển khoản', SENT: 'Khách báo đã chuyển', OK: 'Đã xác nhận', CANCEL: 'Đã huỷ', DOOR: 'Bán tại cửa' };
 var TK = { WAIT: 'Chờ', OK: 'Hợp lệ', USED: 'Đã dùng', CANCEL: 'Huỷ' };
-var ORDER_COLS = ['Mã đơn', 'Thời gian', 'Họ tên', 'Điện thoại', 'Email', 'Lời nhắn', 'Vé lẻ', 'Nhóm 4', 'Nhóm 6', 'Tổng tiền', 'Trạng thái', 'Giữ chỗ tới', 'Khách báo chuyển lúc', 'Xác nhận lúc', 'Ghi chú nội bộ', 'Gửi lại email (gõ x)', 'MoMo', 'MoMo mã giao dịch (hệ thống)', 'Ngôn ngữ'];
+var ORDER_COLS = ['Mã đơn', 'Thời gian', 'Họ tên', 'Điện thoại', 'Email', 'Lời nhắn', 'Vé lẻ', 'Nhóm 4', 'Nhóm 6', 'Tổng tiền', 'Trạng thái', 'Giữ chỗ tới', 'Khách báo chuyển lúc', 'Xác nhận lúc', 'Ghi chú nội bộ', 'Gửi lại email (gõ x)', 'MoMo', 'MoMo mã giao dịch (hệ thống)', 'Ngôn ngữ', 'Nguồn khách'];
 var TICKET_COLS = ['Mã vé', 'Mã đơn', 'Loại', 'Nhãn', 'Tên', 'Trạng thái', 'Token', 'Check-in lúc', 'Người check-in', 'Quà nhà mời'];
 var DEFAULT_CFG = [
   ['GIA', 350000, 'Giá một vé online (đồng)'],
@@ -211,6 +211,7 @@ function maxes_(c) { var m = {}; TYPES.forEach(function (t) { m[t] = c.tickets[t
 function total_(c, items, door) { return TYPES.reduce(function (s, t) { return s + (items[t] || 0) * (door ? c.tickets[t].door : c.tickets[t].price); }, 0); }
 function clean_(c, items) { var r = {}, n = 0; TYPES.forEach(function (t) { r[t] = Math.max(0, Math.min(c.tickets[t].max, parseInt(items && items[t], 10) || 0)); n += r[t]; }); return n ? r : null; }
 function safe_(v) { v = String(v == null ? '' : v); return /^[=+\-@]/.test(v) ? "'" + v : v; }
+function nguon_(v) { return safe_(String(v == null ? '' : v).replace(/[\r\n\t]+/g, ' ').trim().slice(0, 100)); } // khách tới từ đâu, do trang đặt vé đoán (assets/js/nguon.js)
 function rid_() { var A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = 'CD-'; for (var i = 0; i < 6; i++) s += A[Math.floor(Math.random() * A.length)]; return s; }
 function tok_() { return Utilities.getUuid().replace(/-/g, ''); }
 function fmt_(d) { return d ? Utilities.formatDate(new Date(d), 'Asia/Ho_Chi_Minh', 'HH:mm dd/MM') : ''; }
@@ -243,8 +244,9 @@ function make_(p) {
   var ids = {}; list.forEach(function (o) { ids[o.id] = 1; });
   var id; do { id = rid_(); } while (ids[id]);
   var now = new Date(), hold = new Date(Math.min(now.getTime() + c.hold * 36e5, c.close + 3 * 36e5)), amount = total_(c, items);
-  sheet_('Đơn').appendRow([id, now, safe_(name), "'" + phone, safe_(email), safe_(String(b.note || '').slice(0, 300)), items.ve, items.nhom4, items.nhom6, amount, ST.WAIT, hold, '', '', '', '', '', '', en ? 'en' : '']);
+  sheet_('Đơn').appendRow([id, now, safe_(name), "'" + phone, safe_(email), safe_(String(b.note || '').slice(0, 300)), items.ve, items.nhom4, items.nhom6, amount, ST.WAIT, hold, '', '', '', '', '', '', en ? 'en' : '', nguon_(p.src)]);
   if (en) { var hd = sheet_('Đơn').getRange(1, 19); if (!hd.getValue()) hd.setValue('Ngôn ngữ'); } // Sheet cũ chưa có tiêu đề cột này
+  var hn = sheet_('Đơn').getRange(1, 20); if (!hn.getValue()) hn.setValue('Nguồn khách');
   return { ok: true, orderId: id, amount: amount, transferNote: id.replace('-', ''), holdUntil: hold.toISOString(), items: items, bank: c.bank };
 }
 

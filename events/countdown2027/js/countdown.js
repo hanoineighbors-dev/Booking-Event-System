@@ -272,7 +272,7 @@ $('#buyer').addEventListener('submit', function (e) {
   e.preventDefault(); if (state.sending) return;
   setErr('form', ''); var b = buyer(); if (!validate(b)) return;
   var items = {}; types().forEach(function (k) { items[k] = state.qty[k] || 0; });
-  var p = { action: 'create', buyer: b, items: items, lang: HNB.lang }, s = sum(); p.key = HNB.bookingKey(E.slug, [b, items]);
+  var p = { action: 'create', buyer: b, items: items, lang: HNB.lang, src: HNB.nguon ? HNB.nguon() : '' }, s = sum(); p.key = HNB.bookingKey(E.slug, [b, items]);
   var btn = $('#submitBtn'); begin(); state.sending = true; btn.disabled = true; btn.textContent = t('dangGiu');
   API.post(p).then(function (r) {
     if (!r || !r.ok) {

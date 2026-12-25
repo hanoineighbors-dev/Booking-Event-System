@@ -30,6 +30,7 @@ Bản `Code.gs` có thêm (tháng 12/2026), trang web tự nhận ra và bật c
 - **Tìm lại vé qua email.** Khách nhập email, hệ thống gửi một link dùng được 30 phút về đúng email đó. Mỗi email tối đa 3 link một giờ, cả hệ thống tối đa 40 link một giờ. Mỗi link tính vào số email Gmail cho gửi trong ngày.
 - **Không tạo đơn trùng** khi khách bấm hai lần hoặc mạng rớt giữa chừng.
 - **Email vé tiếng Anh** cho khách đặt ở bản tiếng Anh. Tab Đơn tự có thêm cột cuối **Ngôn ngữ** (`en` hoặc trống). Muốn đổi câu ngày giờ, địa điểm tiếng Anh thì thêm dòng `KHI_NAO_EN`, `O_DAU_EN` vào tab Cấu hình.
+- **Nguồn khách**: tab Đơn tự có thêm cột cuối ghi khách tới từ quảng cáo, Facebook, Google hay vào thẳng. Link quảng cáo phải gắn `utm_source=facebook&utm_medium=paid&utm_campaign=<tên>` thì mới phân biệt được với link thường. Đơn cũ để trống.
 
 Cập nhật từ bản đang chạy: dán đè `Code.gs`, lưu, rồi triển khai phiên bản mới. Không cần chạy lại `setup`. Đơn, vé, mã QR cũ giữ nguyên. Muốn quay lại: *Manage deployments → Edit*, chọn lại phiên bản trước.
 
