@@ -60,10 +60,13 @@
     var d = card.dataset, live = card.live || {}, st = HNB.eventState({ open: d.opens, close: live.closes || d.closes, end: d.ends }, live); // giờ đóng bán: Sheet trước, events.yml sau
     if (d.live && !card.live && st === "open") return; // đặt theo buổi mà chưa có lịch thật: giữ chữ có sẵn, không đoán
     if (card.classList.contains("is-past")) st = "past";
+    var het = d.hetTag && st !== "past"; if (het) st = "full"; // het_ve trong events.yml: báo hết vé dù Sheet có trả lại chỗ
     d.state = st;
     var tag = role(card, "tag"), cta = role(card, "cta"), a = cta.closest("a"), n = live.left;
     var chu = st === "open" && !d.live ? d.tag : T.tag[st].replace("{n}", n);
     tag.className = "ev-tag" + (st === "past" ? " done" : /open|low/.test(st) ? " live" : ""); set(tag, chu);
+    if (het) set(tag, d.hetTag);
+    if (het) { set(cta, d.hetCta); a.href = d.url + "#ve"; return; }
     set(cta, st === "closed" ? T.cta[d.cua ? "cua" : "closed"] : T.cta[st] || d.cta);
     a.href = /^(soon|full|none)$/.test(st) ? notifyUrl(d.slug) : d.url + (st === "closed" ? "#ve" : "");
     if (live.sessions) {

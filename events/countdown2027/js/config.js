@@ -9,6 +9,8 @@ window.CD_CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbwOO3REABtnwvFQ9DyFWAFgpHYtCOpOJmqB4dqDwDVI8DVFmqGQdiaPUjn4F9-UnXJP0Q/exec',
   EVENT: {
     slug: window.EV_SLUG,
+    // true = báo hết vé đặt trước dù Sheet có trả lại chỗ (đơn bị huỷ). Mở bán lại: đổi thành false, và bỏ het_ve ở _data/events.yml
+    hetVe: true,
     name: 'Countdown Party 2027 · A Hug Through The Year',
     start: '2026-12-31T20:30:00+07:00',
     midnight: '2027-01-01T00:00:00+07:00',

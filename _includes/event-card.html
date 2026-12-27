@@ -12,6 +12,7 @@
 {%- assign h = include.h | default: 3 -%}
 {%- capture link %}{{ e.url | relative_url }}{% if lang == "en" and e.song_ngu %}?lang=en{% endif %}{% endcapture -%}
 <article class="ev ev--{{ variant }}{% if include.past %} is-past{% endif %}"{% if include.cho_lich and e.kind == 'series' %} hidden data-cho-lich{% endif %} data-slug="{{ e.slug }}" data-url="{{ link }}" data-tag="{{ t.tag | escape }}" data-cta="{{ t.cta | escape }}"
+   {%- if t.het_ve %} data-het-tag="{{ t.het_ve.tag | escape }}" data-het-cta="{{ t.het_ve.cta | escape }}"{% endif %}
    {%- if e.end %} data-ends="{{ e.end | date_to_xmlschema }}"{% endif %}
    {%- if e.open %} data-opens="{{ e.open | date_to_xmlschema }}"{% endif %}
    {%- if e.close %} data-closes="{{ e.close | date_to_xmlschema }}"{% endif %}
@@ -23,7 +24,7 @@
     {%- if include.past %}
     <span class="ev-tag done" data-role="tag">{% if lang == "en" %}Past{% else %}Đã diễn ra{% endif %}</span>
     {%- else %}
-    <span class="ev-tag{% if e.kind == 'one-off' %} live{% endif %}" data-role="tag">{{ t.tag }}</span>
+    <span class="ev-tag{% if e.kind == 'one-off' and t.het_ve == nil %} live{% endif %}" data-role="tag">{% if t.het_ve %}{{ t.het_ve.tag }}{% else %}{{ t.tag }}{% endif %}</span>
     {%- endif %}
   </div>
   <div class="ev-body">
@@ -36,6 +37,6 @@
     {%- if loc %}
     <div class="ev-where"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>{{ loc.name }}{% if t.venue_note %} · {{ t.venue_note }}{% endif %}, {{ loc.street }}</div>
     {%- endif %}
-    <a class="ev-cta" href="{{ link }}"><b data-role="cta">{% if include.past %}{{ L.xem_lai }}{% else %}{{ t.cta }}{% endif %}</b><span class="an">: {{ e.title }}</span> <span aria-hidden="true">→</span></a>
+    <a class="ev-cta" href="{{ link }}"><b data-role="cta">{% if include.past %}{{ L.xem_lai }}{% elsif t.het_ve %}{{ t.het_ve.cta }}{% else %}{{ t.cta }}{% endif %}</b><span class="an">: {{ e.title }}</span> <span aria-hidden="true">→</span></a>
   </div>
 </article>

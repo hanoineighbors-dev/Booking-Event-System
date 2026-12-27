@@ -95,7 +95,7 @@ var burst = false, skyBurst = function () { };
 function demoInfo() {
   var D = C.DEMO, T = D.TICKETS, out = {};
   Object.keys(T).forEach(function (k) { var x = T[k]; out[k] = { name: x.name, seats: x.seats, pay: x.pay, tag: x.tag, perk: x.perk, desc: x.desc, price: x.pay * D.PRICE, door: x.pay * D.DOOR, full: x.seats * D.PRICE, left: Math.floor(D.CAP_SEATS / x.seats) }; });
-  return { tickets: out, seats: { cap: D.CAP_SEATS, left: D.CAP_SEATS }, online: true, maxPerOrder: D.MAX_PER_ORDER, holdHours: D.HOLD_HOURS, bank: D.BANK, placeholder: true };
+  return { tickets: out, seats: { cap: D.CAP_SEATS, left: D.CAP_SEATS, doorCap: D.DOOR_SEATS }, online: true, maxPerOrder: D.MAX_PER_ORDER, holdHours: D.HOLD_HOURS, bank: D.BANK, placeholder: true };
 }
 function types() { return Object.keys(state.info.tickets); }
 function name(k) { var x = state.info.tickets[k]; return !en() ? x.name : x.seats > 1 ? t('nhom', { n: x.seats }) : t('veLe'); }
@@ -105,7 +105,7 @@ function desc(x) { return !en() ? x.desc : x.seats > 1 ? t('desc', { n: x.seats,
 function seatsLeft() { return state.info.seats ? state.info.seats.left : 999; }
 function sum() { return HNB.summary(state.info, state.qty); }
 function maxOf(k) { return Math.min(state.info.maxPerOrder[k] || 0, (state.qty[k] || 0) + Math.floor(Math.max(0, seatsLeft() - sum().people) / state.info.tickets[k].seats)); }
-function evState() { return HNB.eventState({ end: E.end }, { online: state.info.online, left: seatsLeft(), cap: state.info.seats && state.info.seats.cap }); }
+function evState() { return HNB.eventState({ end: E.end }, { online: E.hetVe ? null : state.info.online, left: E.hetVe ? 0 : seatsLeft(), cap: state.info.seats && state.info.seats.cap }); }
 function selling() { return /^(open|low)$/.test(evState()); }
 
 // dựng thẻ vé một lần, sau đó chỉ sửa số để nút đang bấm không mất tiêu điểm
@@ -145,8 +145,11 @@ function render() {
   box.hidden = sell; $('#buyer').hidden = !sell;
   if (!sell) box.textContent = t(st === 'past' ? 'boxQua' : (st === 'full' ? 'boxKin' : 'boxDong') + (door ? '' : '0'), { n: door, tien: money(single.door) });
   $('#chips').hidden = !sell;
+  var het = E.hetVe && st === 'full'; document.body.classList.toggle('het-ve', !!het);
+  if (het && door) box.innerHTML = '<b>' + t('hetVeH', { n: door }) + '</b>' + t('hetVeP', { tien: money(single.door) });
   var c = st === 'past' ? 'ctaQua' : sell ? 'ctaDat' : 'ctaCua';
   $('#topCta').textContent = t(c); $('#heroCta').textContent = t(c + 'To', { tien: HNB.k(single.price) });
+  if (het && door) { $('#topCta').textContent = t('ctaDiem'); $('#heroCta').textContent = t('ctaDiemTo', { n: door }); }
   $('#topCta').href = $('#heroCta').href = st === 'past' ? (en() ? '/en/events/' : '/events/') : '#ve';
   if ($('#holdH')) $('#holdH').textContent = inf.holdHours || 12;
   renderSum(s); renderOffer(s); renderBar();

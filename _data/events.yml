@@ -50,7 +50,7 @@
   kind: one-off
   title: A Hug Through The Year
   subtitle: Countdown Party 2027 · DJ Half Life · Pháo hoa lúc 00:00
-  summary: Ôm nhau một cái cho cả năm đã qua rồi cùng đếm ngược sang 2027. Cold cut nhà mời, Notes for 2027, DJ Half Life, pháo hoa lúc 00:00. Đặt trước 350k (80 chỗ, tới hết 29.12), đi 4 người nhà mời 1 vé.
+  summary: Ôm nhau một cái cho cả năm đã qua rồi cùng đếm ngược sang 2027. Cold cut nhà mời, Notes for 2027, DJ Half Life, pháo hoa lúc 00:00. Đã hết vé đặt trước, còn 20 chỗ tại điểm (450k).
   start: 2026-12-31T20:30:00+07:00
   end: 2027-01-01T02:00:00+07:00
   close: 2026-12-30T00:00:00+07:00
@@ -67,14 +67,20 @@
   poster: /events/countdown2027/assets/poster.webp
   poster_position: 50% 40%
   poster_alt: Poster A Hug Through The Year, Countdown Party 2027 ở Sincerely, Hanoi Neighbors
+  het_ve: # hết vé đặt trước: bỏ mục này (cả ở en) và đổi hetVe trong events/countdown2027/js/config.js nếu mở bán lại
+    tag: Hết vé · còn 20 chỗ tại điểm
+    cta: Còn 20 chỗ tại điểm
   tag: Đặt trước tới 29.12
   cta: Đặt vé
   en:
     subtitle: "Countdown Party 2027 · DJ Half Life · Fireworks at midnight"
-    summary: "One big hug for the year behind us, then we count down to 2027 together. Cold cuts on the house, Notes for 2027, DJ Half Life, fireworks at midnight. Book ahead for 350k (80 seats, until the end of 29 Dec). Come as 4 and one ticket is on us."
+    summary: "One big hug for the year behind us, then we count down to 2027 together. Cold cuts on the house, Notes for 2027, DJ Half Life, fireworks at midnight. Sold out online, 20 seats left at the door (450k)."
     when: "Thu, 31 Dec 2026 · Doors 8:30 pm"
     venue_note: "6th floor"
     poster_alt: "A Hug Through The Year poster, Countdown Party 2027 at Sincerely, Hanoi Neighbors"
+    het_ve:
+      tag: "Sold out · 20 seats at the door"
+      cta: "20 seats at the door"
     tag: "Book by 29 Dec"
     cta: "Get tickets"
 
