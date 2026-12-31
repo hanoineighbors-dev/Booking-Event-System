@@ -66,6 +66,7 @@ Trong `_data/ghi_chu_mon.yml`, mỗi món có `duyet: false`. Đội sản phẩ
 - **Ảnh món:** ảnh vuông, đuôi `.webp`, tải vào `assets/menu/mon/`, rồi ghi `anh: ten-file` ở món đó trong `_data/menu.yml`.
 - **Ảnh đầu trang chủ:** thay cả ba file `ngo.jpg`, `ngo-1000.webp`, `ngo-720.webp` trong `assets/home/`. Chữ nằm đè lên ảnh này, nên thay xong phải nhìn lại trên điện thoại xem chữ còn dễ đọc không.
 - **Ảnh hiện khi gửi link một căn nhà:** `assets/home/og/`, cỡ 1200 x 630.
+- **Ảnh hiện khi gửi link trang Sự kiện:** `assets/home/og/su-kien.jpg` (tiếng Việt) và `su-kien-en.jpg` (tiếng Anh). Là ảnh chung của Nhà, không gắn với đêm nào nên không cần đổi sau mỗi sự kiện. Đổi ảnh thì đặt tên file mới rồi sửa dòng `image:` ở `events/index.html` và `en/events/index.html`, vì Messenger, Zalo nhớ ảnh cũ theo tên.
 
 Chỉ dùng ảnh thật của Nhà.
 
