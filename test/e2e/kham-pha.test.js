@@ -68,6 +68,7 @@ const phan = (n, ten, f) => PHAN && PHAN !== String(n) ? 0 : run(ten, f);
     }
     p = await mo('/menu/#hc/khong-co-mon-nay'); await nghi(p); ok(!(await hopMo(p)) && /tạm không còn/.test(await p.innerText('[data-m-bao]')) && await nhaMenu(p) === 'hc', 'link món đã bỏ: có lời báo, không trang trắng');
     p = await mo('/menu/#hc/dai-ngan'); await p.evaluate(() => document.querySelector('.ct').close()); p = await mo('/menu/#nt/hanoi-neighbors-burger'); await p.click('.ct-nut .line'); await nghi(p); ok.eq(await p.evaluate(() => navigator.clipboard.readText()), O + '/menu/#nt/hanoi-neighbors-burger', 'không có bảng chia sẻ thì chép link'); 
+    p = await mo('/menu/#hc/choco-grandpa'); ok.eq([await p.innerText('.ct h2'), (await p.innerText('.ct .goi')).trim()], ['Choco Grandpa', 'Hàng xóm hay gọi'], 'món có sticker: tên món và sticker tách riêng');
     p = await mo('/menu/#hc/dai-ngan'); ok(/Không có caffeine/.test(await p.innerText('.ct')), 'lưu ý đã xác minh');
     { const h = await p.evaluate(() => { const o = {}; document.querySelectorAll('.mi').forEach(e => { const g = e.closest('.mg').id.slice(0, 2); (o[e.dataset.mon] = o[e.dataset.mon] || []).push(g); }); return Object.entries(o).find(([k, v]) => v.length > 1); }); p = await mo('/menu/#' + h[1][0] + '/' + h[0]); await p.locator('.ct dd a').first().click(); await nghi(p); ok.eq([await nhaMenu(p), rel(p)], [h[1][1], '/menu/#' + h[1][1] + '/' + h[0]], 'món có ở nhà khác: bấm là sang'); }
     // món đã lưu

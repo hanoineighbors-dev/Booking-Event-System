@@ -20,7 +20,7 @@
   var TU_DIEN = Object.keys(DL.dich).sort(function (a, b) { return b.length - a.length; }).map(function (k) { return [new RegExp("(^|[^a-zà-ỹ])" + k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![a-zà-ỹ])", "g"), DL.dich[k]]; });
   function sangViet(s) { var o = []; s = s.toLowerCase(); TU_DIEN.forEach(function (d) { var moi = s.replace(d[0], "$1|"); if (moi !== s) { s = moi; o.push(d[1]); } }); return o.join(" "); }
   var MON = $$(".mi").map(function (li) {
-    var g = li.closest(".mg"), ten = $("b a", li).textContent, phu = $(".phu", li), ta = $(".ta", li);
+    var g = li.closest(".mg"), goi = $(".goi", li), ten = $("b a", li).textContent.replace(goi ? goi.textContent : "", "").trim(), phu = $(".phu", li), ta = $(".ta", li);
     var chu = [ten, phu ? phu.textContent : "", ta ? ta.textContent : "", $("h3", g).textContent];
     chu.push(sangViet(ten + ", " + chu[2]));
     var t = tu(thuong(chu.join(" ")));
@@ -117,7 +117,8 @@
     if (t.phu) trong.appendChild(el("p", "ct-phu", t.phu));
     trong.appendChild(el("p", "ct-gia", dien(T.gia_o, { gia: x.gia, nha: tenNha(x.h) })));
     if (ghi.vi) trong.appendChild(el("p", "ct-vi", ghi.vi));
-    if (t.nhan || t.goi) trong.appendChild(el("p", "ct-nhan", [t.goi, t.nhan].filter(Boolean).join(", ")));
+    if (t.goi) trong.appendChild(el("em", "goi", t.goi));
+    if (t.nhan) trong.appendChild(el("p", "ct-nhan", t.nhan));
     var d = el("dl");
     function muc(ten, chu) { if (!chu) return; var o = el("div"); o.appendChild(el("dt", "", ten)); [].concat(chu).forEach(function (c) { o.appendChild(typeof c === "string" ? el("dd", "", c) : c); }); d.appendChild(o); }
     muc(T.thanh_phan, [t.ta, t.nd, t.them].filter(Boolean).length ? [t.ta, t.nd, t.them].filter(Boolean) : null);
