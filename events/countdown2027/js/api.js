@@ -77,6 +77,9 @@
   function ev() { var E = C.EVENT || {}; return { name: E.name, when: E.whenText, where: E.where + ' · ' + E.address }; }
   function clean(items) { var r = {}, n = 0; TYPES.forEach(function (t) { r[t] = Math.max(0, Math.min(D.MAX_PER_ORDER[t] || 0, parseInt(items && items[t], 10) || 0)); n += r[t]; }); return n ? r : null; }
 
+  function ofOrder(d, id) { return d.tickets.filter(function (x) { return x.order === id && x.status !== 'Huỷ'; }); }
+  function doorOut(d, o) { return { orderId: o.id, at: new Date(o.at).toISOString(), name: o.name, phone: o.phone, total: o.total, items: o.items, by: o.by || '', pay: o.pay || '', tickets: ofOrder(d, o.id).map(function (k) { return tOut(k, true); }) }; }
+
   function mock(method, p) {
     var d = db(), r, act = p.action || 'stats';
     if (act === 'stats') r = info(d);
@@ -120,13 +123,13 @@
       if (o3 && act === 'momoCheck' && o3.momoTry) r.momo = { resultCode: 0, message: 'Thành công.' };
     } else if (act === 'ticket') {
       var k = d.tickets.filter(function (x) { return x.token === p.t; })[0];
-      r = k ? { ok: true, ticket: tOut(k, true), event: ev() } : { ok: false, error: 'Không tìm thấy vé' };
+      r = k ? { ok: true, ticket: tOut(k, true), event: ev(), all: p.ca ? ((d.orders[k.order] || {}).status === ST.DOOR ? ofOrder(d, k.order) : [k]).map(function (x) { return tOut(x, true); }) : undefined } : { ok: false, error: 'Không tìm thấy vé' };
     } else if (act === 'staff') {
       var adm = String(p.pin) === D.ADMIN_PIN;
       if (String(p.pin) !== D.PIN && !adm) r = { ok: false, code: 'PIN', error: 'Sai mã PIN (bản thử: ' + D.PIN + ')' };
       else if (p.op === 'login') r = { ok: true, admin: adm };
       else if (p.op === 'scan' || p.op === 'checkin') {
-        var code = String(p.code || '').replace(/^CD27:/, '');
+        var raw = String(p.code || ''), link = /\/ve\.html\?(?:.*&)?t=([a-f0-9]{32})\b/.exec(raw), code = link ? link[1] : raw.replace(/^CD27:/, '');
         var kk = d.tickets.filter(function (x) { return p.op === 'scan' ? x.token === code : x.id === p.id; })[0];
         if (!kk) r = { ok: true, result: 'notfound' };
         else if (kk.status === 'Đã dùng') r = { ok: true, result: 'used', ticket: tOut(kk) };
@@ -138,20 +141,30 @@
         r = { ok: true, items: q.length < 2 ? [] : d.tickets.filter(function (x) { var o4 = d.orders[x.order] || {}; return plain([x.id, x.name, o4.phone, o4.email].join(' ')).indexOf(q) >= 0; })
           .slice(0, 40).map(function (x) { var t = tOut(x); t.phone = (d.orders[x.order] || {}).phone; return t; }) };
       } else if (p.op === 'door') {
-        var it = clean(p.items), s2 = stats(d);
+        var it = clean(p.items), o5 = d.orders[p.id];
+        if (o5 && !(o5.status === ST.DOOR && JSON.stringify(o5.items) === JSON.stringify(it))) o5 = null;
         if (!it) r = { ok: false, error: 'Chọn số vé' };
-        else if (seatsOf(it) > doorLeft(d)) r = { ok: false, code: 'FULL', tickets: s2, error: 'Không còn đủ chỗ cho số vé này.' };
+        else if (!o5 && seatsOf(it) > doorLeft(d)) r = { ok: false, code: 'FULL', tickets: stats(d, true), seats: pool(d), error: 'Không còn đủ chỗ cho số vé này.' };
         else {
-          var id2 = rid(), o5 = d.orders[id2] = { id: id2, at: Date.now(), name: p.name || 'Khách tại cửa', phone: p.phone || '', email: '', note: '', items: it, total: total(it, true), status: ST.DOOR, hold: 0 };
-          issue(d, o5, 'Đã dùng', true); save(d);
-          r = { ok: true, orderId: id2, total: o5.total };
+          if (!o5) {
+            var id2 = p.id && !d.orders[p.id] ? p.id : rid();
+            o5 = d.orders[id2] = { id: id2, at: Date.now(), name: p.name || 'Khách tại cửa', phone: p.phone || '', email: '', note: '', by: p.staff || '', pay: p.pay || '', items: it, total: total(it, true), status: ST.DOOR, hold: 0 };
+            issue(d, o5, p.qr ? 'Hợp lệ' : 'Đã dùng', !p.qr); save(d);
+          }
+          r = { ok: true, orderId: o5.id, total: o5.total, order: doorOut(d, o5), seats: pool(d) };
         }
+      } else if (p.op === 'doorIn') {
+        var o7 = d.orders[p.orderId], vao = 0;
+        if (!o7 || o7.status !== ST.DOOR) r = { ok: false, code: 'NOT_FOUND', error: 'Không tìm thấy đơn bán tại cửa này. Có thể đơn đã bị huỷ trong Sheet.' };
+        else { ofOrder(d, o7.id).forEach(function (x) { if (x.status === 'Hợp lệ') { x.status = 'Đã dùng'; x.checkinAt = Date.now(); vao++; } }); save(d); r = { ok: true, entered: vao, order: doorOut(d, o7) }; }
+      } else if (p.op === 'doorList') {
+        r = { ok: true, orders: Object.keys(d.orders).map(function (k) { return d.orders[k]; }).filter(function (x) { return x.status === ST.DOOR; }).sort(function (a, b) { return b.at - a.at; }).map(function (x) { return doorOut(d, x); }) };
       } else if (p.op === 'stats') {
         var det = { sold: 0, inside: 0, pending: 0, door: 0, revenue: 0 };
         Object.keys(d.orders).forEach(function (k) { var o6 = d.orders[k]; if (o6.status === ST.OK || o6.status === ST.DOOR) det.revenue += o6.total; if (o6.status === ST.SENT || (o6.status === ST.WAIT && o6.hold > Date.now())) det.pending++; });
         d.tickets.forEach(function (x) { if (x.status === 'Hợp lệ' || x.status === 'Đã dùng') det.sold++; if (x.status === 'Đã dùng') det.inside++; if ((d.orders[x.order] || {}).status === ST.DOOR) det.door++; });
         det.perks = d.tickets.filter(function (x) { return x.perk && (x.status === 'Hợp lệ' || x.status === 'Đã dùng'); }).length;
-        r = { ok: true, tickets: stats(d, true), seats: pool(d), detail: det };
+        r = { ok: true, tickets: stats(d, true), seats: pool(d), detail: det, doorQr: true, bank: D.BANK, maxPerOrder: D.MAX_PER_ORDER };
       } else r = { ok: false, error: 'Không rõ thao tác' };
     } else r = { ok: false, error: 'Không rõ yêu cầu' };
     return new Promise(function (res) { setTimeout(function () { res(JSON.parse(JSON.stringify(r))); }, 300 + Math.random() * 350); });

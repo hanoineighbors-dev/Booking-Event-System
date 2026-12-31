@@ -41,12 +41,9 @@ label{display:block;font-size:13px;color:var(--mist);margin:12px 0 6px;font-weig
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .stat{background:var(--char2);border:1px solid var(--line);border-radius:14px;padding:14px}
 .stat b{display:block;font-size:28px}.stat span{color:var(--muted);font-size:13px}
-.qty{display:flex;align-items:center;justify-content:space-between;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:8px}
-.qty div{display:flex;align-items:center;gap:12px}
-.qty button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--cream);font-size:20px}
 [hidden]{display:none!important}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--char);padding-bottom:env(safe-area-inset-bottom)}
-.tabs button{border:0;background:transparent;color:var(--muted);padding:12px 4px;font:inherit;font-size:13px;font-weight:700}
+.tabs button,.tabs a{border:0;text-align:center;text-decoration:none;background:transparent;color:var(--muted);padding:12px 4px;font:inherit;font-size:13px;font-weight:700}
 .tabs button.on{color:var(--gold)}
 .demo{position:fixed;top:6px;left:50%;transform:translateX(-50%);background:var(--terra);color:#fff;font-size:11px;font-weight:800;padding:3px 10px;border-radius:99px;z-index:9}
 /* pop-up kết quả quét: che cả màn hình để nhân viên không bấm nhầm phía sau */
@@ -96,17 +93,6 @@ label{display:block;font-size:13px;color:var(--mist);margin:12px 0 6px;font-weig
     <div class="list" id="found"></div>
   </section>
 
-  <section class="pane" id="pDoor">
-    <p class="hint" style="text-align:left;margin:0">Bán vé tại cửa. Thu tiền xong mới bấm xác nhận, vé tính là đã vào.</p>
-    <div id="doorTypes"></div>
-    <label for="dName">Tên khách (không bắt buộc)</label><input id="dName">
-    <label for="dPhone">Số điện thoại (không bắt buộc)</label><input id="dPhone" type="tel" inputmode="tel">
-    <p style="margin-top:14px;font-size:18px">Thu: <b id="dTot">0đ</b></p>
-    <p class="err" id="doorErr"></p>
-    <button class="btn ok" id="doorBtn" type="button">Đã thu tiền, cho vào</button>
-    <div id="doorRes"></div>
-  </section>
-
   <section class="pane" id="pStats">
     <div class="grid" id="stats"></div>
     <button class="btn ghost" id="stRefresh" type="button" style="margin-top:14px">Cập nhật</button>
@@ -115,18 +101,18 @@ label{display:block;font-size:13px;color:var(--mist);margin:12px 0 6px;font-weig
 <nav class="tabs" id="tabs" hidden>
   <button data-p="pScan" class="on" type="button">Quét</button>
   <button data-p="pFind" type="button">Tìm</button>
-  <button data-p="pDoor" type="button">Bán cửa</button>
+  <a id="banVe" href="ban-ve.html">Bán vé</a>
   <button data-p="pStats" type="button">Số liệu</button>
 </nav>
 <div class="pop" id="pop" role="alertdialog" aria-modal="true" aria-labelledby="popT" aria-describedby="popB" hidden></div>
 <script src="js/config.js?v=20261227"></script>
-<script src="js/api.js?v=20261223c"></script>
+<script src="js/api.js?v=20261231"></script>
 <script src="js/vendor/html5-qrcode.min.js"></script>
 <script>
 (function(){
 var API=CD_API,$=function(s){return document.querySelector(s)},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
-var S={pin:sessionStorage.getItem('cd27_pin')||'',staff:localStorage.getItem('cd27_staff')||'',tickets:null},cam=null,lastCode='',lastAt=0,door={};
-if(API.demo){var d=document.createElement('div');d.className='demo';d.textContent='BẢN THỬ · PIN '+CD_CONFIG.DEMO.PIN;document.body.appendChild(d)}
+var S={pin:sessionStorage.getItem('cd27_pin')||'',staff:localStorage.getItem('cd27_staff')||''},cam=null,lastCode='',lastAt=0;
+if(API.demo){var d=document.createElement('div');d.className='demo';d.textContent='BẢN THỬ · PIN '+CD_CONFIG.DEMO.PIN;document.body.appendChild(d);$('#banVe').href+='?demo=1'}
 function money(n){return Number(n||0).toLocaleString('vi-VN').replace(/,/g,'.')+'đ'}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function call(op,x){var b={action:'staff',op:op,pin:S.pin,staff:S.staff};for(var k in x)b[k]=x[k];return API.post(b)}
@@ -145,7 +131,7 @@ function login(){
 $('#loginBtn').addEventListener('click',login);
 $('#pin').addEventListener('keydown',function(e){if(e.key==='Enter')login()});
 if(S.pin){$('#pin').value=S.pin;login()}
-function show(id){$$('.pane').forEach(function(p){p.classList.toggle('on',p.id===id)});$$('#tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.p===id)});if(id!=='pScan')stopCam();if(id==='pStats')loadStats();if(id==='pDoor')renderDoor()}
+function show(id){$$('.pane').forEach(function(p){p.classList.toggle('on',p.id===id)});$$('#tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.p===id)});if(id!=='pScan')stopCam();if(id==='pStats')loadStats()}
 $('#tabs').addEventListener('click',function(e){var b=e.target.closest('button');if(b)show(b.dataset.p)});
 
 /* quét */
@@ -164,6 +150,8 @@ function onCode(text){
   if(text===lastCode)lastAt=now;
   if(same||popOn())return;
   lastCode=text;lastAt=now;
+  // mã trên màn hình bán vé để khách mở nhiều vé cùng lúc, không phải mã vào cửa
+  if(/\/cac-ve\.html/.test(text)){vib([80,60,80]);openPop('warn','!','MÃ ĐỂ NHẬN VÉ','<div class="note">Khách quét mã này bằng điện thoại để mở vé, rồi mình quét từng vé trên máy khách.</div>',[['Quét vé tiếp',closePop]]);return}
   check('scan',{code:text},'scan');
 }
 
@@ -217,27 +205,10 @@ function search(v){
 }
 $('#found').addEventListener('click',function(e){var b=e.target.closest('button[data-id]');if(b)check('checkin',{id:b.dataset.id},'find',function(){search($('#q').value.trim())})});
 
-/* bán cửa */
-function renderDoor(){
-  var T=S.tickets;if(!T){loadStats().then(renderDoor);return}
-  $('#doorTypes').innerHTML=Object.keys(T).map(function(k){var t=T[k];door[k]=door[k]||0;return '<div class="qty" data-k="'+k+'"><span><b>'+esc(t.name)+'</b><br><small style="color:var(--muted)">'+money(t.door)+' · còn '+t.left+'</small></span><div><button type="button" data-d="-1">−</button><b>'+door[k]+'</b><button type="button" data-d="1">+</button></div></div>'}).join('');
-  var tot=0;Object.keys(T).forEach(function(k){tot+=door[k]*T[k].door});$('#dTot').textContent=money(tot);
-}
-$('#doorTypes').addEventListener('click',function(e){var b=e.target.closest('button[data-d]');if(!b)return;var k=b.closest('.qty').dataset.k;door[k]=Math.max(0,Math.min(S.tickets[k].left,door[k]+(+b.dataset.d)));renderDoor()});
-$('#doorBtn').addEventListener('click',function(){
-  var n=0;for(var k in door)n+=door[k];if(!n){$('#doorErr').textContent='Chọn số vé';return}
-  $('#doorErr').textContent='';$('#doorBtn').disabled=true;
-  call('door',{items:door,name:$('#dName').value.trim(),phone:$('#dPhone').value.trim()}).then(function(r){
-    if(!r||!r.ok){$('#doorErr').textContent=(r&&r.error)||'Không được';return}
-    $('#doorRes').innerHTML='<div class="res ok"><div class="big">ĐÃ GHI NHẬN</div><div class="meta">Đơn '+esc(r.orderId)+' · '+money(r.total)+'</div></div>';
-    door={};$('#dName').value='';$('#dPhone').value='';loadStats().then(renderDoor);
-  }).then(function(){$('#doorBtn').disabled=false});
-});
-
 /* số liệu */
 function loadStats(){
   return call('stats',{}).then(function(r){
-    if(!r||!r.ok)return;S.tickets=r.tickets;var d=r.detail,T=r.tickets;
+    if(!r||!r.ok)return;var d=r.detail;
     $('#stats').innerHTML='<div class="stat"><b>'+d.inside+'</b><span>đã vào / '+d.sold+' vé hợp lệ</span></div><div class="stat"><b>'+d.pending+'</b><span>đơn chờ xác nhận</span></div>'+
       '<div class="stat"><b>'+r.seats.taken+'/'+r.seats.cap+'</b><span>chỗ đặt trước đã giữ</span></div><div class="stat"><b>'+r.seats.doorTaken+'/'+r.seats.doorCap+'</b><span>chỗ tại cửa đã bán</span></div><div class="stat"><b>'+(d.perks||0)+'</b><span>đĩa Nachos phải ra</span></div>'+
       '<div class="stat"><b>'+d.door+'</b><span>vé bán ở cửa</span></div><div class="stat"><b>'+money(d.revenue)+'</b><span>đã thu (xác nhận + cửa)</span></div>';

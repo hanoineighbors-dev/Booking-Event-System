@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vé của bạn · Countdown Party 2027 · Hanoi Neighbors</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1A1A18">
+<link rel="icon" type="image/png" href="/images/logo-doc.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap&subset=vietnamese" rel="stylesheet">
+<!-- Khách mua nhiều vé tại cửa: một link mở mọi vé của đơn (ban-ve.html tạo link này). Từng vé vẫn mở ở ve.html. -->
+<style>
+:root{--kem:#f2e4c7;--mint:#3ddc97;--den:#111;--mo:#cfd6d2}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100svh;background:linear-gradient(180deg,rgba(22,32,31,.1),rgba(14,18,18,.85)),url(assets/sky.jpg) center 70%/cover fixed,#16201f;color:#f6efe2;font:16px/1.5 'Be Vietnam Pro',system-ui,sans-serif;padding:calc(24px + env(safe-area-inset-top)) 16px 40px}
+main{width:min(440px,100%);margin:0 auto}
+.hug{display:block;width:62%;margin:0 auto;filter:drop-shadow(0 10px 16px rgba(0,0,0,.45))}
+h1{font:800 30px/1.1 'Bricolage Grotesque','Be Vietnam Pro',sans-serif;color:var(--kem);text-align:center;margin-top:10px}
+.phu{text-align:center;margin-top:8px}
+.ve{background:#fff;color:var(--den);border-radius:22px;padding:18px;margin-top:22px;text-align:center;box-shadow:6px 6px 0 var(--mint)}
+.ve b{display:block;font:800 22px/1.2 'Bricolage Grotesque','Be Vietnam Pro',sans-serif}
+.ve canvas{display:block;width:min(250px,100%);height:auto;margin:12px auto;image-rendering:pixelated}
+.ve span{display:block;font-size:14px;color:#4b5553}
+.ve.roi canvas{opacity:.2}
+.ve .tt{font-weight:700;color:#7a2d12;font-size:15px}
+.ve a{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:12px;border-radius:12px;background:#16201f;color:var(--kem);font-weight:700;text-decoration:none}
+.info{margin-top:26px;text-align:center;font-size:15px;color:var(--mo)}.info a{color:var(--kem)}
+:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+  <img class="hug" src="assets/hug-title.webp" alt="A Hug Through The Year">
+  <h1 id="h">Đang tìm vé của bạn…</h1>
+  <p class="phu" id="p"></p>
+  <div id="ds"></div>
+  <p class="info">31.12.2026, mở cửa 20:30 <span lang="en">(doors 8:30 pm)</span><br><a id="map" target="_blank" rel="noopener">Tầng 6, 131 Hoàng Cầu, Hà Nội</a></p>
+</main>
+<script src="/assets/js/dat-ve.js?v=20261223"></script>
+<script src="js/config.js?v=20261227"></script>
+<script src="js/api.js?v=20261231"></script>
+<script src="js/vendor/qrcode.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},esc=HNB.esc,t=new URLSearchParams(location.search).get('t')||'',thu=CD_API.demo?'&demo=1':'';
+$('map').href=CD_CONFIG.EVENT.mapUrl;
+function loi(a,b){$('h').textContent=a;$('p').textContent=b}
+if(!t)return loi('Link vé chưa đúng','Bạn nhờ nhân viên ở cửa mở lại mã giúp nhé. Please ask our staff to show the code again.');
+CD_API.get({action:'ticket',t:t,ca:1}).then(function(r){
+  if(!r||!r.ok)return loi(r&&r.code==='SYS'?'Hệ thống đang bận':'Không tìm thấy vé','Bạn tải lại trang hoặc hỏi nhân viên ở cửa nhé. Please reload, or ask our staff at the door.');
+  var k=r.all||[r.ticket],n=k.length;
+  $('h').textContent=n>1?n+' vé của bạn đây':'Vé của bạn đây';
+  $('p').innerHTML=(n>1?'Mỗi người một mã. ':'')+'Đưa mã cho nhân viên ở cửa nhé.<br><span lang="en">'+(n>1?'One code per person. ':'')+'Show '+(n>1?'them':'it')+' at the door.</span>';
+  $('ds').innerHTML=k.map(function(x,i){var ok=x.status==='Hợp lệ';
+    return '<section class="ve'+(ok?'':' roi')+'"><b>Vé '+(i+1)+(n>1?'/'+n:'')+'</b><span>'+esc(x.name)+', '+esc(x.id)+'</span><canvas data-t="'+esc(x.token)+'" role="img" aria-label="Mã QR '+esc(x.id)+'"></canvas>'+
+      (x.status==='Đã dùng'?'<span class="tt">Đã vào cửa lúc '+esc(x.checkinAt)+' <span lang="en" style="display:inline;color:inherit">(checked in)</span></span>':ok?'':'<span class="tt">Vé đã huỷ (cancelled)</span>')+
+      '<a href="ve.html?t='+esc(x.token)+thu+'">Mở riêng vé này để lưu hoặc gửi bạn</a></section>'}).join('');
+  document.querySelectorAll('canvas[data-t]').forEach(function(c){HNB.drawQr(c,'CD27:'+c.dataset.t,480)});
+},function(){loi('Mạng chập chờn','Bạn tải lại trang giúp nhé. Please reload the page.')});
+})();
+</script>
+</body>
+</html>

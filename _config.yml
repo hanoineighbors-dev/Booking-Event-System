@@ -64,6 +64,10 @@ defaults:
     values: { sitemap: false }
   - scope: { path: "events/countdown2027/checkin.html" }
     values: { sitemap: false }
+  - scope: { path: "events/countdown2027/ban-ve.html" }
+    values: { sitemap: false }
+  - scope: { path: "events/countdown2027/cac-ve.html" }
+    values: { sitemap: false }
   - scope: { path: "events/jazzbenxom2026/ve.html" }
     values: { sitemap: false }
   - scope: { path: "events/jazzbenxom2026/checkin.html" }

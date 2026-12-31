@@ -3,6 +3,7 @@
 // MoMo giả lập tự tính chữ ký theo tài liệu developers.momo.vn (độc lập với Code.gs) và từ chối khi sai,
 // giống sandbox thật. Khoá dưới đây là chuỗi giả, không phải khoá MoMo nào cả.
 const crypto = require('crypto');
+require('./ngay');
 const { makeGas } = require('./gas-mock');
 const CODE = require('path').join(__dirname, '..', 'Code.gs');
 let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('  ✗', m); } else console.log('  ✓', m); };

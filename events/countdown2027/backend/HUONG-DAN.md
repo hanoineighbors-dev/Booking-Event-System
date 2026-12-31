@@ -52,8 +52,23 @@ Cập nhật từ bản đang chạy: dán đè `Code.gs`, lưu, rồi triển k
 - **Quét**: bật camera, quét QR trên vé. Kết quả hiện thành pop-up: xanh = mời vào, vàng = chưa xác nhận chuyển khoản (gọi quản lý), đỏ = đã vào rồi / đã huỷ / không có vé. Bấm **Quét vé tiếp** để quét khách sau, camera vẫn bật. Mạng lỗi thì bấm **Thử lại**, không cần quét lại.
 - **Tìm**: khách quên vé thì tìm theo tên, số điện thoại hoặc mã vé, bấm "Cho vào".
 - Vé đầu tiên của mỗi Nhóm 6 có ghi **Nachos Xá Xíu Hầm**: quét tới vé đó, màn hình nhắc mang Nachos ra bàn. Tab Số liệu có tổng số đĩa phải ra.
-- **Bán cửa**: thu tiền xong mới bấm xác nhận.
+- **Bán vé**: mở trang bán vé tại cửa, xem mục 5.
 - **Số liệu**: số người đã vào, số vé đã bán, tiền đã thu.
+
+## 5. Bán vé tại cửa
+
+Trang `hanoineighbors.com/events/countdown2027/ban-ve.html`, cùng PIN với trang quét vé.
+
+1. Chọn số vé, cách trả tiền. Tên, số điện thoại không bắt buộc.
+2. Chuyển khoản: đưa màn hình cho khách quét, mã đã có sẵn số tiền và nội dung (nội dung = mã đơn bỏ gạch). **Thấy tiền về tài khoản rồi mới bấm xuất vé.** Tiền mặt: máy tính sẵn tiền trả lại.
+3. Khách quét mã trên màn hình để nhận vé về điện thoại. Mua nhiều vé thì một mã mở được mọi vé của đơn (`cac-ve.html`). Khách không có mạng thì bấm **In vé giấy** hoặc mở **Mã của từng vé** cho khách chụp.
+4. Khách vào ngay: bấm **Cho khách vào luôn**. Khách vào sau: ra cửa quét như vé đặt trước.
+
+- Trang chỉ bán vé lẻ theo `GIA_CUA`. Muốn bán loại khác thì sửa `LOAI` ở đầu `js/ban-ve.js`.
+- Đơn ghi ở tab Đơn với trạng thái *Bán tại cửa*, cột *Ghi chú nội bộ* ghi Tiền mặt hoặc Chuyển khoản. Tab **Đã bán** trên trang cộng sẵn tổng từng loại để đối soát.
+- Bán nhầm: đổi Trạng thái của đơn sang **Đã huỷ**, vé hết dùng được và chỗ được trả lại.
+- Mạng rớt lúc xuất vé thì bấm lại, cùng một đơn không bị ghi hai lần.
+- Cần bản `Code.gs` có `doorQr`. Apps Script chưa cập nhật thì trang vẫn bán được nhưng không có mã QR, vé tính là đã vào.
 
 ## Thanh toán MoMo (tuỳ chọn)
 

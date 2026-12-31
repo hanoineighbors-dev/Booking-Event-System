@@ -67,6 +67,7 @@ function makeGas(opts = {}) {
     Session: { getEffectiveUser: () => ({ getEmail: () => 'chu-sheet@example.com' }) },
     console: { log: (...a) => logs.push(a.join(' ')), error: (...a) => { logs.push('ERR ' + a.join(' ')); if (opts.loud) console.error(...a); } },
   };
+  if (Date.lech) g.Date = Date; // đang giả giờ (ngay.js)
   vm.createContext(g);
   vm.runInContext(fs.readFileSync(opts.code, 'utf8'), g, { filename: 'Code.gs' });
   const call = p => JSON.parse(g.doPost({ postData: { contents: JSON.stringify(p) }, parameter: {} }).s);

@@ -138,12 +138,12 @@ rồi mở http://localhost:4000.
 Các bài test chạy trên Google Sheet giả lập và chặn mọi kết nối ra ngoài, nên không tạo đơn thật, không gửi email. Cần Node 18 trở lên, phần `e2e` cần thêm Playwright (`npm i -g playwright`).
 
 ```
-node test/dat-ve.test.js && node test/chu.test.js && node test/backend.test.js && node test/thu.test.js
+node test/dat-ve.test.js && node test/chu.test.js && node test/backend.test.js && node test/thu.test.js && node test/vietqr.test.js
 node events/countdown2027/backend/test/test.js && node events/jazzbenxom2026/backend/test/test.js
 
 jekyll build --config _config.yml,test/ngay.yml -d /tmp/hnb-site
 node test/du-lieu.test.js
-for t in ngon-ngu su-kien dat-ve don do-luong kham-pha man-hinh quet-ve nguon het-ve; do node test/e2e/$t.test.js; done
+for t in ngon-ngu su-kien dat-ve don do-luong kham-pha man-hinh quet-ve nguon het-ve ban-ve; do node test/e2e/$t.test.js; done
 ```
 
 Bài `e2e` chạy như đang là sáng 23/12/2026 (xem `NGAY` trong `test/e2e/may.js`), nên không hỏng khi sự kiện đã qua.

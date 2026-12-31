@@ -1,5 +1,6 @@
 // Chạy: node events/countdown2027/backend/test/test.js  (cần Node 18+, không cần cài gì thêm)
 // Chạy Code.gs trên một Google Sheet giả lập và kiểm tra toàn bộ luồng: đặt vé, báo chuyển, xác nhận, email, cửa, huỷ, hết chỗ, đóng online.
+require('./ngay');
 const { makeGas } = require('./gas-mock');
 const CODE = require('path').join(__dirname, '..', 'Code.gs');
 let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('  ✗', m); } else console.log('  ✓', m); };
@@ -110,6 +111,38 @@ console.log('đóng đặt trước');
 G.edit('Cấu hình', cfg.d.findIndex(r => r[0] === 'DONG_ONLINE') + 1, 2, '2026-01-01T00:00:00+07:00');
 ok(G.get({ action: 'stats' }).online === false && G.call({ action: 'create', buyer, items: { ve: 1 } }).code === 'CLOSED', 'sửa giờ đóng trong sheet có hiệu lực ngay, đặt online bị đóng');
 ok(G.call({ action: 'staff', op: 'door', pin: '2027', items: { ve: 2 } }).ok, 'cửa vẫn bán được');
+
+console.log('trang bán vé tại cửa (ban-ve.html)');
+{
+  const H = makeGas({ code: CODE, editor: true, loud: true, standalone: STANDALONE, props: STANDALONE ? { SHEET_ID: 'SHEET123' } : {} }); H.g.setup();
+  const set = (k, v) => { H.sheet('Cấu hình').d.find(r => r[0] === k)[1] = v; H.cache.clear(); }; set('PIN', '2027'); set('SO_CHO', '0');
+  const st = (op, x) => H.call({ action: 'staff', op, pin: '2027', staff: 'An', ...x }), D = H.sheet('Đơn'), V = H.sheet('Vé'), don = () => D.getLastRow() - 1, ve = () => V.getLastRow() - 1;
+  const s0 = st('stats'); ok(s0.doorQr === true && s0.bank.bin === '970432' && s0.maxPerOrder.ve === 8 && s0.tickets.ve.door === 450000 && s0.seats.doorLeft === 20, 'trang biết backend xuất được QR, có tài khoản nhận tiền, còn 20 chỗ');
+  ok(H.call({ action: 'staff', op: 'door', pin: '1', id: 'CD-AAAAAA', items: { ve: 1 }, qr: 1 }).code === 'PIN' && H.call({ action: 'staff', op: 'doorList', pin: '1' }).code === 'PIN' && H.call({ action: 'staff', op: 'doorIn', pin: '1' }).code === 'PIN' && don() === 0, 'sai PIN: không bán, không xem được đơn');
+  const x = { id: 'CD-ABC234', items: { ve: 2 }, pay: 'ck', qr: 1, name: '=cong thuc', phone: '0912 345 678' }, a = st('door', x);
+  ok(a.ok && a.orderId === 'CD-ABC234' && a.total === 900000 && a.order.tickets.length === 2 && a.order.tickets.every(k => k.status === 'Hợp lệ' && /^[a-f0-9]{32}$/.test(k.token)) && a.seats.doorLeft === 18, 'bán 2 vé: giữ mã đơn của trang, có mã QR từng vé, vé chưa vào cửa');
+  const r = D.d[1]; ok(r[2] === '=cong thuc' && r[3] === '0912345678' && r[5] === 'Bán tại cửa bởi An' && r[10] === 'Bán tại cửa' && r[14] === 'Chuyển khoản · nội dung CDABC234', 'Sheet ghi người bán, cách trả tiền, nội dung chuyển khoản');
+  const b = st('door', x); ok(b.ok && b.orderId === a.orderId && don() === 1 && ve() === 2 && b.order.tickets[0].token === a.order.tickets[0].token, 'mạng rớt bấm lại: đúng đơn cũ, không bán hai lần');
+  const c = st('door', { ...x, items: { ve: 1 } }); ok(c.ok && c.orderId !== a.orderId && don() === 2, 'cùng mã nhưng khác số vé: đơn mới');
+  const cash = st('door', { id: 'CD-CASH22', items: { ve: 3 }, pay: 'tm', qr: 1 }); ok(cash.ok && D.d[3][14] === 'Tiền mặt' && D.d[3][2] === 'Khách tại cửa' && cash.order.pay === 'tm', 'tiền mặt, không cần tên');
+  const t0 = a.order.tickets[0].token, t1 = a.order.tickets[1].token;
+  ok(H.get({ action: 'ticket', t: t0 }).all === undefined && H.get({ action: 'ticket', t: t0, ca: '1' }).all.length === 2, 'một link mở được mọi vé của đơn bán tại cửa');
+  ok(st('scan', { code: 'https://hanoineighbors.com/events/countdown2027/ve.html?t=' + t0 }).result === 'ok' && st('scan', { code: 'CD27:' + t0 }).result === 'used', 'quét mã link vé cũng nhận, không vào được hai lần');
+  const vao = st('doorIn', { orderId: a.orderId }); ok(vao.ok && vao.entered === 1 && vao.order.tickets.every(k => k.status === 'Đã dùng' && k.checkinAt) && st('scan', { code: 'CD27:' + t1 }).result === 'used', 'cho cả đơn vào: chỉ tính vé chưa vào');
+  ok(V.d[1][6] === t0 && V.d[2][8] === 'An', 'cho vào không làm mất token, ghi tên người cho vào');
+  ok(!st('doorIn', { orderId: 'CD-KHONG2' }).ok, 'không có đơn thì báo lỗi');
+  const l = st('doorList').orders; ok(l.length === 3 && l[0].orderId === 'CD-CASH22' && l[2].pay === 'ck' && l[2].by === 'An' && l[2].tickets.length === 2, 'danh sách đã bán, mới nhất ở trên');
+  H.edit('Đơn', 4, 11, 'Đã huỷ'); const l2 = st('doorList').orders; ok(l2.length === 2 && st('scan', { code: 'CD27:' + cash.order.tickets[0].token }).result === 'cancelled' && st('stats').seats.doorLeft === 17, 'huỷ trong Sheet: vé hết dùng được, trả lại chỗ');
+  while (st('stats').seats.doorLeft > 1) st('door', { items: { ve: 1 }, pay: 'tm', qr: 1 });
+  const full = st('door', { id: 'CD-HETCHO', items: { ve: 2 }, pay: 'ck', qr: 1 }); ok(full.code === 'FULL' && full.seats.doorLeft === 1, 'còn 1 chỗ mà bán 2 thì chặn');
+  ok(st('door', { ...x }).orderId === a.orderId, 'hết chỗ vẫn mở lại được đơn đã bán');
+  const cu = st('door', { items: { ve: 1 } }); ok(cu.ok && cu.order.tickets[0].status === 'Đã dùng' && st('stats').seats.doorLeft === 0, 'trang cũ không gửi qr: vẫn tính là đã vào');
+  { // đơn đặt trước: mỗi vé một link, không lộ vé của người khác trong đơn
+    set('SO_CHO', '80'); const o = H.call({ action: 'create', buyer, items: { ve: 2 } }); H.edit('Đơn', D.d.findIndex(r => r[0] === o.orderId) + 1, 11, 'Đã xác nhận');
+    const k = H.get({ action: 'status', orderId: o.orderId }).tickets[0]; ok(H.get({ action: 'ticket', t: k.token, ca: '1' }).all.length === 1 && !st('doorIn', { orderId: o.orderId }).ok, 'đơn đặt trước không mở gộp, không cho vào gộp');
+  }
+  const e = H.logs.filter(l => l.startsWith('ERR')); ok(!e.length, 'không có lỗi trong log ' + e.join(' | '));
+}
 
 const errs = G.logs.filter(l => l.startsWith('ERR')); ok(!errs.length, 'không có lỗi trong log ' + errs.join(' | '));
 console.log(fails ? fails + ' KIỂM TRA LỖI' : 'TẤT CẢ ĐẠT');

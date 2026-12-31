@@ -185,7 +185,7 @@ function orders_() {
   for (var i = 1; i < v.length; i++) {
     var r = v[i]; if (!r[0]) continue;
     list.push({ row: i + 1, id: String(r[0]), at: r[1], name: r[2], phone: String(r[3]), email: r[4], note: r[5], items: { ve: +r[6] || 0, nhom4: +r[7] || 0, nhom6: +r[8] || 0 },
-      total: +r[9] || 0, status: r[10], hold: r[11] ? new Date(r[11]).getTime() : 0, momo: String(r[16] || ''), tries: String(r[17] || ''), lang: r[18] === 'en' ? 'en' : 'vi' });
+      total: +r[9] || 0, status: r[10], hold: r[11] ? new Date(r[11]).getTime() : 0, memo: String(r[14] || ''), momo: String(r[16] || ''), tries: String(r[17] || ''), lang: r[18] === 'en' ? 'en' : 'vi' });
   }
   return list;
 }
@@ -289,7 +289,7 @@ function ticket_(p) {
   var t = String(p.t || '');
   if (t.length < 16) return { ok: false, code: 'NOT_FOUND', error: 'Không tìm thấy vé' };
   var k = tickets_().filter(function (x) { return x.token === t; })[0];
-  return k ? { ok: true, ticket: tOut_(k, true), event: cfg_().event } : { ok: false, code: 'NOT_FOUND', error: 'Không tìm thấy vé' };
+  return k ? { ok: true, ticket: tOut_(k, true), event: cfg_().event, all: p.ca ? doorAll_(k).map(function (x) { return tOut_(x, true); }) : undefined } : { ok: false, code: 'NOT_FOUND', error: 'Không tìm thấy vé' };
 }
 
 /* ───────────── tìm lại đơn qua email ─────────────
@@ -442,7 +442,7 @@ function staff_(p) {
   switch (p.op) {
     case 'login': return { ok: true, admin: admin };
     case 'scan': case 'checkin': return withLock_(function () {
-      var code = String(p.code || '').replace(/^CD27:/, ''), list = tickets_();
+      var raw = String(p.code || ''), link = /\/ve\.html\?(?:.*&)?t=([a-f0-9]{32})\b/.exec(raw), code = link ? link[1] : raw.replace(/^CD27:/, ''), list = tickets_();
       var k = list.filter(function (x) { return p.op === 'scan' ? (code.length >= 16 && x.token === code) : x.id === p.id; })[0];
       if (!k) return { ok: true, result: 'notfound' };
       if (k.status === TK.USED) return { ok: true, result: 'used', ticket: tOut_(k) };
@@ -458,26 +458,67 @@ function staff_(p) {
       return { ok: true, items: tickets_().filter(function (x) { var o = om[x.order] || {}; return plain_([x.id, x.name, o.phone, o.email].join(' ')).indexOf(q) >= 0; })
         .slice(0, 40).map(function (x) { var t = tOut_(x); t.phone = (om[x.order] || {}).phone; return t; }) };
     }
-    case 'door': return withLock_(function () {
-      var items = clean_(c, p.items); if (!items) return { ok: false, error: 'Chọn số vé' };
-      if (seatsOf_(c, items) > pool_(c).doorLeft) return { ok: false, code: 'FULL', tickets: stats_(c, null, true), error: 'Không còn đủ chỗ cho số vé này.' };
-      var ids = {}; orders_().forEach(function (o) { ids[o.id] = 1; }); var id; do { id = rid_(); } while (ids[id]);
-      var now = new Date(), tot = total_(c, items, true), name = String(p.name || '').trim().slice(0, 80) || 'Khách tại cửa';
-      sheet_('Đơn').appendRow([id, now, safe_(name), "'" + String(p.phone || '').replace(/[^\d+]/g, '').slice(0, 15), '', safe_('Bán tại cửa bởi ' + who), items.ve, items.nhom4, items.nhom6, tot, ST.DOOR, '', '', now, '']);
-      var rows = [], n = 0;
-      TYPES.forEach(function (t) { var x = c.tickets[t]; for (var u = 0; u < items[t]; u++) for (var k = 0; k < x.seats; k++) { n++; rows.push([id + '-' + n, id, t, label_(x, items[t], u, k), safe_(name), TK.USED, tok_(), now, who, k === 0 ? x.perk : '']); } });
-      var ts = sheet_('Vé'); ts.getRange(ts.getLastRow() + 1, 1, rows.length, rows[0].length).setValues(rows);
-      return { ok: true, orderId: id, total: tot };
+    case 'door': return withLock_(function () { return door_(c, p, who); });
+    case 'doorList': return { ok: true, orders: doorList_() };
+    case 'doorIn': return withLock_(function () {
+      var o = findOrder_(p.orderId); if (!o || o.status !== ST.DOOR) return { ok: false, code: 'NOT_FOUND', error: 'Không tìm thấy đơn bán tại cửa này. Có thể đơn đã bị huỷ trong Sheet.' };
+      var at = new Date(), n = 0, sh = sheet_('Vé'), ks = tickets_().filter(function (k) { return k.order === o.id; });
+      ks.forEach(function (k) { if (k.status !== TK.OK) return; sh.getRange(k.row, 6, 1, 4).setValues([[TK.USED, k.token, at, who]]); k.status = TK.USED; k.checkinAt = at; n++; });
+      return { ok: true, entered: n, order: doorOut_(o, ks) };
     });
     case 'stats': {
       var list = orders_(), om2 = {}, d = { sold: 0, inside: 0, pending: 0, door: 0, revenue: 0 };
       list.forEach(function (o) { om2[o.id] = o; if (o.status === ST.OK || o.status === ST.DOOR) d.revenue += o.total; if (o.status === ST.SENT || (o.status === ST.WAIT && o.hold > Date.now())) d.pending++; });
       d.perks = 0;
       tickets_().forEach(function (x) { if (x.perk && (x.status === TK.OK || x.status === TK.USED)) d.perks++; if (x.status === TK.OK || x.status === TK.USED) d.sold++; if (x.status === TK.USED) d.inside++; if ((om2[x.order] || {}).status === ST.DOOR) d.door++; });
-      return { ok: true, tickets: stats_(c, list, true), seats: pool_(c, list), detail: d };
+      return { ok: true, tickets: stats_(c, list, true), seats: pool_(c, list), detail: d, doorQr: true, bank: c.bank, maxPerOrder: maxes_(c) };
     }
   }
   return { ok: false, error: 'Không rõ thao tác' };
+}
+
+/* ───────────── bán vé tại cửa ─────────────
+ * Trang ban-ve.html gửi: id (mã đơn trang tự tạo, cũng là nội dung chuyển khoản), items, pay ('tm' tiền mặt, 'ck' chuyển khoản), qr: 1.
+ * Vé phát ra ở trạng thái "Hợp lệ" để quét ở cửa như vé đặt trước. Không có qr: 1 (trang cũ) thì vé tính là đã vào luôn.
+ * Mạng rớt rồi bấm lại với cùng id: trả về đúng đơn đã ghi, không bán hai lần. */
+var PAY = { tm: 'Tiền mặt', ck: 'Chuyển khoản' };
+function door_(c, p, who) {
+  var items = clean_(c, p.items); if (!items) return { ok: false, error: 'Chọn số vé' };
+  var list = orders_(), by = {}; list.forEach(function (o) { by[o.id] = o; });
+  var id = /^CD-[A-HJ-NP-Z2-9]{6}$/.test(String(p.id || '')) ? String(p.id) : '', o = by[id];
+  if (o && !(o.status === ST.DOOR && JSON.stringify(o.items) === JSON.stringify(items))) o = id = '';
+  if (!o) {
+    if (seatsOf_(c, items) > pool_(c, list).doorLeft) return { ok: false, code: 'FULL', tickets: stats_(c, list, true), seats: pool_(c, list), error: 'Không còn đủ chỗ cho số vé này.' };
+    if (!id) do { id = rid_(); } while (by[id]);
+    var at = new Date(), name = String(p.name || '').trim().slice(0, 80) || 'Khách tại cửa';
+    var memo = PAY[p.pay] ? PAY[p.pay] + (p.pay === 'ck' ? ' · nội dung ' + (String(p.id || id)).replace(/[^A-Z0-9]/g, '').slice(0, 12) : '') : '';
+    sheet_('Đơn').appendRow([id, at, safe_(name), "'" + String(p.phone || '').replace(/[^\d+]/g, '').slice(0, 15), '', safe_('Bán tại cửa bởi ' + who), items.ve, items.nhom4, items.nhom6, total_(c, items, true), ST.DOOR, '', '', at, memo]);
+    SpreadsheetApp.flush();
+    o = findOrder_(id);
+  }
+  var ks = tickets_().filter(function (k) { return k.order === o.id; });
+  if (!ks.length) {
+    var rows = [], n = 0, now = new Date(), used = !p.qr;
+    TYPES.forEach(function (t) { var x = c.tickets[t]; for (var u = 0; u < items[t]; u++) for (var k = 0; k < x.seats; k++) { n++; rows.push([o.id + '-' + n, o.id, t, label_(x, items[t], u, k), safe_(o.name), used ? TK.USED : TK.OK, tok_(), used ? now : '', used ? who : '', k === 0 ? x.perk : '']); } });
+    var ts = sheet_('Vé'); ts.getRange(ts.getLastRow() + 1, 1, rows.length, rows[0].length).setValues(rows);
+    SpreadsheetApp.flush();
+    ks = tickets_().filter(function (k) { return k.order === o.id; });
+  }
+  return { ok: true, orderId: o.id, total: o.total, order: doorOut_(o, ks), seats: pool_(c) };
+}
+function doorOut_(o, ks) {
+  var by = /^Bán tại cửa bởi (.*)$/.exec(String(o.note || ''));
+  return { orderId: o.id, at: o.at ? new Date(o.at).toISOString() : '', name: o.name, phone: o.phone, total: o.total, items: o.items, by: by ? by[1] : '',
+    pay: o.memo.indexOf(PAY.tm) === 0 ? 'tm' : o.memo.indexOf(PAY.ck) === 0 ? 'ck' : '', tickets: ks.map(function (k) { return tOut_(k, true); }) };
+}
+function doorList_() {
+  var m = {}; tickets_().forEach(function (k) { (m[k.order] = m[k.order] || []).push(k); });
+  return orders_().filter(function (o) { return o.status === ST.DOOR; }).reverse().map(function (o) { return doorOut_(o, m[o.id] || []); });
+}
+// khách mua nhiều vé tại cửa: một link mở được mọi vé của đơn. Chỉ áp dụng cho đơn bán tại cửa, đơn đặt trước vẫn mỗi vé một link.
+function doorAll_(k) {
+  var o = findOrder_(k.order); if (!o || o.status !== ST.DOOR) return [k];
+  return tickets_().filter(function (x) { return x.order === k.order && x.status !== TK.CANCEL; });
 }
 function plain_(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase(); }
 
