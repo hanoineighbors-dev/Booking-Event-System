@@ -61,5 +61,6 @@ run('Countdown: tình trạng vé theo dữ liệu', async (ok, start) => {
   await p.click('#paidBtn'); await p.waitForSelector('#sheetIn[data-stage=wait]'); G.confirm(cho.orderId); await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await p.waitForSelector('.dv-ve li'); ok(await p.locator('.dv-ve li').count() === 2, 'khách cũ: báo chuyển khoản, nhận đủ 2 vé');
   p = await m.page({ mobile: true, consent: 'no' }); await p.goto_(U); await p.locator('.tickets [data-tim-ve]').click(); await p.waitForSelector('dialog[open] #tvEmail'); ok(true, 'tìm lại vé qua email vẫn mở');
   p = await m.page({ consent: 'no', now: '2027-01-01T03:00:00+07:00' }); await p.goto_(U); ok(/đã qua/.test(await p.textContent('#closedBox')), 'sau đêm diễn: báo đã qua');
+  c = await chu(p); ok(c.st === 'past' && !c.a3 && !/còn \d|tại điểm|đặt trước/i.test([c.top, c.hero, c.sub, c.box, c.slot].join()), 'sau đêm diễn: không còn câu nào mời mua vé', c);
   ok.eq(m.S.errors, [], 'không có lỗi JavaScript');
 });
