@@ -93,8 +93,8 @@ html[data-xem="to-gap"] .thu-cuoi{ order:10; padding-top:48px }
 .mi b a::after{ content:""; position:absolute; inset:0 }   /* chạm đâu trên món cũng mở món đó */
 .mi:hover b a{ text-decoration:underline; text-underline-offset:4px; text-decoration-thickness:1px }
 bdi:has(> .goi){ white-space:nowrap }
-.goi{ display:inline-block; vertical-align:middle; position:relative; top:-1px; margin:2px 0 -2px 2px; padding:3px 6px 4px; border:1.5px solid #FFFDF9; border-radius:7px; background:#C4242B; color:#FFFDF9; font:700 10.5px/1.15 var(--sans); text-align:center; white-space:nowrap; transform:rotate(-4deg); box-shadow:0 1px 3px rgba(70,20,10,.38) }   /* sticker đỏ cạnh món nhiều hàng xóm gọi, chọn món ở hay_goi trong menu.yml */
-.ct .goi{ top:0; margin:12px 0 0; padding:4px 10px 5px; font-size:13px; transform:rotate(-2deg) }
+.goi{ display:inline-block; vertical-align:middle; width:25px; height:25px; margin:-6px 0 -4px -1px; background:url(/assets/menu/hay-goi.svg) center/contain no-repeat; transform:rotate(-8deg); overflow:hidden; text-indent:30px; white-space:nowrap }   /* sticker trái tim cạnh món nhiều hàng xóm gọi, chọn món ở hay_goi trong menu.yml. Chữ vẫn có cho máy đọc màn hình */
+.ct .goi{ display:table; width:auto; height:auto; margin:10px 0 0 -2px; padding:4px 0 4px 34px; background-position:0 50%; background-size:28px 28px; transform:none; overflow:visible; text-indent:0; color:#C4242B; font:700 14px/1.45 var(--sans) }   /* mở món ra thì có chữ, để khách biết sticker nghĩa là gì */
 .mi .vi-giac{ font-size:14.5px }
 .mi img{ flex:none; width:84px; height:84px; border-radius:12px; object-fit:cover; background:#FFFDF9 }
 .mi div{ flex:1; min-width:0; display:grid; grid-template-columns:1fr auto; column-gap:14px; align-items:baseline }

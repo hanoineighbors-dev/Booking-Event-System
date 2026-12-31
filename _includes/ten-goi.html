@@ -1,2 +1,2 @@
 {%- comment %} Tên món kèm sticker "Hàng xóm hay gọi". Chữ cuối của tên và sticker đi liền nhau, để màn hình hẹp thì sticker vẫn nằm cạnh tên chứ không rơi xuống dòng riêng. {% endcomment -%}
-{%- assign chu = include.ten | escape | split: " " %}{% for c in chu %}{% if forloop.last %}<bdi>{{ c }}&nbsp;<em class="goi">{{ L.mn.hay_goi | replace: "|", " <br>" }}</em></bdi>{% else %}{{ c }} {% endif %}{% endfor -%}
+{%- assign chu = include.ten | escape | split: " " %}{% for c in chu %}{% if forloop.last %}<bdi>{{ c }}&nbsp;<em class="goi" title="{{ L.mn.hay_goi }}">{{ L.mn.hay_goi }}</em></bdi>{% else %}{{ c }} {% endif %}{% endfor -%}
