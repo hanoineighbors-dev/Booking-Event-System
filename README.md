@@ -153,7 +153,7 @@ node events/countdown2027/backend/test/test.js && node events/jazzbenxom2026/bac
 
 jekyll build --config _config.yml,test/ngay.yml -d /tmp/hnb-site
 node test/du-lieu.test.js
-for t in ngon-ngu su-kien dat-ve don do-luong kham-pha man-hinh quet-ve nguon het-ve ban-ve; do node test/e2e/$t.test.js; done
+for t in ngon-ngu su-kien dat-ve don do-luong kham-pha man-hinh quet-ve nguon het-ve ban-ve drag-brunch; do node test/e2e/$t.test.js; done
 ```
 
 Bài `e2e` chạy như đang là sáng 23/12/2026 (xem `NGAY` trong `test/e2e/may.js`), nên không hỏng khi sự kiện đã qua.

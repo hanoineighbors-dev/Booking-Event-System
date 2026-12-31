@@ -66,7 +66,7 @@ async function open(o = {}) {
         if (f === 'abort') return r.abort('failed');
         if (f === 'after') { S.gas[k][q.method() === 'POST' ? 'call' : 'get'](body); return r.abort('failed'); } // backend làm xong nhưng câu trả lời rớt giữa đường
         if (f === 'html') return r.fulfill({ status: 200, contentType: 'text/html', body: '<html>Lỗi Google</html>' });
-        const res = k === 'dd' ? S.dd : q.method() === 'POST' ? S.gas[k].call(body) : S.gas[k].get(body);
+        const res = k === 'dd' ? (typeof S.dd === 'function' ? S.dd(body) : S.dd) : q.method() === 'POST' ? S.gas[k].call(body) : S.gas[k].get(body);
         return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(res) });
       }
       if (/^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)) { const b = font(u.href); return b ? r.fulfill({ status: 200, contentType: u.hostname === 'fonts.googleapis.com' ? 'text/css' : 'font/woff2', headers: { 'access-control-allow-origin': '*' }, body: b }) : r.abort(); }
