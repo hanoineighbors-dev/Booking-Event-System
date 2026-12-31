@@ -69,7 +69,7 @@ run('Countdown: hết chỗ, đóng bán, backend cũ', async (ok, start) => {
   await khach(p); con(1); await p.click('#submitBtn'); await p.waitForFunction(() => document.querySelector('#formErr').textContent); ok(/1/.test(await p.textContent('#formErr')) && await p.inputValue('#bName') === 'Khách Thử' && G.orders().length === 0, 'hết chỗ lúc bấm giữ: báo còn 1, giữ thông tin, không tạo đơn', await p.textContent('#formErr'));
   con(0); p = await mo(m); ok(await p.isHidden('#buyer') && await p.isVisible('#closedBox') && await p.isVisible('[data-tim-ve]'), 'hết vé: đóng form, khách cũ vẫn tìm lại vé được', await p.textContent('#closedBox'));
   con(20); const that = G.get; G.get = q => { const r = that.call(G, q); if (r.online != null) r.online = false; return r; };
-  p = await mo(m, { now: '2026-12-30T10:00:00+07:00' }); const b = await p.textContent('#closedBox'); ok(/cửa/.test(b) && /390|400|450|\d{3}\.000/.test(b) && await p.isHidden('#buyer') && /cửa/i.test(await p.textContent('#topCta')), 'đóng đặt trước: chỉ vé tại cửa', b); G.get = that;
+  p = await mo(m, { now: '2026-12-30T10:00:00+07:00' }); const b = await p.textContent('#closedBox'); ok(/Còn 40 chỗ tại điểm.*Vé đặt trước đã đóng/.test(b) && /450\.000/.test(b) && await p.isHidden('#buyer') && /tại điểm/i.test(await p.textContent('#topCta')), 'đóng đặt trước: chỉ còn vé tại điểm', b); G.get = that;
   p = await mo(m, { now: '2027-01-01T03:00:00+07:00' }); ok(await p.isHidden('#buyer') && await p.getAttribute('#topCta', 'href') === '/events/', 'đã diễn ra', await p.textContent('#closedBox'));
   // hai khách tranh chỗ cuối
   con(1); const [a, c] = [await mo(m), await mo(m)]; for (const [x, e] of [[a, 'a@example.com'], [c, 'c@example.com']]) { await bam(x, 've', 1); await khach(x, e); }

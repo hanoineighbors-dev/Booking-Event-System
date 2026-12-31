@@ -19,16 +19,17 @@ run('Trạng thái sự kiện', async (ok, start) => {
   const f = S.hits.filter(x => /docs\.google\.com/.test(x.url)).pop(); ok(f && /quan t%C3%A2m|quan\+t%C3%A2m/.test(f.post) && /Drag\+Brunch/.test(f.post), 'form ghi sự kiện khách quan tâm', f && f.post);
   // sắp hết, hết vé
   S.gas.cd.setCfg('SO_CHO', 80);
-  for (const [left, st, cta, tag] of [[9, 'low', 'Đặt vé', 'Còn 9 chỗ'], [0, 'full', 'Báo mình khi có đêm mới', 'Hết vé']]) {
+  for (const [left, door, st, cta, tag] of [[9, 29, 'low', 'Đặt vé', 'Còn 9 chỗ'], [0, 20, 'door', 'Xem vé tại điểm', 'Còn 20 chỗ tại điểm'], [0, 0, 'full', 'Báo mình khi có đêm mới', 'Hết vé']]) {
     const g = S.gas.cd.g, p2 = await m.page({ mobile: true, consent: 'no', now: MO });
-    const that = S.gas.cd.get; S.gas.cd.get = q => { const r = that.call(S.gas.cd, q); if (r.seats) r.seats.left = left; return r; };
-    await p2.goto_('/events/'); await p2.locator('.ev[data-slug=countdown2027]').scrollIntoViewIfNeeded(); await p2.waitForTimeout(400); const x = await the(p2, 'countdown2027'); ok(x.st === st && x.cta === cta && x.tag === tag, 'còn ' + left + ' chỗ', x);
+    const that = S.gas.cd.get; S.gas.cd.get = q => { const r = that.call(S.gas.cd, q); if (r.seats) { r.seats.left = left; r.seats.doorLeft = door; } return r; };
+    await p2.goto_('/events/'); await p2.locator('.ev[data-slug=countdown2027]').scrollIntoViewIfNeeded(); await p2.waitForTimeout(400); const x = await the(p2, 'countdown2027'); ok(x.st === st && x.cta === cta && x.tag === tag, 'còn ' + left + ' chỗ, tại điểm ' + door, x);
     await p2.goto_('/'); await p2.locator('.soon').scrollIntoViewIfNeeded(); await p2.waitForTimeout(400); const y = await the(p2, 'countdown2027'); ok(y.st === st && y.cta === cta, 'trang chủ, còn ' + left + ' chỗ', y);
     S.gas.cd.get = that;
   }
   // đóng bán trước, đã qua
   p = await mo('/events/', '2026-12-24T19:00:00+07:00'); let j = await the(p, 'jazzbenxom2026'); ok(j.st === 'closed' && j.cta === 'Hỏi chỗ còn lại', 'Jazz sau 18:00 ngày 24.12', j);
-  p = await mo('/events/', '2026-12-30T09:00:00+07:00'); c = await the(p, 'countdown2027'); ok(c.st === 'closed' && c.cta === 'Xem thông tin vé tại cửa' && /#ve$/.test(c.href), 'Countdown đã đóng bán trước', c);
+  p = await mo('/events/', '2026-12-30T09:00:00+07:00'); c = await the(p, 'countdown2027'); ok(c.st === 'door' && c.tag === 'Còn 100 chỗ tại điểm' && /#ve$/.test(c.href), 'Countdown đã đóng bán trước, còn chỗ thừa bán tại điểm', c);
+  S.fail = () => 'abort'; p = await mo('/events/', '2026-12-30T09:00:00+07:00'); S.fail = null; c = await the(p, 'countdown2027'); ok(c.st === 'closed' && c.cta === 'Xem thông tin vé tại cửa' && /#ve$/.test(c.href), 'đóng bán trước mà mất mạng: không đoán số chỗ', c); p = await mo('/events/', '2026-12-30T09:00:00+07:00');
   j = await the(p, 'jazzbenxom2026'); ok(j.past && j.cta === 'Xem lại sự kiện', 'Jazz chuyển sang Đã diễn ra', j);
   p = await mo('/', '2027-01-01T03:00:00+07:00'); ok(await p.locator('.soon').isHidden(), 'trang chủ ẩn mục Sắp diễn ra khi không còn đêm nào');
   // máy khách ở múi giờ khác vẫn đúng

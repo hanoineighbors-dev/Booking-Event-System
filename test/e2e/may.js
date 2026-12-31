@@ -55,9 +55,7 @@ async function open(o = {}) {
       if (u.origin === O) {
         let f = path.join(SITE, decodeURIComponent(u.pathname)); if (fs.existsSync(f) && fs.statSync(f).isDirectory()) { if (!u.pathname.endsWith('/')) return r.fulfill({ status: 301, headers: { location: O + u.pathname + '/' + u.search } }); f = path.join(f, 'index.html'); }
         if (!fs.existsSync(f)) { S.missing.push(u.pathname); return r.fulfill({ status: 404, contentType: 'text/html', body: fs.readFileSync(path.join(SITE, '404.html')) }); }
-        let body = fs.readFileSync(f);
-        // các bài thử đặt vé cần Countdown đang bán: gỡ cờ hết vé, trừ khi mở với { hetVe: true }
-        if (!o.hetVe && /\.html$|config\.js$/.test(f)) body = body.toString().replace('hetVe: true', 'hetVe: false').replace(/ data-het-(tag|cta)="[^"]*"/g, '');
+        const body = fs.readFileSync(f);
         return r.fulfill({ status: 200, contentType: MIME[path.extname(f).slice(1)] || 'application/octet-stream', body });
       }
       if (u.hostname === 'script.google.com') {

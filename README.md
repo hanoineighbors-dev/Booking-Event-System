@@ -72,7 +72,17 @@ File **có** phần `---` ở đầu (front matter) sẽ được Jekyll ghép v
    - `kind: one-off` cho sự kiện một đêm. **Bắt buộc** có `end` (giờ kết thúc, ghi kèm `+07:00`).
    - `kind: series` cho loại đặt chỗ theo buổi.
 3. Có mở bán và đóng bán thì ghi thêm `open`, `close`. Trang bán vé bằng Apps Script thì thêm mục `dat_ve` để thẻ tự báo số chỗ còn. Ý nghĩa từng mục ghi ở đầu file `events.yml`.
-4. Lưu lại. Trang chủ và `/events/` tự hiện sự kiện mới và tự đổi nút: *Nhắc mình khi mở bán → Đặt vé → Hết vé / Đã đóng bán trước → Xem lại sự kiện*. Không cần sửa gì khi qua ngày.
+4. Lưu lại. Trang chủ và `/events/` tự hiện sự kiện mới và tự đổi nút: *Nhắc mình khi mở bán → Đặt vé → Còn n chỗ tại điểm → Hết vé → Xem lại sự kiện*. Không cần sửa gì khi qua ngày hay khi hết vé.
+
+### Còn vé hay hết vé: web tự đổi theo Google Sheet
+
+**Không ghi cứng số chỗ còn lại hay chữ "hết vé" vào web.** Số chỗ lấy từ Google Sheet của đêm đó (Apps Script, `action=stats`), nên bán thêm, bán hết hay có người huỷ thì trang chủ, trang Sự kiện, trang nhà và trang vé tự đổi, cả hai thứ tiếng. Test `chu.test.js` báo lỗi nếu lỡ ghi cứng.
+
+- Quy tắc chung cho mọi đêm: `HNB.eventState` trong `assets/js/dat-ve.js`. Các tình trạng: `soon`, `open`, `low`, `door` (hết đặt trước, còn chỗ tại điểm), `full` (hết sạch), `closed`, `past`.
+- Thẻ sự kiện: `assets/js/su-kien.js` lo hết, chỉ cần mục `dat_ve` và `tai_cua` trong `events.yml`.
+- Trang vé: viết sẵn mỗi tình trạng một câu ngay trong HTML, ví dụ `<p data-khi="door" hidden>Còn <b data-so="door"></b> chỗ tại điểm</p>`, rồi gọi `HNB.theoVe(tình trạng, các số)` mỗi khi có số mới. Xem mẫu ở `events/countdown2027/`.
+- Muốn đổi số chỗ, giá, giờ đóng đặt trước: sửa tab *Cấu hình* trong Google Sheet, khoảng một phút sau web đổi theo.
+- Vé bán tay ngoài hệ thống thì web không biết. Nhập vào tab *Bán vé* của trang check-in, khách vừa có mã QR vừa được trừ chỗ.
 
 ### Trang đặt vé hai thứ tiếng
 

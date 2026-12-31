@@ -5,11 +5,13 @@
      soon    sắp mở bán          Nhắc mình khi mở bán
      open    đang mở bán         Đặt vé (chữ `cta` trong events.yml)
      low     sắp hết vé          Đặt vé
+     door    hết đặt trước       Xem vé tại điểm (thẻ ghi còn bao nhiêu chỗ, chỉ khi có `tai_cua`)
      full    hết vé              Báo mình khi có đêm mới
      closed  đã đóng bán trước   Xem thông tin vé tại cửa (nếu có `tai_cua`), không thì Hỏi chỗ còn lại
      past    đã diễn ra          Xem lại sự kiện
      none    chưa có lịch mới    Báo mình khi có lịch
    Quy tắc nằm ở HNB.eventState (dat-ve.js), ngày giờ và link backend ở _data/events.yml.
+   Còn vé hay hết vé luôn đọc từ Google Sheet: đừng ghi cứng số chỗ còn lại vào events.yml hay vào trang.
 
    <div data-ev-list="upcoming" data-on-past="move|hide">  hide: bỏ thẻ đã qua (trang chủ) · move: chuyển xuống danh sách đã diễn ra
    thẻ có data-cho-lich (trang từng nhà): ẩn tới khi đọc được lịch thật và còn buổi sắp tới
@@ -19,13 +21,13 @@
   "use strict";
   var HNB = window.HNB, EN = document.documentElement.lang === "en";
   var T = EN ? {
-    tag: { soon: "Opening soon", low: "{n} seats left", full: "Full", closed: "Booking closed", past: "Past", none: "New dates soon", open: "Booking open" },
-    cta: { soon: "Remind me when it opens", full: "Tell me about the next one", cua: "See door tickets", closed: "Ask about seats left", past: "Look back", none: "Tell me when dates open" },
+    tag: { soon: "Opening soon", low: "{n} seats left", door: "{n} seats at the door", full: "Sold out", closed: "Booking closed", past: "Past", none: "New dates soon", open: "Booking open" },
+    cta: { soon: "Remind me when it opens", door: "See door tickets", full: "Tell me about the next one", cua: "See door tickets", closed: "Ask about seats left", past: "Look back", none: "Tell me when dates open" },
     none: "Weekend brunch · see you next season", next: "Next: ", more: " · {n} dates left", qt: "You are asking about: {ten}.",
     dow: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
   } : {
-    tag: { soon: "Sắp mở bán", low: "Còn {n} chỗ", full: "Hết vé", closed: "Đã đóng bán trước", past: "Đã diễn ra", none: "Chưa có lịch mới", open: "Đang mở đặt chỗ" },
-    cta: { soon: "Nhắc mình khi mở bán", full: "Báo mình khi có đêm mới", cua: "Xem thông tin vé tại cửa", closed: "Hỏi chỗ còn lại", past: "Xem lại sự kiện", none: "Báo mình khi có lịch" },
+    tag: { soon: "Sắp mở bán", low: "Còn {n} chỗ", door: "Còn {n} chỗ tại điểm", full: "Hết vé", closed: "Đã đóng bán trước", past: "Đã diễn ra", none: "Chưa có lịch mới", open: "Đang mở đặt chỗ" },
+    cta: { soon: "Nhắc mình khi mở bán", door: "Xem vé tại điểm", full: "Báo mình khi có đêm mới", cua: "Xem thông tin vé tại cửa", closed: "Hỏi chỗ còn lại", past: "Xem lại sự kiện", none: "Báo mình khi có lịch" },
     none: "Brunch cuối tuần · hẹn bạn mùa tới", next: "Buổi gần nhất: ", more: " · còn {n} buổi", qt: "Bạn đang hỏi về: {ten}.",
     dow: ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"]
   };
@@ -47,7 +49,7 @@
     try { var c = JSON.parse(sessionStorage.getItem(K)); if (c && Date.now() - c.at < 12e4) return Promise.resolve(c.v); } catch (e) { }
     return HNB.fetchJson(url + (src ? "?action=getAll" : "?action=stats"), {}, 20000).then(function (r) {
       if (!r || r.ok === false) throw new Error("stats");
-      var v = src ? { sessions: src(r) } : { online: r.online === false ? false : null, closes: r.closesAt, left: r.seats && r.seats.left, cap: r.seats && r.seats.cap };
+      var v = src ? { sessions: src(r) } : { online: r.online === false ? false : null, closes: r.closesAt, left: r.seats && r.seats.left, cap: r.seats && r.seats.cap, door: card.dataset.cua && r.seats ? r.seats.doorLeft : null };
       try { sessionStorage.setItem(K, JSON.stringify({ at: Date.now(), v: v })); } catch (e) { }
       return v;
     });
@@ -60,15 +62,12 @@
     var d = card.dataset, live = card.live || {}, st = HNB.eventState({ open: d.opens, close: live.closes || d.closes, end: d.ends }, live); // giờ đóng bán: Sheet trước, events.yml sau
     if (d.live && !card.live && st === "open") return; // đặt theo buổi mà chưa có lịch thật: giữ chữ có sẵn, không đoán
     if (card.classList.contains("is-past")) st = "past";
-    var het = d.hetTag && st !== "past"; if (het) st = "full"; // het_ve trong events.yml: báo hết vé dù Sheet có trả lại chỗ
     d.state = st;
-    var tag = role(card, "tag"), cta = role(card, "cta"), a = cta.closest("a"), n = live.left;
-    var chu = st === "open" && !d.live ? d.tag : T.tag[st].replace("{n}", n);
-    tag.className = "ev-tag" + (st === "past" ? " done" : /open|low/.test(st) ? " live" : ""); set(tag, chu);
-    if (het) set(tag, d.hetTag);
-    if (het) { set(cta, d.hetCta); a.href = d.url + "#ve"; return; }
+    var tag = role(card, "tag"), cta = role(card, "cta"), a = cta.closest("a"), n = st === "door" ? live.door : live.left;
+    var chu = st === "open" && !d.live ? d.tag : T.tag[st].replace("{n}", n).replace(/^1 seats/, "1 seat");
+    tag.className = "ev-tag" + (st === "past" ? " done" : /open|low|door/.test(st) ? " live" : ""); set(tag, chu);
     set(cta, st === "closed" ? T.cta[d.cua ? "cua" : "closed"] : T.cta[st] || d.cta);
-    a.href = /^(soon|full|none)$/.test(st) ? notifyUrl(d.slug) : d.url + (st === "closed" ? "#ve" : "");
+    a.href = /^(soon|full|none)$/.test(st) ? notifyUrl(d.slug) : d.url + (/closed|door/.test(st) ? "#ve" : "");
     if (live.sessions) {
       var when = role(card, "when"), today = HNB.hanoiDate();
       var next = live.sessions.filter(function (s) { return s.iso >= today; }).sort(function (x, y) { return x.iso < y.iso ? -1 : 1; });

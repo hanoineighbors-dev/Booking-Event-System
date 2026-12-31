@@ -3,14 +3,13 @@
    - Để trống API_URL (hoặc thêm ?demo=1 vào địa chỉ trang) thì trang chạy chế độ thử:
      dữ liệu giả lưu trong trình duyệt, đi được hết luồng đặt vé → chuyển khoản → nhận vé → check-in.
    - Giá vé, số chỗ, tài khoản ngân hàng THẬT nằm ở sheet "Cấu hình" của Google Sheet.
-     Phần TICKETS dưới đây chỉ dùng cho chế độ thử và để trang hiện trước khi tải xong dữ liệu. */
+     Phần TICKETS dưới đây chỉ dùng cho chế độ thử và để trang hiện trước khi tải xong dữ liệu.
+   - Còn vé, còn bao nhiêu chỗ tại điểm hay hết vé: trang tự đọc từ Google Sheet, không có gì phải sửa ở đây. */
 window.EV_SLUG = 'countdown2027'; // mã sự kiện, trùng với _data/events.yml
 window.CD_CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbwOO3REABtnwvFQ9DyFWAFgpHYtCOpOJmqB4dqDwDVI8DVFmqGQdiaPUjn4F9-UnXJP0Q/exec',
   EVENT: {
     slug: window.EV_SLUG,
-    // true = báo hết vé đặt trước dù Sheet có trả lại chỗ (đơn bị huỷ). Mở bán lại: đổi thành false, và bỏ het_ve ở _data/events.yml
-    hetVe: true,
     name: 'Countdown Party 2027 · A Hug Through The Year',
     start: '2026-12-31T20:30:00+07:00',
     midnight: '2027-01-01T00:00:00+07:00',

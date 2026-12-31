@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Countdown Party 2027 · A Hug Through The Year · Hanoi Neighbors</title>
-<meta name="description" content="A Hug Through The Year · Countdown Party 2027 ở Sincerely, Hanoi Neighbors, tầng 6, 131 Hoàng Cầu. Tối 31.12.2026 từ 20:30, DJ Half Life, Cold cut nhà mời, pháo hoa lúc 00:00. Đã hết vé đặt trước, còn 20 chỗ tại điểm.">
+<meta name="description" content="A Hug Through The Year · Countdown Party 2027 ở Sincerely, Hanoi Neighbors, tầng 6, 131 Hoàng Cầu. Tối 31.12.2026 từ 20:30, DJ Half Life, Cold cut nhà mời, pháo hoa lúc 00:00. Mỗi vé đã gồm 1 đồ uống.">
 <meta property="og:title" content="A Hug Through The Year · Countdown Party 2027">
-<meta property="og:description" content="Tối 31.12 từ 20:30 ở Sincerely, Hanoi Neighbors. DJ Half Life, Cold cut nhà mời, pháo hoa lúc 00:00. Đã hết vé đặt trước, còn 20 chỗ tại điểm.">
+<meta property="og:description" content="Tối 31.12 từ 20:30 ở Sincerely, Hanoi Neighbors. DJ Half Life, Cold cut nhà mời, pháo hoa lúc 00:00. Mỗi vé đã gồm 1 đồ uống.">
 <meta property="og:image" content="https://hanoineighbors.com/events/countdown2027/assets/og.jpg?v=20261220b">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -19,7 +19,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap&subset=vietnamese" rel="stylesheet">
 <link rel="preload" as="image" href="assets/hug-title.webp">
 <!-- ?v= buộc trình duyệt tải bản mới: mỗi lần sửa css/js, đổi số này ở index.html, ve.html, checkin.html -->
-<link rel="stylesheet" href="css/countdown.css?v=20261227">
+<link rel="stylesheet" href="css/countdown.css?v=20261231b">
 <link rel="stylesheet" href="/assets/css/bao-minh.css?v=20261223c">
 <link rel="stylesheet" href="/assets/css/dat-ve.css?v=20261223">
 <script>/* intro: chỉ lần đầu mỗi phiên, không chạy khi mở link đơn hoặc máy bật giảm chuyển động */
@@ -41,7 +41,7 @@ try { if (!sessionStorage.getItem('cd27_intro') && !/[?&](order|xem)=/.test(loca
 <header class="top">
   <a href="/events/" class="back" aria-label="Về trang sự kiện" data-i18n-attr="aria-label:veSkA,href:linkSk"><span aria-hidden="true" data-i18n="veSk">← Sự kiện</span></a>
   <a href="/" class="logo" data-i18n-attr="href:linkNha"><img src="/images/logo-white-ngang.png" alt="Hanoi Neighbors" height="26"></a>
-  <span class="topr"><button type="button" class="dv-lang" data-lang-btn lang="en" aria-label="EN, read in English">EN</button><a href="#ve" class="topcta" id="topCta">Vé tại điểm</a></span>
+  <span class="topr"><button type="button" class="dv-lang" data-lang-btn lang="en" aria-label="EN, read in English">EN</button><a href="#ve" class="topcta" id="topCta">Xem vé</a></span>
 </header>
 
 <main>
@@ -75,7 +75,7 @@ try { if (!sessionStorage.getItem('cd27_intro') && !/[?&](order|xem)=/.test(loca
     <li><i data-i18n="khiNao">Khi nào</i><b id="fWhen">Thứ Năm 31.12.2026 · Mở cửa 20:30</b></li>
     <li><i data-i18n="oDau">Ở đâu</i><b><a id="fMap" href="#" target="_blank" rel="noopener">Sincerely, Hanoi Neighbors · Tầng 6, 131 Hoàng Cầu</a></b></li>
   </ul>
-  <a href="#ve" class="btn gold big" id="heroCta">Hết vé · còn 20 chỗ tại điểm</a>
+  <a href="#ve" class="btn gold big" id="heroCta">Xem vé</a>
   <div class="chips" id="chips"><a href="#ve" class="chip" data-i18n="chip4">Đi 4 người · nhà mời 1 vé</a><a href="#ve" class="chip" data-i18n="chip6">Đi 6 người · thêm Nachos Xá Xíu Hầm</a></div>
 </section>
 
@@ -113,10 +113,14 @@ try { if (!sessionStorage.getItem('cd27_intro') && !/[?&](order|xem)=/.test(loca
 <!-- ═════ VÉ ═════ -->
 <section class="tickets wrap" id="ve" aria-labelledby="hVe">
   <div class="tp-head"><h2 id="hVe" class="sr" data-i18n="giaVe">Giá vé</h2><img src="assets/ticket-price.webp" alt="Ticket price" width="500" height="403">
-  <p class="sub" id="veSub" data-i18n="veSub"><b>80 chỗ đặt trước</b> đã có chủ, cảm ơn hàng xóm nhiều! Nhà còn <b>20 chỗ tại điểm</b>, <b>450k</b> một người, đã gồm 1 đồ uống. Bạn nào đặt rồi thì vẫn xem lại vé được ngay ở đây.</p></div>
+  <!-- data-khi: trang tự chọn câu theo số vé thật trong Google Sheet (HNB.theoVe). Đừng ghi cứng số chỗ còn lại. -->
+  <p class="sub" data-khi="closed past" data-i18n="veSub">Mỗi vé đã gồm 1 đồ uống. Bạn nào đặt rồi thì xem lại vé được ngay ở đây.</p>
+  <p class="sub" data-khi="open low" data-i18n="veSubBan" hidden>Đặt trước <b data-so="gia">350k</b>, tại cửa <b data-so="giaCua">450k</b>, vé đã gồm 1 đồ uống. Chỉ có <b><span data-so="cap">80</span> chỗ đặt trước</b>, nhận tới hết 29.12. Bạn chuyển khoản, Nhà kiểm tra rồi gửi vé QR về email và hiện ngay trên trang này.</p>
+  <p class="sub" data-khi="door" data-i18n="veSubCua" hidden>Nhà còn <b><span data-so="door"></span> chỗ tại điểm</b>, <b data-so="giaCua">450k</b> một người, đã gồm 1 đồ uống. Bạn nào đặt rồi thì vẫn xem lại vé được ngay ở đây.</p>
+  <p class="sub" data-khi="full" data-i18n="veSubHet" hidden>Vé đêm này đã có chủ hết rồi, cảm ơn hàng xóm nhiều! Bạn nào có vé thì vẫn xem lại được ngay ở đây.</p></div>
   <button type="button" class="dv-find" data-tim-ve data-i18n="timVe">Đã đặt rồi? Tìm lại vé của mình</button>
 
-  <div class="closed" id="closedBox" hidden>Vé đặt trước đã đóng. Nhà vẫn giữ 20 chỗ cho khách mua tại cửa (450k), hẹn bạn tối 31.12 nhé.</div>
+  <div class="closed" id="closedBox" hidden></div>
 
   <div class="tgrid" id="tgrid"><!-- thẻ vé do JS dựng, ô gợi ý đi theo thẻ khách vừa chạm --><div class="offer" id="offer" hidden></div></div>
   <p class="sr" id="offerSay" role="status"></p>
@@ -147,7 +151,10 @@ try { if (!sessionStorage.getItem('cd27_intro') && !/[?&](order|xem)=/.test(loca
   <h2 id="hFaq" data-i18n="truocKhi">Trước khi lên nhà</h2>
   <details><summary data-i18n="q1">Chuyển khoản xong thì bao lâu có vé?</summary><p data-i18n="a1">Chúng mình kiểm tra tài khoản và xác nhận trong ngày, thường chỉ vài tiếng. Xác nhận xong, vé hiện trên trang này và gửi về email. Bạn có thể quay lại trang bất cứ lúc nào để xem đơn.</p></details>
   <details data-con-ve><summary data-i18n="q2">Một người đặt cho cả nhóm được không?</summary><p data-i18n="a2">Được, và càng đông càng vui: Nhóm 4 chỉ trả 3 vé, Nhóm 6 chỉ trả 5 vé và có thêm một đĩa Nachos Xá Xíu Hầm nhà mời. Mỗi người vẫn có mã QR riêng, bạn chuyển link vé cho từng người là xong.</p></details>
-  <details><summary data-i18n="q3">Mua vé ở cửa được không?</summary><p data-i18n="a3">Được. Vé đặt trước đã hết, Nhà giữ 20 chỗ cho khách mua tại điểm, giá 450k. Cửa mở 20:30 tối 31.12, bạn tới sớm một chút nhé.</p></details>
+  <details><summary data-i18n="q3">Mua vé ở cửa được không?</summary><p data-khi="closed past" data-i18n="a3">Được nếu tối đó còn chỗ, giá <b data-so="giaCua">450k</b> một người. Số chỗ mới nhất hiện ở mục Giá vé trên trang này.</p>
+    <p data-khi="open low" data-i18n="a3Ban" hidden>Được nếu tối đó còn chỗ, giá <b data-so="giaCua">450k</b>. Đặt trước chỉ <b data-so="gia">350k</b> và chắc chỗ hơn, nhưng số chỗ có hạn và nhận tới hết 29.12.</p>
+    <p data-khi="door" data-i18n="a3Cua" hidden>Được, Nhà còn <b data-so="door"></b> chỗ tại điểm, giá <b data-so="giaCua">450k</b> một người. Cửa mở 20:30 tối 31.12, bạn tới sớm một chút nhé.</p>
+    <p data-khi="full" data-i18n="a3Het" hidden>Đêm này đã hết vé, cả vé tại điểm. Bạn nhắn cho Xóm để hỏi chỗ trống phút cuối nhé.</p></details>
   <details><summary data-i18n="q4">Có hoàn vé không?</summary><p data-i18n="a4">Vé không hoàn tiền, nhưng bạn nhường lại cho bạn bè thoải mái: chỉ cần chuyển link vé là xong.</p></details>
   <details><summary data-i18n="q5">Vé có gồm đồ uống không?</summary><p data-i18n="a5">Có, mỗi vé đã gồm 1 đồ uống. Từ 21:00 tới 23:00 còn có Cold cut nhà mời cho cả nhà.</p></details>
   <details><summary data-i18n="q6">Cần mặc gì?</summary><p data-i18n="a6">Mặc gì mình thấy thoải mái nhất. Một chút lấp lánh cho đêm cuối năm thì càng vui.</p></details>
@@ -181,15 +188,15 @@ try { if (!sessionStorage.getItem('cd27_intro') && !/[?&](order|xem)=/.test(loca
   <button type="button" class="x" id="resumeX" aria-label="Ẩn">×</button>
 </div>
 
-<script src="/assets/js/dat-ve.js?v=20261223"></script>
-<script src="js/chu.js?v=20261227"></script>
+<script src="/assets/js/dat-ve.js?v=20261231b"></script>
+<script src="js/chu.js?v=20261231b"></script>
 <script src="/assets/js/ngon-ngu.js?v=20261223"></script>
 <script src="/assets/js/nguon.js?v=20261225"></script>
-<script src="js/config.js?v=20261227"></script>
+<script src="js/config.js?v=20261231b"></script>
 <script src="js/api.js?v=20261231"></script>
 <script src="/assets/js/don-ve.js?v=20261223"></script>
 <script src="/assets/js/tim-ve.js?v=20261223"></script>
-<script src="js/countdown.js?v=20261227"></script>
+<script src="js/countdown.js?v=20261231b"></script>
 <script src="/assets/js/bao-minh.js?v=20261223c" defer></script>
 <script src="/assets/js/do-luong.js?v=20261223c" defer></script>
 </body>

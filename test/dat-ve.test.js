@@ -71,6 +71,13 @@ eq(st('2026-12-23T12:00:00+07:00', { online: true, left: 0, cap: 80 }), 'full', 
 eq(st('2026-12-23T12:00:00+07:00', { online: false, left: 10, cap: 80 }), 'closed', 'quán đóng bán sớm trong Sheet');
 eq(st('2026-12-30T12:00:00+07:00', { online: true, left: 10, cap: 60 }), 'low', 'quán dời giờ đóng trong Sheet: tin Sheet');
 eq(st('2027-01-01T01:59:00+07:00'), 'closed', 'đang diễn ra');
+// có bán tại điểm (door = số chỗ tại điểm còn lại)
+eq(st('2026-12-23T12:00:00+07:00', { online: true, left: 35, cap: 80, door: 55 }), 'open', 'còn đặt trước: chưa nói tới vé tại điểm');
+eq(st('2026-12-23T12:00:00+07:00', { online: true, left: 0, cap: 80, door: 20 }), 'door', 'hết đặt trước, còn 20 chỗ tại điểm');
+eq(st('2026-12-31T12:00:00+07:00', { online: false, left: 0, cap: 80, door: 5 }), 'door', 'đã đóng đặt trước, còn 5 chỗ tại điểm');
+eq(st('2026-12-31T12:00:00+07:00', { online: false, left: 0, cap: 80, door: 0 }), 'full', 'hết sạch, dù đã đóng đặt trước');
+eq(st('2026-12-31T12:00:00+07:00', { online: false, left: 3, cap: 80, door: 3 }), 'door', 'đóng đặt trước mà còn thừa chỗ: bán tại điểm');
+eq(st('2027-01-01T03:00:00+07:00', { online: false, left: 0, cap: 80, door: 0 }), 'past', 'qua rồi thì không báo hết vé nữa');
 eq(st('2027-01-01T02:00:00+07:00', { online: true, left: 5 }), 'past', 'đã diễn ra');
 const S = (when, sessions) => HNB.eventState({}, { sessions }, at(when));
 eq(S('2026-12-23T12:00:00+07:00', []), 'none', 'theo buổi: chưa có lịch');

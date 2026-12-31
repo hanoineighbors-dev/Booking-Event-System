@@ -95,7 +95,7 @@ var burst = false, skyBurst = function () { };
 function demoInfo() {
   var D = C.DEMO, T = D.TICKETS, out = {};
   Object.keys(T).forEach(function (k) { var x = T[k]; out[k] = { name: x.name, seats: x.seats, pay: x.pay, tag: x.tag, perk: x.perk, desc: x.desc, price: x.pay * D.PRICE, door: x.pay * D.DOOR, full: x.seats * D.PRICE, left: Math.floor(D.CAP_SEATS / x.seats) }; });
-  return { tickets: out, seats: { cap: D.CAP_SEATS, left: D.CAP_SEATS, doorCap: D.DOOR_SEATS }, online: true, maxPerOrder: D.MAX_PER_ORDER, holdHours: D.HOLD_HOURS, bank: D.BANK, placeholder: true };
+  return { tickets: out, seats: { cap: D.CAP_SEATS, left: D.CAP_SEATS }, online: null, maxPerOrder: D.MAX_PER_ORDER, holdHours: D.HOLD_HOURS, bank: D.BANK, placeholder: true };
 }
 function types() { return Object.keys(state.info.tickets); }
 function name(k) { var x = state.info.tickets[k]; return !en() ? x.name : x.seats > 1 ? t('nhom', { n: x.seats }) : t('veLe'); }
@@ -105,7 +105,8 @@ function desc(x) { return !en() ? x.desc : x.seats > 1 ? t('desc', { n: x.seats,
 function seatsLeft() { return state.info.seats ? state.info.seats.left : 999; }
 function sum() { return HNB.summary(state.info, state.qty); }
 function maxOf(k) { return Math.min(state.info.maxPerOrder[k] || 0, (state.qty[k] || 0) + Math.floor(Math.max(0, seatsLeft() - sum().people) / state.info.tickets[k].seats)); }
-function evState() { return HNB.eventState({ end: E.end }, { online: E.hetVe ? null : state.info.online, left: E.hetVe ? 0 : seatsLeft(), cap: state.info.seats && state.info.seats.cap }); }
+// chưa có số thật thì chỉ dựa vào giờ đóng bán, không đoán còn bao nhiêu chỗ ở cửa
+function evState() { var i = state.info, s = i.seats || {}; return HNB.eventState({ end: E.end, close: C.DEMO.CLOSE_ONLINE }, { online: i.online, left: seatsLeft(), cap: s.cap, door: s.doorLeft }); }
 function selling() { return /^(open|low)$/.test(evState()); }
 
 // dựng thẻ vé một lần, sau đó chỉ sửa số để nút đang bấm không mất tiêu điểm
@@ -141,15 +142,14 @@ function render() {
     $('output', a).textContent = q; $('.step', a).hidden = !sell;
     b[1].disabled = false; b[0].disabled = false; off(b[1], q >= max || !sell); off(b[0], q <= 0 || !sell);
   });
-  var box = $('#closedBox'), door = inf.seats && inf.seats.doorCap ? Math.min(inf.seats.doorCap, inf.seats.doorLeft == null ? inf.seats.doorCap : inf.seats.doorLeft) : 0, single = inf.tickets.ve || {};
+  var box = $('#closedBox'), door = inf.seats && inf.seats.doorLeft, single = inf.tickets.ve || {}, gia = en() ? money : HNB.k;
+  HNB.theoVe(st, { left: left, door: door, cap: inf.seats && inf.seats.cap, gia: gia(single.price), giaCua: gia(single.door) });
   box.hidden = sell; $('#buyer').hidden = !sell;
-  if (!sell) box.textContent = t(st === 'past' ? 'boxQua' : (st === 'full' ? 'boxKin' : 'boxDong') + (door ? '' : '0'), { n: door, tien: money(single.door) });
+  if (!sell) box.innerHTML = st === 'door' ? '<b>' + t('cuaH', { n: door }) + '</b>' + t(left > 0 ? 'cuaDong' : 'cuaHet') + ' ' + t('cuaP', { tien: money(single.door) })
+    : st === 'full' ? '<b>' + t('sachH') + '</b>' + t('sachP') : t(st === 'past' ? 'boxQua' : inf.placeholder && !state.noNet ? 'boxCho' : 'boxDong', { tien: money(single.door) });
   $('#chips').hidden = !sell;
-  var het = E.hetVe && st === 'full'; document.body.classList.toggle('het-ve', !!het);
-  if (het && door) box.innerHTML = '<b>' + t('hetVeH', { n: door }) + '</b>' + t('hetVeP', { tien: money(single.door) });
-  var c = st === 'past' ? 'ctaQua' : sell ? 'ctaDat' : 'ctaCua';
-  $('#topCta').textContent = t(c); $('#heroCta').textContent = t(c + 'To', { tien: HNB.k(single.price) });
-  if (het && door) { $('#topCta').textContent = t('ctaDiem'); $('#heroCta').textContent = t('ctaDiemTo', { n: door }); }
+  var c = { past: 'ctaQua', door: 'ctaDiem', full: 'ctaHet', closed: 'ctaCua' }[st] || 'ctaDat';
+  $('#topCta').textContent = t(c); $('#heroCta').textContent = t(c + 'To', { tien: HNB.k(single.price), n: door });
   $('#topCta').href = $('#heroCta').href = st === 'past' ? (en() ? '/en/events/' : '/events/') : '#ve';
   if ($('#holdH')) $('#holdH').textContent = inf.holdHours || 12;
   renderSum(s); renderOffer(s); renderBar();
@@ -223,13 +223,13 @@ function begin() { var s = sum(); if (state.begun || !s.units) return; state.beg
 /* ───── đếm chỗ hàng xóm đã giữ ───── */
 var slotShown = -1;
 function renderSlots() {
-  var inf = state.info, s = inf.seats; if (!s || inf.placeholder || s.taken == null) { $('#slotLeft').textContent = state.noNet ? t('loiLoad') : '\u00a0'; return; }
+  var inf = state.info, s = inf.seats; if (!s || inf.placeholder || s.taken == null) { $('#slotLeft').textContent = state.noNet ? t(selling() ? 'loiLoad' : 'loiCua') : '\u00a0'; return; }
   var cap = s.cap || 0, taken = Math.max(0, Math.min(cap, s.taken)), left = s.left, st = evState();
   $('#slotCap').textContent = cap; $('#slotBar').setAttribute('aria-valuemax', cap); $('#slotBar').setAttribute('aria-valuenow', taken);
   $('#slotBar i').style.width = (taken ? Math.max(2, cap ? taken / cap * 100 : 0) : 0) + '%';
-  var door = s.doorCap && st !== 'past' ? t('giuCua', { n: s.doorCap }) : '', last = inf.closesAt ? new Date(new Date(inf.closesAt).getTime() - 1000) : new Date('2026-12-29T16:59:59Z');
+  var last = inf.closesAt ? new Date(new Date(inf.closesAt).getTime() - 1000) : new Date('2026-12-29T16:59:59Z');
   var d = new Date(last.getTime() + 7 * 36e5), ngay = en() ? d.getUTCDate() + ' ' + 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[d.getUTCMonth()] : pad(d.getUTCDate()) + '.' + pad(d.getUTCMonth() + 1);
-  $('#slotLeft').innerHTML = st === 'past' ? t('hetNam') : st === 'closed' ? t('dongRoi') + door : st === 'full' ? t('kin') + door : left <= 15 ? t('conNong', { n: left }) : t('con', { n: left, ngay: ngay });
+  $('#slotLeft').innerHTML = st === 'past' ? t('hetNam') : st === 'closed' ? t('dongRoi') : st === 'full' ? t('sachH') + '.' : st === 'door' ? t(left > 0 ? 'cuaDong' : 'cuaHet') + ' ' + t('cuaCon', { n: s.doorLeft }) : left <= 15 ? t('conNong', { n: left }) : t('con', { n: left, ngay: ngay });
   $('#slotBox').classList.toggle('hot', selling() && left <= 15);
   var el = $('#slotTaken'), from = slotShown < 0 ? 0 : slotShown; slotShown = taken;
   if (from === taken || reduce) { el.textContent = taken; return; }
@@ -245,7 +245,7 @@ function load() {
     var had = !!state.info.momo; state.info = r; state.noNet = false; loadedAt = Date.now(); tries = 0; render(); renderSlots();
     if (!had && r.momo && don.isOpen() && don.current().stage === 'pay') don.rerender(); // nút MoMo hiện khi dữ liệu tới sau
   }).catch(function () { // mạng yếu: thử lại vài lần, thưa dần
-    if (state.info.placeholder) { state.noNet = true; renderSlots(); }
+    if (state.info.placeholder) { state.noNet = true; render(); renderSlots(); }
     if (tries++ < 4) again = setTimeout(load, 4000 * tries);
   });
 }

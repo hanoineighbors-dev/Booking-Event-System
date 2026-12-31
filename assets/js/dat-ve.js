@@ -75,8 +75,10 @@
 
   /* ---------- Trạng thái sự kiện ----------
      e: { open, close, start, end } (chuỗi giờ có +07:00, thiếu cũng được)
-     live (nếu đã hỏi được backend): { online, left, cap } hoặc { sessions: [{iso, open}] } cho sự kiện theo buổi
-     Trả về: soon (sắp mở bán) · open · low (sắp hết) · full · closed (đã đóng bán trước) · past · none (chưa có lịch) */
+     live (nếu đã hỏi được backend): { online, left, cap, door } hoặc { sessions: [{iso, open}] } cho sự kiện theo buổi
+       left: chỗ đặt trước còn lại · door: chỗ bán tại điểm còn lại (bỏ trống nếu đêm đó không bán tại điểm)
+     Trả về: soon (sắp mở bán) · open · low (sắp hết) · door (hết hoặc đóng đặt trước, còn chỗ tại điểm) · full (hết sạch)
+             closed (đã đóng đặt trước, chưa biết ở điểm còn chỗ không) · past · none (chưa có lịch) */
   HNB.hanoiDate = function (now) { return new Date((now || Date.now()) + 7 * 36e5).toISOString().slice(0, 10); };
   HNB.lowAt = function (cap) { return Math.max(10, Math.ceil((cap || 0) * .15)); };
   HNB.eventState = function (e, live, now) {
@@ -88,8 +90,10 @@
       return !next.length ? "none" : next.some(function (s) { return s.open; }) ? "open" : "soon";
     }
     if (t(e.open) > now) return "soon";
-    if (live.online === false || (live.online == null && t(e.close) && t(e.close) <= now)) return "closed";
-    if (live.left != null) { if (live.left <= 0) return "full"; if (live.left <= HNB.lowAt(live.cap)) return "low"; }
+    var dong = live.online === false || (live.online == null && t(e.close) && t(e.close) <= now), het = live.left != null && live.left <= 0;
+    if (live.door != null && (dong || het)) return live.door > 0 ? "door" : "full";
+    if (dong) return "closed";
+    if (live.left != null) { if (het) return "full"; if (live.left <= HNB.lowAt(live.cap)) return "low"; }
     return "open";
   };
 
@@ -115,6 +119,15 @@
     // do-luong.js nạp kiểu defer nên có thể chưa chạy: đợi trang đọc xong rồi gửi
     if (!g.hnbDo && document.readyState === "loading") { document.addEventListener("DOMContentLoaded", function () { HNB.track(name, params); }); return false; }
     try { return !!(g.hnbDo && g.hnbDo(name, params || {})); } catch (e) { return false; } };
+
+  /* Chữ đổi theo tình trạng vé thật. Viết sẵn mọi trường hợp trong HTML, trang tự chọn câu đúng, không phải sửa trang khi hết vé:
+       <p data-khi="open low">Đặt trước…</p>  <p data-khi="door" hidden>Còn <b data-so="door"></b> chỗ tại điểm</p>  <p data-khi="full" hidden>Hết vé</p>
+     data-khi: các trạng thái của HNB.eventState. data-so: tên một số trong `so` (left, door, cap, gia…). Câu không có `hidden` là câu hiện khi chưa có số liệu. */
+  HNB.theoVe = function (st, so) {
+    document.body.setAttribute("data-ve", st);
+    document.querySelectorAll("[data-khi]").forEach(function (e) { e.hidden = (" " + e.getAttribute("data-khi") + " ").indexOf(" " + st + " ") < 0; });
+    document.querySelectorAll("[data-so]").forEach(function (e) { var v = so && so[e.getAttribute("data-so")]; if (v != null && e.textContent !== String(v)) e.textContent = v; });
+  };
 
   // Gọi backend có giới hạn thời gian: Apps Script có lúc treo, đừng để khách nhìn nút quay mãi
   HNB.fetchJson = function (url, o, ms) {

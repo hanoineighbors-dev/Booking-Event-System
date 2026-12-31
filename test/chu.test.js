@@ -23,6 +23,9 @@ for (const [slug, bien, js] of [['countdown2027', 'CD_CONFIG', 'countdown.js'], 
   }
   const code = read(d + 'js/' + js) + ve, goi = [...code.matchAll(/\bt\('(\w+)'/g)].map(m => m[1]);
   ok(!diff(goi, Object.keys(C.vi)).length, slug + ': câu JavaScript dùng đều có', diff(goi, Object.keys(C.vi)));
+  // các file dùng chung (tờ đơn, tìm vé) có câu riêng: trang sự kiện đặt trùng tên khoá là đè mất câu đó
+  const chung = {}; for (const f of ['don-ve.js', 'tim-ve.js']) { const x = { HNB: { addText: T => Object.assign(chung, T.vi), esc: 1, money: 1, pad: 1 } }; x.window = x; vm.createContext(x); vm.runInContext(read('assets/js/' + f), x); }
+  const trung = Object.keys(C.vi).filter(k => k in chung && !['khiNao', 'oDau', 'loiMang'].includes(k)); ok(Object.keys(chung).length > 20 && !trung.length, slug + ': không trùng khoá với file dùng chung', trung);
   // câu cấm trong giọng thương hiệu
   const viet = JSON.stringify(C.vi) + html; for (const x of ['khuyến mại', 'giảm giá', 'cao cấp', 'thượng hạng']) ok(!viet.toLowerCase().includes(x), slug + ': không dùng chữ "' + x + '"');
   // events.yml, config.js, lich.ics cùng giờ
@@ -36,6 +39,10 @@ for (const [slug, bien, js] of [['countdown2027', 'CD_CONFIG', 'countdown.js'], 
   // cùng một file thì cùng một số ?v= ở mọi trang
   const v = {}; for (const f of ['index.html', 've.html', 'checkin.html']) for (const m of read(d + f).matchAll(/(?:src|href)="([^"?]+)\?v=([^"]+)"/g)) (v[m[1]] = v[m[1]] || new Set()).add(m[2]);
   for (const f in v) ok(v[f].size === 1, slug + ': ?v= của ' + f + ' giống nhau', [...v[f]]);
+}
+{ // còn vé hay hết vé phải đọc từ Google Sheet: không ghi cứng số chỗ còn lại vào web
+  const cung = /(còn|giữ|chỉ còn)\s*(<b>)?\s*\d+\s*(chỗ|vé)|hết vé đặt trước, còn|\d+ seats?( left)? (left|at the door)|sold out online/i;
+  for (const f of ['_data/events.yml', 'countdown2027/index.html', 'events/countdown2027/index.html', 'events/countdown2027/js/chu.js']) { const m = read(f).match(cung); ok(!m, f + ': không ghi cứng số chỗ còn lại', m && m[0]); }
 }
 { // don-ve.js: hai thứ tiếng đủ khoá
   let T; const w = { HNB: { addText: x => { T = x; }, esc: 1, money: 1, pad: 1 } }; w.window = w; vm.createContext(w); vm.runInContext(read('assets/js/don-ve.js'), w);
