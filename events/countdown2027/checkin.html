@@ -43,7 +43,7 @@ label{display:block;font-size:13px;color:var(--mist);margin:12px 0 6px;font-weig
 .stat b{display:block;font-size:28px}.stat span{color:var(--muted);font-size:13px}
 [hidden]{display:none!important}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--char);padding-bottom:env(safe-area-inset-bottom)}
-.tabs button,.tabs a{border:0;text-align:center;text-decoration:none;background:transparent;color:var(--muted);padding:12px 4px;font:inherit;font-size:13px;font-weight:700}
+.tabs button{border:0;background:transparent;color:var(--muted);padding:12px 4px;font:inherit;font-size:13px;font-weight:700}
 .tabs button.on{color:var(--gold)}
 .demo{position:fixed;top:6px;left:50%;transform:translateX(-50%);background:var(--terra);color:#fff;font-size:11px;font-weight:800;padding:3px 10px;border-radius:99px;z-index:9}
 /* pop-up kết quả quét: che cả màn hình để nhân viên không bấm nhầm phía sau */
@@ -67,6 +67,48 @@ label{display:block;font-size:13px;color:var(--mist);margin:12px 0 6px;font-weig
 .pop .btn{min-height:58px;font-size:18px;margin-top:10px}
 .pop .body>.btn:first-of-type{margin-top:18px}
 .hint{color:var(--muted);font-size:13px;text-align:center;margin-top:10px}
+/* tab Bán vé (js/ban-ve.js) */
+.bv h2{font-size:28px;line-height:1.15}
+.bv .phu{color:var(--muted);margin-top:4px}
+.bv .err{margin:12px 0;min-height:0}.bv .err:empty{display:none}
+.bv .sl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.bv .sl button,.bv .tra button{min-height:64px;border-radius:14px;border:1.5px solid var(--line);background:var(--char2);color:var(--cream);font:inherit;font-size:25px;font-weight:800;cursor:pointer}
+.bv .tra button{min-height:56px;font-size:16px}
+.bv .on{background:var(--cream)!important;color:var(--char)!important;border-color:var(--cream)!important}
+.bv button:disabled{opacity:.3;cursor:default}
+.bv .hai{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bv .tong{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 12px;color:var(--mist)}.bv .tong b{font-size:32px;color:var(--gold)}
+.bv .btn{min-height:58px;font-size:18px}.bv .btn.ghost{min-height:50px;font-size:16px}
+.bv .the{background:#fff;color:#111;border-radius:20px;padding:20px 18px;text-align:center;margin-top:14px}
+.bv .the b{display:block;font-size:20px;line-height:1.25}.bv .the small{display:block;font-size:14px;color:#4b5049}
+.bv .the canvas{display:block;width:min(300px,100%);height:auto;margin:10px auto;image-rendering:pixelated}
+.bv .the b.so{font-size:35px}
+.bv .the dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;text-align:left;margin-top:12px;padding-top:12px;border-top:2px dashed #d5d2ca;font-size:15px}
+.bv .the dt{color:#4b5049}.bv .the dd{font-weight:700;text-align:right;overflow-wrap:anywhere}
+.bv .nhac{margin:16px 0 12px}
+.bv .tien{text-align:center;padding:24px 16px;border-radius:20px;background:var(--char2);border:1px solid var(--line);margin-top:14px}.bv .tien .so{font-size:46px;line-height:1.1;font-weight:900;color:var(--gold)}
+.bv .chip{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.bv .chip button{min-height:46px;padding:8px 16px;border-radius:99px;border:1.5px solid var(--line);background:transparent;color:var(--cream);font:inherit;font-weight:700;cursor:pointer}
+.bv .thoi{font-size:20px;font-weight:700;margin-top:14px;min-height:1.5em}
+.bv .nut{display:grid;gap:10px;margin-top:12px}
+.bv .da{border-radius:14px;background:rgba(78,125,69,.3);border:1.5px solid #6fa463;padding:14px;font-weight:700;margin-top:16px}
+.bv .canh{border-radius:14px;background:rgba(184,92,56,.2);border:1.5px solid var(--terra);padding:14px;margin-bottom:14px}
+.bv details{margin-top:18px;border-top:1px solid var(--line);padding-top:6px}.bv summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+.bv .tung{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:8px}
+.bv .tung div{background:#fff;color:#111;border-radius:14px;padding:10px;text-align:center;font-size:13px;font-weight:700}.bv .tung canvas{width:100%;height:auto;display:block;image-rendering:pixelated}
+.bv .stat b{font-size:22px}
+.bv .list button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:64px;text-align:left;font:inherit;color:var(--cream);background:var(--char2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
+.bv .list b{display:block;overflow-wrap:anywhere}.bv .list small{color:var(--muted);font-size:13px;display:block}.bv .list em{font-style:normal;font-weight:700;font-size:14px;white-space:nowrap;text-align:right}
+#in{display:none}
+@media print{
+  @page{margin:4mm}
+  body{display:block;min-height:0;background:#fff;color:#000}
+  body>*{display:none!important}
+  #in{display:block!important}
+  #in section{width:68mm;margin:0 auto;padding:3mm 0 6mm;text-align:center;break-inside:avoid;break-after:page;font-size:12px;line-height:1.35}
+  #in section:last-child{break-after:auto}
+  #in b{display:block;font-size:17px}#in canvas{width:46mm;height:46mm;display:block;margin:2mm auto;image-rendering:pixelated}
+}
 </style>
 </head>
 <body>
@@ -93,6 +135,39 @@ label{display:block;font-size:13px;color:var(--mist);margin:12px 0 6px;font-weig
     <div class="list" id="found"></div>
   </section>
 
+  <section class="pane bv" id="pDoor">
+    <div id="pBan">
+      <div class="canh" id="canhCu" hidden>Hệ thống chưa cập nhật nên chưa xuất được mã QR. Vẫn bán được: thu tiền xong, vé tính là đã vào cửa. Báo quản lý giúp nhé.</div>
+      <h2 id="conH">Đang xem số chỗ…</h2>
+      <p class="phu" id="conP"></p>
+      <div id="form" hidden>
+        <label id="nSl">Khách mua mấy vé?</label>
+        <div class="sl" id="sl" role="group" aria-labelledby="nSl"></div>
+        <label id="nTra">Khách trả bằng</label>
+        <div class="hai tra" id="tra" role="group" aria-labelledby="nTra"><button type="button" data-v="ck">Chuyển khoản</button><button type="button" data-v="tm">Tiền mặt</button></div>
+        <div class="hai"><div><label for="kTen">Tên khách</label><input id="kTen" autocomplete="off" placeholder="Không bắt buộc" maxlength="80"></div><div><label for="kSdt">Số điện thoại</label><input id="kSdt" type="tel" inputmode="tel" autocomplete="off" placeholder="Không bắt buộc"></div></div>
+        <div class="tong"><span id="tongP"></span><b id="tong"></b></div>
+        <button class="btn" id="nutThu" type="button">Thu tiền</button>
+        <p class="err" id="loiBan" role="alert"></p>
+      </div>
+      <button class="btn ghost" id="nutDs" type="button" style="margin-top:12px">Xem vé đã bán tại cửa</button>
+    </div>
+    <div id="pTra" hidden>
+      <div id="hopTra"></div>
+      <p class="nhac" id="nhacTra"></p>
+      <p class="err" id="loiTra" role="alert"></p>
+      <div class="nut"><button class="btn" id="nutXong" type="button"></button><button class="btn ghost" id="nutLui" type="button">Quay lại</button></div>
+    </div>
+    <div id="pVe" hidden></div>
+    <div id="pDs" hidden>
+      <h2>Đã bán tại cửa</h2>
+      <div class="grid" id="tk"></div>
+      <div class="list" id="ds"></div>
+      <button class="btn ghost" id="nutBan" type="button" style="margin-top:14px">Quay lại bán vé</button>
+      <p class="phu" style="margin-top:16px;font-size:14px">Bán nhầm: mở Google Sheet, tab Đơn, đổi Trạng thái của đơn sang Đã huỷ. Vé hết dùng được và chỗ được trả lại.</p>
+    </div>
+  </section>
+
   <section class="pane" id="pStats">
     <div class="grid" id="stats"></div>
     <button class="btn ghost" id="stRefresh" type="button" style="margin-top:14px">Cập nhật</button>
@@ -101,21 +176,30 @@ label{display:block;font-size:13px;color:var(--mist);margin:12px 0 6px;font-weig
 <nav class="tabs" id="tabs" hidden>
   <button data-p="pScan" class="on" type="button">Quét</button>
   <button data-p="pFind" type="button">Tìm</button>
-  <a id="banVe" href="ban-ve.html">Bán vé</a>
+  <button data-p="pDoor" type="button">Bán vé</button>
   <button data-p="pStats" type="button">Số liệu</button>
 </nav>
 <div class="pop" id="pop" role="alertdialog" aria-modal="true" aria-labelledby="popT" aria-describedby="popB" hidden></div>
+<div id="in" aria-hidden="true"></div>
 <script src="js/config.js?v=20261227"></script>
 <script src="js/api.js?v=20261231"></script>
 <script src="js/vendor/html5-qrcode.min.js"></script>
+<!-- nạp sau api.js để cách gọi mạng của phần quét vé giữ nguyên -->
+<script src="/assets/js/dat-ve.js?v=20261223"></script>
+<script src="js/vietqr.js?v=20261231"></script>
+<script src="js/vendor/qrcode.js"></script>
+<script src="js/ban-ve.js?v=20261231"></script>
 <script>
 (function(){
 var API=CD_API,$=function(s){return document.querySelector(s)},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
 var S={pin:sessionStorage.getItem('cd27_pin')||'',staff:localStorage.getItem('cd27_staff')||''},cam=null,lastCode='',lastAt=0;
-if(API.demo){var d=document.createElement('div');d.className='demo';d.textContent='BẢN THỬ · PIN '+CD_CONFIG.DEMO.PIN;document.body.appendChild(d);$('#banVe').href+='?demo=1'}
+if(API.demo){var d=document.createElement('div');d.className='demo';d.textContent='BẢN THỬ · PIN '+CD_CONFIG.DEMO.PIN;document.body.appendChild(d)}
 function money(n){return Number(n||0).toLocaleString('vi-VN').replace(/,/g,'.')+'đ'}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function call(op,x){var b={action:'staff',op:op,pin:S.pin,staff:S.staff};for(var k in x)b[k]=x[k];return API.post(b)}
+function vaoCaLai(){sessionStorage.removeItem('cd27_pin');location.reload()}
+var ban=BanVe({call:call,khoa:function(k){$('#tabs').hidden=k},
+  saiPin:function(){openPop('bad','!','SAI MÃ PIN','<div class="note">Mã PIN đã đổi. Bấm vào ca lại và nhập mã mới.</div>',[['Vào ca lại',vaoCaLai]])}});
 function vib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 $('#staff').value=S.staff;
 function login(){
@@ -125,13 +209,13 @@ function login(){
   call('login',{}).then(function(r){
     if(!r||!r.ok){$('#loginErr').textContent=(r&&r.error)||'Không vào được';sessionStorage.removeItem('cd27_pin');return}
     sessionStorage.setItem('cd27_pin',S.pin);localStorage.setItem('cd27_staff',S.staff);
-    $('#who').textContent=S.staff||'Ca trực';$('#tabs').hidden=false;show('pScan');loadStats();
+    $('#who').textContent=S.staff||'Ca trực';$('#tabs').hidden=false;show(ban.dangThu()?'pDoor':'pScan');loadStats();
   }).catch(function(){$('#loginErr').textContent='Mạng chập chờn, thử lại nhé'}).then(function(){$('#loginBtn').disabled=false});
 }
 $('#loginBtn').addEventListener('click',login);
 $('#pin').addEventListener('keydown',function(e){if(e.key==='Enter')login()});
 if(S.pin){$('#pin').value=S.pin;login()}
-function show(id){$$('.pane').forEach(function(p){p.classList.toggle('on',p.id===id)});$$('#tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.p===id)});if(id!=='pScan')stopCam();if(id==='pStats')loadStats()}
+function show(id){$$('.pane').forEach(function(p){p.classList.toggle('on',p.id===id)});$$('#tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.p===id)});if(id!=='pScan')stopCam();if(id==='pStats')loadStats();if(id==='pDoor')ban.mo()}
 $('#tabs').addEventListener('click',function(e){var b=e.target.closest('button');if(b)show(b.dataset.p)});
 
 /* quét */
@@ -172,7 +256,7 @@ function check(op,x,from,done){
   var next=[from==='scan'?'Quét vé tiếp':'Xong',end],find=['Tìm theo tên',function(){end();show('pFind');$('#q').focus()}];
   openPop('load','','Đang kiểm tra vé','<div class="meta">Chờ một chút nhé</div>',[]);
   Promise.race([call(op,x),new Promise(function(_,no){late=setTimeout(no,WAIT)})]).then(function(r){
-    if(!r||!r.ok){vib([80,60,80]);openPop('bad','!',r&&r.code==='PIN'?'SAI MÃ PIN':'CHƯA KIỂM TRA ĐƯỢC','<div class="note">'+esc(r&&r.code==='PIN'?'Mã PIN đã đổi. Bấm vào ca lại và nhập mã mới.':(r&&r.error)||'Hệ thống trả lời lỗi, thử lại nhé.')+'</div>',r&&r.code==='PIN'?[['Vào ca lại',function(){sessionStorage.removeItem('cd27_pin');location.reload()}]]:[['Thử lại',function(){check(op,x,from,done)}],['Đóng',end]]);return}
+    if(!r||!r.ok){vib([80,60,80]);openPop('bad','!',r&&r.code==='PIN'?'SAI MÃ PIN':'CHƯA KIỂM TRA ĐƯỢC','<div class="note">'+esc(r&&r.code==='PIN'?'Mã PIN đã đổi. Bấm vào ca lại và nhập mã mới.':(r&&r.error)||'Hệ thống trả lời lỗi, thử lại nhé.')+'</div>',r&&r.code==='PIN'?[['Vào ca lại',vaoCaLai]]:[['Thử lại',function(){check(op,x,from,done)}],['Đóng',end]]);return}
     var k=r.ticket||{},ok=r.result==='ok',m={
       ok:['ok','✓','MỜI VÀO','Chúc mừng năm mới!'],
       used:['bad','✕','ĐÃ VÀO RỒI',(k.checkinAt?'Vé này check-in lúc <b>'+esc(k.checkinAt)+'</b>.':'')+(dropped[key]?' Lần kiểm tra trước bị rớt mạng: nếu giờ này là vừa xong thì chính là khách này, mời vào.':'')],

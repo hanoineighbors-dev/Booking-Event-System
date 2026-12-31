@@ -112,7 +112,7 @@ G.edit('Cấu hình', cfg.d.findIndex(r => r[0] === 'DONG_ONLINE') + 1, 2, '2026
 ok(G.get({ action: 'stats' }).online === false && G.call({ action: 'create', buyer, items: { ve: 1 } }).code === 'CLOSED', 'sửa giờ đóng trong sheet có hiệu lực ngay, đặt online bị đóng');
 ok(G.call({ action: 'staff', op: 'door', pin: '2027', items: { ve: 2 } }).ok, 'cửa vẫn bán được');
 
-console.log('trang bán vé tại cửa (ban-ve.html)');
+console.log('tab Bán vé ở trang quét vé');
 {
   const H = makeGas({ code: CODE, editor: true, loud: true, standalone: STANDALONE, props: STANDALONE ? { SHEET_ID: 'SHEET123' } : {} }); H.g.setup();
   const set = (k, v) => { H.sheet('Cấu hình').d.find(r => r[0] === k)[1] = v; H.cache.clear(); }; set('PIN', '2027'); set('SO_CHO', '0');

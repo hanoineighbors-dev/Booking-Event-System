@@ -1,17 +1,18 @@
-/* Trang bán vé tại cửa (ban-ve.html). Ghi vào cùng Google Sheet với vé đặt trước, qua op door / doorList / doorIn của backend/Code.gs.
+/* Tab Bán vé của trang quét vé (checkin.html): chọn số vé, thu tiền, xuất mã QR cho khách. Ghi vào cùng Google Sheet với vé đặt trước,
+   qua op door / doorList / doorIn của backend/Code.gs. Trang gọi BanVe({ call, saiPin, khoa }) một lần, rồi ban.mo() mỗi khi mở tab.
    Mã đơn do trang tự tạo trước khi thu tiền, vì nó cũng là nội dung chuyển khoản. Gửi lại cùng mã thì backend trả đúng đơn cũ, không bán hai lần. */
-(function () {
+window.BanVe = function (ctx) {
   "use strict";
-  var API = CD_API, $ = function (s) { return document.querySelector(s); }, esc = HNB.esc, tien = HNB.money;
+  var $ = function (s) { return document.querySelector(s); }, esc = HNB.esc, tien = HNB.money;
   // Chỉ bán vé lẻ: giá công bố ở cửa là 450k một người, ưu đãi nhóm và Nachos chỉ dành cho đơn đặt trước.
   var LOAI = "ve", GOC = window.BAN_VE_GOC || location.origin + location.pathname.replace(/[^/]*$/, ""), CHO = 25000;
-  var S = { pin: doc(sessionStorage, "cd27_pin"), ten: doc(localStorage, "cd27_staff"), tt: null, n: 1, tra: "ck", don: null, ve: null, lui: "pBan" };
+  var S = { tt: null, n: 1, tra: "ck", don: null, ve: null, lui: "pBan" };
 
   function doc(k, x) { try { return k.getItem(x) || ""; } catch (e) { return ""; } }
   function ghi(k, x, v) { try { v ? k.setItem(x, v) : k.removeItem(x); } catch (e) { } }
   function goi(op, x) {
-    var han, b = Object.assign({ action: "staff", op: op, pin: S.pin, staff: S.ten }, x);
-    return Promise.race([API.post(b), new Promise(function (_, no) { han = setTimeout(no, CHO); })]).then(function (r) { clearTimeout(han); return r || {}; }, function (e) { clearTimeout(han); throw e; });
+    var han;
+    return Promise.race([ctx.call(op, x || {}), new Promise(function (_, no) { han = setTimeout(no, CHO); })]).then(function (r) { clearTimeout(han); return r || {}; }, function (e) { clearTimeout(han); throw e; });
   }
   function maDon() {
     var A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", a = crypto.getRandomValues(new Uint8Array(6)), s = "CD-";
@@ -20,36 +21,18 @@
   }
   function gio(iso) { return iso ? new Date(iso).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Asia/Ho_Chi_Minh" }) : ""; }
   function mo(id) {
-    ["pVao", "pBan", "pTra", "pVe", "pDs"].forEach(function (p) { $("#" + p).hidden = p !== id; });
-    $("#menu").hidden = id === "pVao" || id === "pTra"; // đang thu tiền thì không cho rời màn hình
-    document.querySelectorAll("#menu button").forEach(function (b) { b.classList.toggle("on", b.dataset.p === id); });
+    ["pBan", "pTra", "pVe", "pDs"].forEach(function (p) { $("#" + p).hidden = p !== id; });
+    ctx.khoa(id === "pTra"); // đang thu tiền thì không cho rời màn hình
     window.scrollTo(0, 0);
   }
-  function saiPin(r) { if (r.code !== "PIN") return false; ghi(sessionStorage, "cd27_pin", ""); S.pin = ""; $("#pin").value = ""; mo("pVao"); $("#loiVao").textContent = "Mã PIN không đúng, bạn nhập lại nhé."; return true; }
-
-  if (API.demo) { $("#thu").hidden = false; $("#thu").textContent = "Bản dùng thử, không ghi vào Sheet thật. PIN: " + CD_CONFIG.DEMO.PIN; $("#quet").href += "?demo=1"; }
-
-  /* ---------- vào ca ---------- */
-  $("#ten").value = S.ten;
-  function vao() {
-    S.pin = $("#pin").value.trim() || S.pin; S.ten = $("#ten").value.trim();
-    if (!S.pin) { $("#loiVao").textContent = "Bạn nhập mã PIN trước nhé."; return; }
-    var b = $("#nutVao"); b.disabled = true; b.textContent = "Đang vào ca…"; $("#loiVao").textContent = "";
-    goi("stats").then(function (r) {
-      if (saiPin(r)) return;
-      if (!r.ok) { $("#loiVao").textContent = r.error || "Chưa vào được, bạn thử lại nhé."; return; }
-      ghi(sessionStorage, "cd27_pin", S.pin); ghi(localStorage, "cd27_staff", S.ten);
-      $("#ai").textContent = S.ten || "Ca trực"; nhan(r);
-      var cu = null; try { cu = JSON.parse(doc(sessionStorage, "cd27_ban")); } catch (e) { }
-      if (cu && cu.id) { S.don = cu; veTra(); } else mo("pBan"); // tải lại trang lúc đang thu tiền: quay về đúng đơn đó
-    }, function () { $("#loiVao").textContent = "Mạng chập chờn, bạn thử lại nhé."; }).then(function () { b.disabled = false; b.textContent = "Vào ca"; });
-  }
-  $("#nutVao").addEventListener("click", vao);
-  ["#pin", "#ten"].forEach(function (x) { $(x).addEventListener("keydown", function (e) { if (e.key === "Enter") vao(); }); });
+  function saiPin(r) { if (r.code !== "PIN") return false; ctx.saiPin(); return true; }
 
   /* ---------- chọn vé ---------- */
   function nhan(r) { S.tt = { gia: r.tickets[LOAI].door, con: r.seats.doorLeft, toiDa: (r.maxPerOrder || {})[LOAI] || 8, bank: r.bank || CD_CONFIG.DEMO.BANK, qr: !!r.doorQr }; veBan(); }
-  function lamMoi() { return goi("stats").then(function (r) { if (r.ok) nhan(r); else saiPin(r); }, function () { }); }
+  function lamMoi() {
+    return goi("stats").then(function (r) { if (r.ok) nhan(r); else if (!saiPin(r)) hong(); }, hong);
+    function hong() { if (S.tt) return; $("#conH").textContent = "Chưa xem được số chỗ"; $("#conP").textContent = "Mạng chập chờn, bạn bấm lại tab Bán vé nhé."; }
+  }
   function veBan() {
     var t = S.tt, max = Math.min(8, t.toiDa), h = ""; if (S.n > Math.min(max, t.con)) S.n = Math.max(1, Math.min(max, t.con));
     $("#canhCu").hidden = t.qr; $("#form").hidden = !t.con;
@@ -80,14 +63,14 @@
   function veTra() {
     var d = S.don, ck = d.tra === "ck", nd = d.id.replace("-", ""), b = S.tt.bank;
     if (ck) {
-      $("#hopTra").innerHTML = '<h1>Mời khách quét mã</h1><div class="the"><div class="lon">Quét bằng app ngân hàng</div><small lang="en">Scan with your banking app</small><canvas id="qrTra" role="img" aria-label="Mã QR chuyển khoản ' + tien(d.tong) + '"></canvas>' +
-        '<div class="so">' + tien(d.tong) + '</div><small>' + d.n + ' vé Countdown Party 2027</small><dl><dt>Ngân hàng</dt><dd>' + esc(b.name) + "</dd><dt>Số tài khoản</dt><dd>" + esc(b.account) + "</dd>" + (b.holder ? "<dt>Chủ tài khoản</dt><dd>" + esc(b.holder) + "</dd>" : "") + "<dt>Nội dung</dt><dd>" + nd + "</dd></dl></div>";
+      $("#hopTra").innerHTML = '<h2>Mời khách quét mã</h2><div class="the"><b>Quét bằng app ngân hàng</b><small lang="en">Scan with your banking app</small><canvas id="qrTra" role="img" aria-label="Mã QR chuyển khoản ' + tien(d.tong) + '"></canvas>' +
+        '<b class="so">' + tien(d.tong) + '</b><small>' + d.n + ' vé Countdown Party 2027</small><dl><dt>Ngân hàng</dt><dd>' + esc(b.name) + "</dd><dt>Số tài khoản</dt><dd>" + esc(b.account) + "</dd>" + (b.holder ? "<dt>Chủ tài khoản</dt><dd>" + esc(b.holder) + "</dd>" : "") + "<dt>Nội dung</dt><dd>" + nd + "</dd></dl></div>";
       HNB.drawQr($("#qrTra"), HNB.vietQr(b, d.tong, nd), 640);
       $("#nhacTra").textContent = "Chỉ bấm khi tiền đã về tài khoản. Ảnh chụp màn hình của khách thì chưa đủ nhé.";
       $("#nutXong").textContent = "Tiền đã về, xuất vé";
     } else {
       var to = [500000, 1000000].map(function (m) { return Math.ceil(d.tong / m) * m; }).filter(function (v, i, a) { return v > d.tong && a.indexOf(v) === i; });
-      $("#hopTra").innerHTML = '<h1>Thu tiền mặt</h1><div class="tien"><div class="so">' + tien(d.tong) + "</div><p>" + d.n + " vé, " + tien(d.tong / d.n) + ' một vé</p><div class="chip" id="dua"><button type="button" data-v="' + d.tong + '">Khách đưa đủ</button>' + to.map(function (v) { return '<button type="button" data-v="' + v + '">Đưa ' + tien(v) + "</button>"; }).join("") + '</div><p class="thoi" id="thoi" aria-live="polite"></p></div>';
+      $("#hopTra").innerHTML = '<h2>Thu tiền mặt</h2><div class="tien"><div class="so">' + tien(d.tong) + "</div><p>" + d.n + " vé, " + tien(d.tong / d.n) + ' một vé</p><div class="chip" id="dua"><button type="button" data-v="' + d.tong + '">Khách đưa đủ</button>' + to.map(function (v) { return '<button type="button" data-v="' + v + '">Đưa ' + tien(v) + "</button>"; }).join("") + '</div><p class="thoi" id="thoi" aria-live="polite"></p></div>';
       $("#dua").addEventListener("click", function (e) { var x = e.target.closest("button"); if (!x) return; this.querySelectorAll("button").forEach(function (y) { y.classList.toggle("on", y === x); }); var th = x.dataset.v - d.tong; $("#thoi").textContent = th ? "Trả lại khách " + tien(th) : "Không phải trả lại"; });
       $("#nhacTra").textContent = "Đếm đủ tiền rồi mới xuất vé.";
       $("#nutXong").textContent = "Đã nhận đủ tiền, xuất vé";
@@ -118,14 +101,14 @@
   function linkVe(o) { return GOC + (o.tickets.length > 1 ? "cac-ve.html?t=" : "ve.html?t=") + o.tickets[0].token; }
   function veVe(o, moi) {
     S.ve = o; var k = o.tickets, n = k.length, el = $("#pVe");
-    if (!n) { el.innerHTML = "<h1>Đã ghi " + (o.n || "") + ' vé</h1><div class="ok">Đơn ' + esc(o.orderId) + ", " + tien(o.total) + '. Mời khách vào luôn, bản này chưa xuất được mã QR.</div><div class="nut"><button class="btn" type="button" data-v="tiep">Bán cho khách tiếp theo</button></div>'; mo("pVe"); return; }
+    if (!n) { el.innerHTML = "<h2>Đã ghi " + (o.n || "") + ' vé</h2><div class="da">Đơn ' + esc(o.orderId) + ", " + tien(o.total) + '. Mời khách vào luôn, bản này chưa xuất được mã QR.</div><div class="nut"><button class="btn" type="button" data-v="tiep">Bán cho khách tiếp theo</button></div>'; mo("pVe"); return; }
     var chua = k.filter(function (x) { return x.status === "Hợp lệ"; }).length, xong = !chua, nhieu = n > 1;
-    el.innerHTML = "<h1>" + (moi ? "Đã xuất " + n + " vé" : "Đơn " + esc(o.orderId)) + '</h1><div class="the"><div class="lon">Quét mã này để nhận vé</div><small lang="en">Scan with your camera to get your ticket' + (nhieu ? "s" : "") + '</small><canvas id="qrVe" role="img" aria-label="Mã QR mở vé trên điện thoại khách"></canvas>' +
-      '<div class="lon">' + esc(o.name) + "</div><small>" + n + " vé, " + tien(o.total) + (o.pay ? ", " + (o.pay === "tm" ? "tiền mặt" : "chuyển khoản") : "") + (o.at ? ", bán lúc " + gio(o.at) : "") + "</small></div>" +
-      (xong ? '<div class="ok" id="daVao">' + (nhieu ? "Cả " + n + " khách" : "Khách") + " đã vào cửa. Nhớ đưa " + n + " phiếu đồ uống.</div>" : '<p class="nhac">Khách vào ngay thì bấm nút dưới. Khách vào sau thì ra cửa quét từng vé như bình thường.</p>') +
-      '<p class="loi" id="loiVe" role="alert" ' + (xong ? "hidden" : "") + '></p><div class="nut">' + (xong ? "" : '<button class="btn" type="button" data-v="vao">Cho ' + (chua > 1 ? chua + " khách" : "khách") + " vào luôn</button>") +
-      '<button class="btn' + (xong ? "" : " vien") + '" type="button" data-v="tiep">' + (moi ? "Bán cho khách tiếp theo" : "Về danh sách") + "</button>" +
-      '<div class="hai"><button class="btn vien" type="button" data-v="gui">' + (navigator.share ? "Gửi link vé" : "Chép link vé") + '</button><button class="btn vien" type="button" data-v="in">In vé giấy</button></div></div>' +
+    el.innerHTML = "<h2>" + (moi ? "Đã xuất " + n + " vé" : "Đơn " + esc(o.orderId)) + '</h2><div class="the"><b>Quét mã này để nhận vé</b><small lang="en">Scan with your camera to get your ticket' + (nhieu ? "s" : "") + '</small><canvas id="qrVe" role="img" aria-label="Mã QR mở vé trên điện thoại khách"></canvas>' +
+      '<b>' + esc(o.name) + "</b><small>" + n + " vé, " + tien(o.total) + (o.pay ? ", " + (o.pay === "tm" ? "tiền mặt" : "chuyển khoản") : "") + (o.at ? ", bán lúc " + gio(o.at) : "") + "</small></div>" +
+      (xong ? '<div class="da" id="daVao">' + (nhieu ? "Cả " + n + " khách" : "Khách") + " đã vào cửa. Nhớ đưa " + n + " phiếu đồ uống.</div>" : '<p class="nhac">Khách vào ngay thì bấm nút dưới. Khách vào sau thì ra cửa quét từng vé như bình thường.</p>') +
+      '<p class="err" id="loiVe" role="alert" ' + (xong ? "hidden" : "") + '></p><div class="nut">' + (xong ? "" : '<button class="btn" type="button" data-v="vao">Cho ' + (chua > 1 ? chua + " khách" : "khách") + " vào luôn</button>") +
+      '<button class="btn' + (xong ? "" : " ghost") + '" type="button" data-v="tiep">' + (moi ? "Bán cho khách tiếp theo" : "Về danh sách") + "</button>" +
+      '<div class="hai"><button class="btn ghost" type="button" data-v="gui">' + (navigator.share ? "Gửi link vé" : "Chép link vé") + '</button><button class="btn ghost" type="button" data-v="in">In vé giấy</button></div></div>' +
       "<details><summary>Mã của từng vé</summary><p class=\"phu\">Để quét ở cửa ngay trên máy này, hoặc cho khách chụp lại.</p><div class=\"tung\">" + k.map(function (x) { return '<div><canvas data-t="' + x.token + '" role="img" aria-label="Mã vé ' + esc(x.id) + '"></canvas>' + esc(x.id) + (x.status === "Đã dùng" ? "<br>Đã vào " + esc(x.checkinAt) : "") + "</div>"; }).join("") + "</div></details>";
     HNB.drawQr($("#qrVe"), linkVe(o), 600);
     el.querySelectorAll("[data-t]").forEach(function (c) { HNB.drawQr(c, "CD27:" + c.dataset.t, 360); });
@@ -160,16 +143,24 @@
       if (saiPin(r)) return; if (!r.ok) { $("#ds").innerHTML = '<p class="phu">' + esc(r.error || "Chưa tải được, bạn thử lại nhé.") + "</p>"; return; }
       var t = { tm: [0, 0], ck: [0, 0], "": [0, 0] }; S.ds = r.orders;
       r.orders.forEach(function (o) { t[o.pay][0] += o.total; t[o.pay][1] += o.tickets.length; });
-      $("#tk").innerHTML = [["tm", "Tiền mặt"], ["ck", "Chuyển khoản"], ["", "Chưa ghi cách trả"]].filter(function (x) { return x[0] || t[""][1]; }).map(function (x) { return "<div><b>" + tien(t[x[0]][0]) + "</b><span>" + x[1] + ", " + t[x[0]][1] + " vé</span></div>"; }).join("");
+      $("#tk").innerHTML = [["tm", "Tiền mặt"], ["ck", "Chuyển khoản"], ["", "Chưa ghi cách trả"]].filter(function (x) { return x[0] || t[""][1]; }).map(function (x) { return "<div class=\"stat\"><b>" + tien(t[x[0]][0]) + "</b><span>" + x[1] + ", " + t[x[0]][1] + " vé</span></div>"; }).join("");
       $("#ds").innerHTML = (nhac ? '<div class="canh">' + esc(nhac) + "</div>" : "") + (r.orders.map(function (o, i) {
         var v = o.tickets.filter(function (k) { return k.status === "Đã dùng"; }).length, n = o.tickets.length;
         return '<button type="button" data-i="' + i + '"><span><b>' + esc(o.name) + "</b><small>" + esc(o.orderId.replace("-", "")) + ", " + gio(o.at) + (o.by ? ", " + esc(o.by) + " bán" : "") + "</small></span><em>" + n + " vé, " + tien(o.total) + "<small>" + (v === n ? "Đã vào cửa" : v ? "Đã vào " + v + "/" + n : "Chưa vào") + "</small></em></button>";
       }).join("") || '<p class="phu">Chưa bán vé nào tại cửa.</p>');
-    }, function () { $("#ds").innerHTML = '<p class="phu">Mạng chập chờn, bạn bấm lại Đã bán nhé.</p>'; });
+    }, function () { $("#ds").innerHTML = '<p class="phu">Mạng chập chờn, bạn thử lại nhé.</p>'; });
   }
   $("#ds").addEventListener("click", function (e) { var b = e.target.closest("button[data-i]"); if (b) { S.lui = "pDs"; veVe(S.ds[+b.dataset.i], false); } });
-  $("#menu").addEventListener("click", function (e) { var p = e.target.dataset.p; if (p === "pBan") { mo(p); lamMoi(); } if (p === "pDs") moDs(); });
-  setInterval(function () { if (!document.hidden && !$("#pBan").hidden && !$("#nutThu").disabled) lamMoi(); }, 45000); // máy khác bán thì số chỗ ở đây cũng đổi
+  $("#nutDs").addEventListener("click", function () { moDs(); });
+  $("#nutBan").addEventListener("click", function () { mo("pBan"); lamMoi(); });
+  setInterval(function () { if (!document.hidden && $("#pDoor").classList.contains("on") && !$("#pBan").hidden && !$("#nutThu").disabled) lamMoi(); }, 45000); // máy khác bán thì số chỗ ở đây cũng đổi
 
-  if (S.pin) { $("#pin").value = S.pin; vao(); } else mo("pVao");
-})();
+  function dangThu() { try { var d = JSON.parse(doc(sessionStorage, "cd27_ban")); return d && d.id ? d : null; } catch (e) { return null; } }
+  return {
+    dangThu: dangThu,
+    mo: function () { // mở tab. Lỡ tải lại trang lúc đang thu tiền thì quay về đúng đơn đó
+      mo("pBan"); var d = dangThu();
+      return lamMoi().then(function () { if (d && S.tt && !S.don) { S.don = d; veTra(); } });
+    }
+  };
+};

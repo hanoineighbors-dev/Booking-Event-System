@@ -478,7 +478,7 @@ function staff_(p) {
 }
 
 /* ───────────── bán vé tại cửa ─────────────
- * Trang ban-ve.html gửi: id (mã đơn trang tự tạo, cũng là nội dung chuyển khoản), items, pay ('tm' tiền mặt, 'ck' chuyển khoản), qr: 1.
+ * Tab Bán vé ở checkin.html gửi: id (mã đơn trang tự tạo, cũng là nội dung chuyển khoản), items, pay ('tm' tiền mặt, 'ck' chuyển khoản), qr: 1.
  * Vé phát ra ở trạng thái "Hợp lệ" để quét ở cửa như vé đặt trước. Không có qr: 1 (trang cũ) thì vé tính là đã vào luôn.
  * Mạng rớt rồi bấm lại với cùng id: trả về đúng đơn đã ghi, không bán hai lần. */
 var PAY = { tm: 'Tiền mặt', ck: 'Chuyển khoản' };
