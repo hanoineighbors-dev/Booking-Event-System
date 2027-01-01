@@ -84,6 +84,18 @@ File **có** phần `---` ở đầu (front matter) sẽ được Jekyll ghép v
 - Muốn đổi số chỗ, giá, giờ đóng đặt trước: sửa tab *Cấu hình* trong Google Sheet, khoảng một phút sau web đổi theo.
 - Vé bán tay ngoài hệ thống thì web không biết. Nhập vào tab *Bán vé* của trang check-in, khách vừa có mã QR vừa được trừ chỗ.
 
+### Trang chỉ dùng cho một đêm: tự hết hạn
+
+Màn hình trình chiếu, trang trò chơi, trang cho đội trong đêm: tính sẵn việc hết hạn ngay từ lúc làm, để không phải sửa web thêm một lần chỉ để gỡ.
+
+- Trang phải có front matter (`layout: null`, `sitemap: false`). Dán đoạn này ngay sau `<head>`, đổi `countdown2027` thành `slug` của đêm đó. Giờ kết thúc lấy từ `end` trong `events.yml`, không ghi lại lần nữa:
+  ```
+  {% assign dem = site.data.events | where: "slug", "countdown2027" | first %}
+  <script>if (Date.now() > Date.parse("{{ dem.end | date_to_xmlschema }}") + 6 * 36e5) location.replace("/events/");</script>
+  ```
+- Quá giờ kết thúc 6 tiếng, ai mở link sẽ sang trang Sự kiện. Trang chỉ xem giờ lúc mở, nên màn hình đang chiếu không bao giờ tự tắt giữa chừng.
+- Câu chữ trên trang vé cũng vậy: câu nào chỉ đúng khi còn bán thì gắn `data-khi` không có `past`.
+
 ### Trang đặt vé hai thứ tiếng
 
 Chép thư mục `events/countdown2027/` làm mẫu. Tiếng Việt nằm ngay trong `index.html`, chỗ nào cần dịch thì gắn `data-i18n="khoá"`. Bản tiếng Anh và các câu do JavaScript hiện nằm trong `js/chu.js`. Link bản tiếng Anh là `?lang=en`. Chạy `node test/chu.test.js` để biết còn thiếu câu nào.
