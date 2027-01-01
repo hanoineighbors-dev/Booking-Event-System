@@ -91,6 +91,7 @@
       ask(n).then(function (yes) {
         if (view !== "form" || !slot.isConnected || n !== o.nights[night]) return;
         if (!yes) { slot.innerHTML = "<p>" + w.cu.replace("{tieuDe}", esc(n.subject)) + "</p><p>" + w.cu2 + '</p><div class="tv-acts">' + inbox("tv-btn") + "</div>"; return; }
+        var cu = slot.querySelector("#tvEmail"); if (cu) typed = cu.value; // khách đã gõ trong lúc chờ: giữ lại
         slot.innerHTML = "<p>" + w.p + '</p><form novalidate><label for="tvEmail">' + w.email + '</label><input id="tvEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="120" aria-describedby="tvErr"><p class="tv-err" id="tvErr" role="alert"></p><button type="submit" class="tv-btn">' + w.gui + '</button><p class="tv-fine">' + w.kin + "</p></form>";
         slot.querySelector("input").value = typed || "";
       });
