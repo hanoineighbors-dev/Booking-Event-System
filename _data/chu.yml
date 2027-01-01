@@ -187,7 +187,7 @@ vi:
       - { chu: chưa vui, gui: Chưa vui }
     ky: Ký tên,
     ky_goi_y: một người hàng xóm
-    tb: "T.B. Nếu muốn Nhà hồi âm, bạn để lại số điện thoại của bạn hoặc email:"
+    tb: "T.B. Nếu muốn Nhà hồi âm, bạn để lại số điện thoại hoặc email:"
     tb_goi_y: không bắt buộc
     gap: Gấp thư lại
     gui_h: Hòm thư ở ngay trước cửa
