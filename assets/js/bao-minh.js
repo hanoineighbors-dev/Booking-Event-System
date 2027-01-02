@@ -10,16 +10,16 @@
   var O = { ten: "entry.1987563322", lienhe: "entry.1078040477", trang: "entry.1515773465", dongy: "entry.558008220" };
   var CHU = { en: {
     h: "Tell me about the next one",
-    p: "Leave your email or Zalo number. When we open a new night, you hear from us first.",
-    ten: "Your name", lienhe: "Email or Zalo number", nut: "Keep me posted", gui: "Sending...",
+    p: "Leave your email or phone number. When we open a new night, you hear from us first.",
+    ten: "Your name", lienhe: "Email or phone number", nut: "Keep me posted", gui: "Sending...",
     dongy: "By tapping the button, you agree that Hanoi Neighbors keeps these details to message you about new events only. To stop, just reply to any message.",
     loiTen: "What should we call you?", loiLh: "Please check your email or phone number.",
     loi: "That did not go through. Please try again, or message us on Messenger.",
     xong: "Got it, {ten}.", xong2: "We will message you when the next night opens."
   }, vi: {
     h: "Báo mình khi có đêm mới",
-    p: "Bạn để lại số Zalo hoặc email. Mở bán đêm mới, chúng mình nhắn bạn trước.",
-    ten: "Tên bạn", lienhe: "Số Zalo hoặc email", nut: "Báo mình nhé", gui: "Đang gửi...",
+    p: "Bạn để lại số điện thoại hoặc email. Mở bán đêm mới, chúng mình nhắn bạn trước.",
+    ten: "Tên bạn", lienhe: "Số điện thoại hoặc email", nut: "Báo mình nhé", gui: "Đang gửi...",
     dongy: "Bấm nút là bạn đồng ý cho Hanoi Neighbors giữ thông tin này để nhắn về sự kiện mới, không dùng vào việc khác. Muốn thôi nhận, bạn chỉ cần trả lời tin nhắn.",
     loiTen: "Chúng mình gọi bạn là gì nhỉ?", loiLh: "Bạn xem lại số điện thoại hoặc email giúp mình nhé.",
     loi: "Chưa gửi được. Bạn thử lại, hoặc nhắn cho Xóm qua Messenger nhé.",
